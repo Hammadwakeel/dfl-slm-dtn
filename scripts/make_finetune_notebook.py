@@ -54,7 +54,17 @@ HF_REPO_NAME = "qwen35-4b-dfl-supervisor"   # private repo under your Hugging Fa
     ("code", """# Log in with the Colab secret HF_TOKEN and create the private repo before the long steps.
 from google.colab import userdata
 from huggingface_hub import HfApi, login
-login(token=userdata.get("HF_TOKEN"))
+
+def colab_secret(*names):
+    \"\"\"First secret that exists, without the stray newline a pasted value can carry.\"\"\"
+    for name in names:
+        try:
+            return userdata.get(name).strip()
+        except userdata.SecretNotFoundError:
+            continue
+    raise RuntimeError(f"add one of the Colab secrets {names} (key icon, notebook access on)")
+
+login(token=colab_secret("HF_TOKEN", "hf_token"))
 api = HfApi()
 me = api.whoami()
 assert me["auth"]["accessToken"]["role"] != "read", "HF_TOKEN is a read token; uploads need a write token"

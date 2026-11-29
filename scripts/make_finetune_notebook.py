@@ -23,8 +23,9 @@ Runs on a Colab GPU (T4 16 GB is enough). Steps:
 5. save the LoRA adapter and a merged GGUF (`q4_k_m`) and upload them to a private Hugging Face repo.
 
 Before running, add a Hugging Face **write** token as the Colab secret `HF_TOKEN` (key icon on the left,
-with notebook access on). Every result is uploaded as soon as it exists, so a Colab disconnect never
-loses the trained adapter. Run the cells top to bottom."""),
+with notebook access on); a read token fails at the login cell. Every 25 training steps the checkpoint
+is pushed to the private repo, and every result is uploaded as soon as it exists, so after a Colab
+disconnect you simply run all cells again and training resumes from the last checkpoint."""),
     ("code", """!nvidia-smi --query-gpu=name,memory.total --format=csv"""),
     ("code", """%%capture
 !pip install --upgrade --no-cache-dir unsloth unsloth_zoo
@@ -55,7 +56,9 @@ from google.colab import userdata
 from huggingface_hub import HfApi, login
 login(token=userdata.get("HF_TOKEN"))
 api = HfApi()
-REPO = api.whoami()["name"] + "/" + HF_REPO_NAME
+me = api.whoami()
+assert me["auth"]["accessToken"]["role"] != "read", "HF_TOKEN is a read token; uploads need a write token"
+REPO = me["name"] + "/" + HF_REPO_NAME
 api.create_repo(REPO, private=True, exist_ok=True)
 
 def upload(path, path_in_repo=None):
@@ -153,8 +156,14 @@ def evaluate(rows, label):
         json.dump({"report": report, "results": results}, handle)
     return report
 
-base_report = evaluate(eval_rows, "base")
-upload("eval-base.json")"""),
+from huggingface_hub import hf_hub_download
+try:  # a resumed session reuses the base score instead of spending 20 GPU minutes on it again
+    with open(hf_hub_download(REPO, "eval-base.json")) as handle:
+        base_report = json.load(handle)["report"]
+    print("base eval already in the repo:", base_report)
+except Exception:
+    base_report = evaluate(eval_rows, "base")
+    upload("eval-base.json")"""),
     ("code", """model = FastLanguageModel.get_peft_model(
     model,
     r=LORA_RANK,
@@ -191,15 +200,29 @@ trainer = SFTTrainer(
         eval_strategy="steps",
         eval_steps=50,
         save_strategy="steps",
-        save_steps=50,
+        save_steps=25,
         save_total_limit=2,
+        # Push every checkpoint to the private repo (last-checkpoint/), so a free-tier
+        # Colab disconnect mid-training costs at most 25 steps: re-run and it resumes.
+        push_to_hub=True,
+        hub_model_id=REPO,
+        hub_strategy="checkpoint",
+        hub_private_repo=True,
         optim="adamw_8bit",
         seed=SEED,
         report_to="none",
         dataset_num_proc=1,
     ),
 )
-stats = trainer.train()
+from huggingface_hub import snapshot_download
+resume = None
+try:
+    snapshot_download(REPO, allow_patterns="last-checkpoint/*", local_dir=".")
+    resume = "last-checkpoint" if os.path.isfile("last-checkpoint/trainer_state.json") else None
+except Exception as error:
+    print("no checkpoint to resume:", type(error).__name__)
+print("resuming from", resume)
+stats = trainer.train(resume_from_checkpoint=resume)
 print(stats)
 # Save and upload the adapter at once: a Colab disconnect after this point loses nothing.
 model.save_pretrained("qwen35-4b-dfl-supervisor-lora")

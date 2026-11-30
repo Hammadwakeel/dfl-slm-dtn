@@ -74,12 +74,18 @@ def switch_model(model: str) -> None:
     if current_model() == model:
         return
     log(f"switching the master SLM to {model}")
-    since = ssh("date '+%Y-%m-%d %H:%M:%S'").strip()
     ssh(f"sudo -n sed -i 's|^SLM_MODEL_NAME=.*|SLM_MODEL_NAME={model}|' {ENV_FILE} && sudo -n systemctl restart {SERVICE}")
+    # waitress imports master.wsgi, so app.main() and its startup log line never run: check
+    # the model in the running service's environment and that the API answers again
+    probe = (
+        f"pid=$(systemctl show -p MainPID --value {SERVICE}); "
+        r"sudo -n cat /proc/$pid/environ | tr '\000' '\012' | grep '^SLM_MODEL_NAME='; "
+        "curl -s -o /dev/null -w 'http=%{http_code}' -m 5 localhost:5003/status"
+    )
     for _ in range(30):
         time.sleep(5)
-        journal = ssh(f"journalctl -u {SERVICE} --since '{since}' --no-pager -o cat | grep 'Starting SLM master API' | tail -1")
-        if f"using {model}" in journal:
+        state = ssh(probe + "; true")
+        if f"SLM_MODEL_NAME={model}\n" in state and "http=000" not in state:
             # unload the previous model so only one 4B model holds Jetson memory
             ssh("ollama stop qwen3.5:4b >/dev/null 2>&1; ollama stop qwen3.5-dfl:4b >/dev/null 2>&1; true")
             return

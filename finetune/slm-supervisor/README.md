@@ -54,3 +54,13 @@ Validation loss 0.046 at step 50 → 0.0041 at the end. Same 149 held-out decisi
 The LoRA adapter (`lora/`), both eval reports and the Q4_K_M GGUF are in the private repo
 `qwen35-4b-dfl-supervisor`. The GGUF is served on the master Jetson as `qwen3.5-dfl:4b`
 (same renderer, parser and sampling parameters as `qwen3.5:4b`).
+
+Unsloth's llama.cpp converter fuses `attn_qkv`+`attn_gate` into `attn_qkv_gate` and
+`ssm_beta`+`ssm_alpha` into `ssm_beta_alpha`, and keeps the multi-token-prediction block, so
+Ollama 0.34 (the engine the base arm ran on) cannot load the GGUF. `unfuse_gguf_for_ollama.py`
+splits the fused rows back out byte-wise (no re-quantization; the order was checked against the
+base GGUF, r = 0.997 vs ~0 for any other order), drops the MTP block and its per-layer metadata
+entry, giving the same 426-tensor, 32-block layout as `qwen3.5:4b`:
+
+    python3 unfuse_gguf_for_ollama.py qwen35-4b-dfl-supervisor-Q4_K_M.gguf qwen35-4b-dfl-supervisor-Q4_K_M-ollama.gguf
+    ollama create qwen3.5-dfl:4b -f Modelfile   # FROM the -ollama.gguf, RENDERER/PARSER qwen3.5, base sampling params

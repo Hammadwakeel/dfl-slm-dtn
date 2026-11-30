@@ -39,3 +39,18 @@ Scored on 149 held-out CIFAR-10 decisions (greedy decoding):
 The base model mostly picks `run_nas` where the teacher (measured priors) picks `optimize_topology`.
 That runtime disconnected before the adapter was uploaded, so the notebook now uploads every result
 as soon as it exists; the same settings are re-run to produce the deployable model.
+
+## Deployed run (Colab T4, 2026-11-30)
+
+Same settings, trained with a checkpoint pushed to the private Hub repo every 25 steps so a
+disconnect only costs the steps since the last push (274 steps, 1 h 53 min, no resume needed).
+Validation loss 0.046 at step 50 → 0.0041 at the end. Same 149 held-out decisions:
+
+| Model | Valid tool call | Matches teacher (all) | Fair mode (n = 96) | Budget mode (n = 53) |
+|---|---|---|---|---|
+| Base Qwen3.5 4B | 100 % | 42.3 % | 53.1 % | 22.6 % |
+| Fine-tuned | 100 % | 100 % | 100 % | 100 % |
+
+The LoRA adapter (`lora/`), both eval reports and the Q4_K_M GGUF are in the private repo
+`qwen35-4b-dfl-supervisor`. The GGUF is served on the master Jetson as `qwen3.5-dfl:4b`
+(same renderer, parser and sampling parameters as `qwen3.5:4b`).

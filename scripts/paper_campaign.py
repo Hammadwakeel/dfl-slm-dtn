@@ -84,7 +84,11 @@ class Api:
 
 
 def log(message: str) -> None:
-    print(f"{datetime.now().strftime('%H:%M:%S')} {message}", flush=True)
+    line = f"{datetime.now().strftime('%H:%M:%S')} {message}"
+    # SLM rationales can contain non-ASCII (e.g. the Dirichlet alpha); a Windows console or a
+    # redirected cp1252 stdout must not crash the campaign client while the run keeps going
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(line.encode(encoding, errors="replace").decode(encoding), flush=True)
 
 
 def wait_for_run(api: Api, run_id: str) -> dict[str, Any]:

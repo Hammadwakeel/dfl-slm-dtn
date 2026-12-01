@@ -1107,6 +1107,8 @@ export interface SupervisorState {
   best: SupervisorBest | null;
   selected_topology: string | null;
   nas_architecture: Record<string, unknown> | null;
+  /** The baseline model the workers were given (with its layer list). */
+  baseline_architecture?: NASArchitecture | null;
   pruning?: SupervisorPruning | null;
   /** Every pruning attempt in order; a rejected 30% prune is retried once at 15%. */
   pruning_attempts?: SupervisorPruning[];

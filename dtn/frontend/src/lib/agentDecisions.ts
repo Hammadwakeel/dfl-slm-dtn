@@ -135,7 +135,13 @@ export function deriveAgentActions(
     const group = byGroup.get(experiment.group_id) ?? null;
     if (experiment.step === "baseline_training") {
       if (experiment.status === "completed") {
-        const detail = architectureOf(group ?? undefined, "architecture");
+        // The master labels the baseline group with a placeholder design; the supervisor
+        // keeps the model it actually installed on the workers.
+        const installed = run.state?.baseline_architecture;
+        const detail =
+          installed && "layers" in installed && Array.isArray(installed.layers) && installed.layers.length > 0
+            ? installed
+            : architectureOf(group ?? undefined, "architecture");
         current = {
           ...current,
           topology: experiment.topology ?? current.topology,

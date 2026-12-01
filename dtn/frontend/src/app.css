@@ -1020,6 +1020,10 @@ h1, h2, h3, h4 { font-family: var(--font-sans); }
 .decision-outcome.not_kept { color: #865f17; background: #fff5dc; }
 .decision-rationale { margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid #5fa8ae; border-radius: 8px; color: #011a24; background: #f3f8fe; font-size: 11px; line-height: 1.5; }
 .decision-compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 14px; }
+/* Layer diagrams are wide: show the old and new model one above the other */
+.decision-compare.stacked { grid-template-columns: minmax(0, 1fr); }
+.decision-compare.stacked .decision-arrow { justify-self: center; transform: rotate(90deg); }
+.decision-module .layered-architecture { margin: 8px 0 4px; }
 .decision-side { min-width: 0; padding: 12px; border: 1px solid #e6f2f3; border-radius: 12px; background: #ffffff; }
 .decision-side.after { border-color: #b9dadd; }
 .decision-side h3 { margin: 0 0 8px; color: var(--before); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }

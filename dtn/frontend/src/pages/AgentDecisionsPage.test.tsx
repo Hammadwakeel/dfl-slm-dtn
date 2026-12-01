@@ -131,6 +131,17 @@ function commandsFixture(): SupervisorCommand[] {
   ];
 }
 
+describe("baseline architecture", () => {
+  it("uses the model the supervisor installed, not the master's placeholder", () => {
+    const run = runFixture();
+    const installed = { model_type: "custom", layers: [{ type: "conv2d", filters: 32 }, { type: "dense", units: 10 }], input_shape: [32, 32, 3] };
+    run.state.baseline_architecture = installed as never;
+    const placeholder = { group_id: "base", kind: "decentralized", status: "completed", architecture: { id: "baseline", blocks: 1, channels: 8, kernel_size: 3 } } as unknown as ExperimentGroup;
+    const [topology] = deriveAgentActions(run, [placeholder, sweepGroup]);
+    expect(topology.before.architecture_detail).toEqual(installed);
+  });
+});
+
 describe("agent commands", () => {
   it("attaches the commands that ran each step and its measurement", () => {
     const run = runFixture();

@@ -7,10 +7,12 @@ import {
   listSupervisorRuns,
   type ExperimentGroup,
   type ExperimentResults,
-  type NASArchitecture,
+  type NASArchitectureLayer,
   type SupervisorCommand,
   type SupervisorRun,
 } from "../api/client";
+import LayeredArchitectureView from "../components/LayeredArchitectureView";
+import { layersFromNASArchitecture } from "../components/architecture";
 import {
   commandJson,
   deriveAgentActions,
@@ -277,7 +279,7 @@ function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] })
         </div>
       </header>
       {action.rationale && <blockquote className="decision-rationale">“{action.rationale}”</blockquote>}
-      <div className="decision-compare">
+      <div className={`decision-compare ${action.module === "architecture" || action.module === "pruning" ? "stacked" : ""}`}>
         <section className="decision-side before" aria-label="Before">
           <h3>Before</h3>
           <ModuleView action={action} side="before" nodes={nodes} />
@@ -496,24 +498,21 @@ function SyncDiagram({ mode, changed }: { mode: string; changed: boolean }) {
 
 /* ------------------------------------------------------------------ architecture & HPO */
 
-function layerLabel(layer: Record<string, unknown>): string {
-  const type = String(layer.type ?? "layer").replace(/_/g, " ").replace("2d", "2D").replace("1d", "1D");
-  const detail = layer.filters ?? layer.units ?? layer.embed_dim ?? layer.rate ?? layer.pool_size;
-  return detail !== undefined ? `${type} · ${detail}` : type;
-}
-
-function layersOf(architecture: NASArchitecture | null): Array<Record<string, unknown>> {
-  if (architecture && "layers" in architecture && Array.isArray(architecture.layers)) {
-    return architecture.layers as unknown as Array<Record<string, unknown>>;
-  }
-  return [];
+/** What makes two layer lists the same model: each layer's type and size settings. */
+function layerSignature(layers: NASArchitectureLayer[]): string {
+  return layers
+    .map((layer) => [layer.type, layer.filters, layer.kernel_size, layer.pool_size, layer.units, layer.rate, layer.embed_dim, layer.num_heads, layer.ff_dim].join(":"))
+    .join("|");
 }
 
 function ArchitectureView({ config, other, reference }: { config: Configuration; other: Configuration; reference?: number | null }) {
-  const layers = layersOf(config.architecture_detail);
-  const otherLabels = new Set(layersOf(other.architecture_detail).map(layerLabel));
-  const legacy = config.architecture_detail as { blocks?: number; channels?: number; kernel_size?: number } | null;
+  const detail = config.architecture_detail;
+  const layers = detail ? layersFromNASArchitecture(detail) : [];
+  const otherLayers = other.architecture_detail ? layersFromNASArchitecture(other.architecture_detail) : [];
   const ratio = reference && config.parameter_count ? reference / config.parameter_count : null;
+  const input = detail && "input_shape" in detail && Array.isArray(detail.input_shape) ? detail.input_shape : null;
+  const dataset = detail && "dataset_name" in detail && typeof detail.dataset_name === "string" ? detail.dataset_name : null;
+  const same = otherLayers.length > 0 && layerSignature(layers) === layerSignature(otherLayers);
   return (
     <div className={`decision-module ${config.architecture !== other.architecture ? "changed" : ""}`}>
       <strong className="decision-module-name">{config.architecture}</strong>
@@ -521,14 +520,13 @@ function ArchitectureView({ config, other, reference }: { config: Configuration;
         {formatCount(config.parameter_count)} parameters{ratio && ratio > 1.001 ? ` · ${ratio.toFixed(2)}× smaller` : ""}
       </span>
       {layers.length > 0 ? (
-        <ol className="decision-layers">
-          {layers.map((layer, index) => {
-            const label = layerLabel(layer);
-            return <li key={index} className={otherLabels.size > 0 && !otherLabels.has(label) ? "new" : ""}>{label}</li>;
-          })}
-        </ol>
-      ) : legacy?.blocks ? (
-        <p className="decision-caption">{legacy.blocks} conv blocks · {legacy.channels} channels · kernel {legacy.kernel_size}</p>
+          <LayeredArchitectureView
+            layers={layers}
+            title={`${config.architecture} · ${layers.length} layers${same ? " (same layers)" : ""}`}
+            inputLabel={`${dataset ? (DATASET_NAMES[dataset] ?? dataset) : "Model"} input`}
+            inputShape={input ? input.join(" × ") : "input"}
+            note={detail && !("layers" in detail) ? "Layer sequence inferred from the block settings; block sizes are illustrative." : undefined}
+          />
       ) : (
         <p className="decision-caption">Layer list not reported by the master for this model.</p>
       )}

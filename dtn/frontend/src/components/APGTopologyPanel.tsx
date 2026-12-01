@@ -20,9 +20,9 @@ const TOPOLOGIES = ["apg", "ring", "mesh"] as const;
 const SETTINGS = ["iid_stratified", "constrained_dirichlet_a01"] as const;
 const SEEDS = [17, 42, 2026] as const;
 const COLORS: Record<(typeof TOPOLOGIES)[number], string> = {
-  apg: "#4ed8a4",
-  mesh: "#68a9f2",
-  ring: "#e5aa62",
+  apg: "#0d717b",
+  mesh: "#5fa8ae",
+  ring: "#c8664a",
 };
 const NODES = Array.from({ length: 8 }, (_, index) => `node_${index}`);
 
@@ -631,7 +631,7 @@ function TestPanel({
                 <tbody>
                   {matrix.map((row, rowIndex) => (
                     <tr key={rowIndex}><th>{rowIndex}</th>{row.map((value, columnIndex) => (
-                      <td key={columnIndex} style={{ backgroundColor: `rgba(73, 201, 190, ${Math.min(Number(value) / Math.max(1, ...matrix.flat().map(Number)), 1) * 0.65})` }}>
+                      <td key={columnIndex} style={{ backgroundColor: `rgba(13, 113, 123, ${Math.min(Number(value) / Math.max(1, ...matrix.flat().map(Number)), 1) * 0.65})` }}>
                         {view === "counts" ? Math.round(Number(value)) : `${Number(value).toFixed(1)}%`}
                       </td>
                     ))}</tr>

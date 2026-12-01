@@ -41,7 +41,7 @@ function AccuracyChart({ run }: { run: ExperimentGroup["runs"][number] }) {
   const workerIds = [...new Set(run.rounds.flatMap((round) => Object.keys(round.workers)))];
   const series = workerIds.map((workerId, seriesIndex) => ({
     workerId,
-    color: ["#79ddb0", "#78b7ef", "#f0bf72"][seriesIndex % 3],
+    color: ["#0d717b", "#c8664a", "#5fa8ae"][seriesIndex % 3],
     path: run.rounds.flatMap((round, roundIndex) => {
         const score = round.workers[workerId]?.accuracy ?? round.workers[workerId]?.validation_accuracy;
         if (score === undefined || !Number.isFinite(score)) return null;
@@ -58,8 +58,8 @@ function AccuracyChart({ run }: { run: ExperimentGroup["runs"][number] }) {
   const downloadableSvg = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">',
     '<rect width="100%" height="100%" fill="#ffffff"/>',
-    '<g stroke="#cbd5e1"><line x1="56" y1="32" x2="56" y2="176"/><line x1="56" y1="176" x2="576" y2="176"/></g>',
-    '<g fill="#64748b" font-family="sans-serif" font-size="11"><text x="8" y="38">100%</text><text x="20" y="180">0%</text><text x="56" y="202">Round 1</text><text x="520" y="202">Round ' + run.rounds.length + "</text></g>",
+    '<g stroke="#d5e2e4"><line x1="56" y1="32" x2="56" y2="176"/><line x1="56" y1="176" x2="576" y2="176"/></g>',
+    '<g fill="#4a6670" font-family="sans-serif" font-size="11"><text x="8" y="38">100%</text><text x="20" y="180">0%</text><text x="56" y="202">Round 1</text><text x="520" y="202">Round ' + run.rounds.length + "</text></g>",
     ...series.map((item) => `<path d="${item.path}" fill="none" stroke="${item.color}" stroke-width="3"/>`),
     "</svg>",
   ].join("");

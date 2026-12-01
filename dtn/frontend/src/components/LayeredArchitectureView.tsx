@@ -10,21 +10,21 @@ interface Props {
 }
 
 const LAYER_STYLES: Record<NASLayerType, { label: string; color: string }> = {
-  conv2d: { label: "Conv2D", color: "#00f5d4" },
-  separable_conv2d: { label: "Separable Conv2D", color: "#00f5d4" },
-  max_pooling2d: { label: "MaxPooling2D", color: "#8338ec" },
-  average_pooling2d: { label: "AveragePooling2D", color: "#a855f7" },
-  batch_normalization: { label: "BatchNorm", color: "#06b6d4" },
-  dropout: { label: "Dropout", color: "#03045e" },
-  flatten: { label: "Flatten", color: "#ffbe0b" },
-  global_average_pooling2d: { label: "Global AvgPool2D", color: "#ffbe0b" },
-  dense: { label: "Dense", color: "#fb5607" },
-  patch_embedding: { label: "Patch Embedding", color: "#00b4d8" },
-  transformer_encoder: { label: "Transformer", color: "#4361ee" },
-  global_average_pooling1d: { label: "Global AvgPool1D", color: "#ffbe0b" },
+  conv2d: { label: "Conv2D", color: "#0d717b" },
+  separable_conv2d: { label: "Separable Conv2D", color: "#0d717b" },
+  max_pooling2d: { label: "MaxPooling2D", color: "#011a24" },
+  average_pooling2d: { label: "AveragePooling2D", color: "#2d4852" },
+  batch_normalization: { label: "BatchNorm", color: "#5fa8ae" },
+  dropout: { label: "Dropout", color: "#a9bcc0" },
+  flatten: { label: "Flatten", color: "#e8b7a6" },
+  global_average_pooling2d: { label: "Global AvgPool2D", color: "#e8b7a6" },
+  dense: { label: "Dense", color: "#c8664a" },
+  patch_embedding: { label: "Patch Embedding", color: "#5fa8ae" },
+  transformer_encoder: { label: "Transformer", color: "#0a5a62" },
+  global_average_pooling1d: { label: "Global AvgPool1D", color: "#e8b7a6" },
 };
 
-const INPUT_COLOR = "#00f5d4";
+const INPUT_COLOR = "#e8b7a6";
 const COLUMN_STEP = 82;
 const FRONT_WIDTH = 40;
 const DEPTH = 12;

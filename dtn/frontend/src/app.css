@@ -1302,3 +1302,24 @@ h1, h2, h3, h4 { font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--pacific-teal); outline-offset: 2px; }
 .primary-button { color: #ffffff; background: var(--pacific-teal); }
 .primary-button:hover:not(:disabled) { background: var(--teal-700); }
+
+/* ------------------------------------------------------------------ plain white surfaces
+   Cards and panels are solid white on the white page; a light teal border and a soft
+   shadow separate them instead of the earlier tinted glass gradients. */
+:root {
+  --glass-surface: #ffffff;
+  --glass-border: var(--line);
+  --glass-shadow: 0 6px 18px rgba(1, 26, 36, .05);
+  --panel-soft: #ffffff;
+}
+.content :is(
+  .summary-card, .device-card, .panel-card, .topology-panel, .topology-node, .apg-launch-controls, .apg-input-history, .apg-chart-card, .apg-test-metrics > div, .apg-verdict-setting article, .training-map__nodes span, .optimizer-selection, .dataset-progress, .dataset-detail, .dataset-stats > div, .dataset-sample, .device-form, .device-registry, .device-registry-item, .nas-worker-card, .nas-run-status, .nas-run-facts > div, .nas-empty-results, .model-design-card, .model-training-card, .model-run-history, .model-round-history__item, .model-worker-round, .model-worker-round__metrics > div, .model-layer-row, .pretrained-model-callout, .assistant-panel, .chat-history, .chat-composer, .experiment-run, .experiment-group
+),
+.content :is([class*="card"], [class*="panel"], [class*="item"], [class*="metrics"], [class*="stats"], [class*="history"], [class*="controls"], [class*="callout"], [class*="facts"], [class*="round"]),
+.panel-card, .decision-card, .decisions-strip, .agent-goal-form, .agent-run-panel, .agent-history {
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.content .decision-card-header { border: 0; box-shadow: none; }
+.login-screen { background: #ffffff; }

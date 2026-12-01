@@ -277,6 +277,16 @@ export interface ExperimentGroup {
   alphas?: number[];
   candidates?: TopologyCandidate[];
   nas_candidates?: NASCandidate[];
+  /** The federated round that picks the final design among the best candidates and the seeds. */
+  federated_stage?: Array<{
+    architecture_id: string;
+    parameter_count: number;
+    nas_seed: boolean;
+    rounds: number;
+    federated_global_validation_accuracy: number | null;
+    search_global_validation_accuracy?: number | null;
+    curve?: number[];
+  }>;
   worker_search?: NASWorkerSearch[];
   worker_search_progress?: Record<string, NASWorkerSearchProgress>;
   search_method?: string;

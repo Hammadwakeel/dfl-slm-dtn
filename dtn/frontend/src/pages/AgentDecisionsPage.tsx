@@ -293,6 +293,9 @@ function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] })
       {unchangedNote(action) && <p className="decision-unchanged">{unchangedNote(action)}</p>}
       {(action.module === "topology" || action.module === "learned_topology") && <TopologyLegend />}
       <AccuracyCompare action={action} />
+      {action.module === "architecture" && <ArchitectureDiff before={action.before} after={action.after} />}
+      {action.module === "architecture" && <NasSelection group={action.group} />}
+      {action.module === "hyperparameters" && <HpoChart group={action.group} before={action.before.hyperparameters} after={action.after.hyperparameters} />}
       <Candidates group={action.group} step={action.step} />
       <CommandList title="Commands the agent sent to run this step" commands={action.commands} />
       {action.measurementCommands.length > 0 && (
@@ -544,20 +547,181 @@ function HyperparameterView({ config, other }: { config: Configuration; other: C
   return (
     <div className="decision-module">
       <strong className="decision-module-name">{config.architecture}</strong>
-      <table className="decision-table">
-        <tbody>
-          {rows.map(([label, key]) => {
-            const value = config.hyperparameters?.[key];
-            const changed = value !== undefined && other.hyperparameters?.[key] !== undefined && value !== other.hyperparameters?.[key];
-            return (
-              <tr key={key} className={changed ? "changed" : ""}>
-                <th scope="row">{label}</th>
-                <td>{value === undefined ? "baseline default" : String(value)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="decision-hparams">
+        {rows.map(([label, key]) => {
+          const value = config.hyperparameters?.[key];
+          const changed = value !== undefined && other.hyperparameters?.[key] !== undefined && value !== other.hyperparameters?.[key];
+          return (
+            <div key={key} className={`decision-hparam ${changed ? "changed" : ""}`}>
+              <small>{label}</small>
+              <strong>{value === undefined ? "default" : key === "learning_rate" ? formatRate(Number(value)) : String(value)}</strong>
+              {changed && <span>changed</span>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function formatRate(value: number): string {
+  return Number.isFinite(value) ? (value < 0.01 ? value.toExponential(0).replace("e-", "e−") : String(value)) : "–";
+}
+
+type Hyper = NonNullable<Configuration["hyperparameters"]>;
+const sameHyper = (left: Hyper | null | undefined, right: Hyper | null | undefined) =>
+  Boolean(left && right && left.optimizer === right.optimizer && left.learning_rate === right.learning_rate && left.batch_size === right.batch_size);
+
+/** Every HPO trial: learning rate (log scale) against validation accuracy, one line per optimizer and batch size. */
+function HpoChart({ group, before, after }: { group: ExperimentGroup | null; before: Hyper | null; after: Hyper | null }) {
+  const trials = (group?.hpo_results ?? [])
+    .filter((row) => row.architecture.training)
+    .map((row) => ({ ...(row.architecture.training as Hyper), accuracy: row.validation_accuracy }));
+  if (trials.length === 0) return null;
+  const width = 560;
+  const height = 220;
+  const pad = { left: 46, right: 18, top: 16, bottom: 40 };
+  const logs = trials.map((trial) => Math.log10(trial.learning_rate));
+  const [minX, maxX] = [Math.min(...logs), Math.max(...logs)];
+  const accuracies = trials.map((trial) => trial.accuracy);
+  const low = Math.max(0, Math.floor((Math.min(...accuracies) - 0.02) * 20) / 20);
+  const high = Math.min(1, Math.ceil((Math.max(...accuracies) + 0.02) * 20) / 20);
+  const x = (rate: number) => pad.left + (maxX === minX ? 0.5 : (Math.log10(rate) - minX) / (maxX - minX)) * (width - pad.left - pad.right);
+  const y = (accuracy: number) => pad.top + (1 - (accuracy - low) / (high - low || 1)) * (height - pad.top - pad.bottom);
+  const series = new Map<string, typeof trials>();
+  for (const trial of trials) {
+    const key = `${trial.optimizer} · batch ${trial.batch_size}`;
+    series.set(key, [...(series.get(key) ?? []), trial]);
+  }
+  const colors = ["#0d717b", "#c8664a", "#5fa8ae", "#011a24"];
+  const rates = [...new Set(trials.map((trial) => trial.learning_rate))].sort((left, right) => left - right);
+  const ticks = [low, (low + high) / 2, high];
+  const best = trials.find((trial) => sameHyper(trial, after));
+  const startedAt = trials.find((trial) => sameHyper(trial, before));
+  return (
+    <figure className="decision-hpo">
+      <figcaption>
+        Hyperparameter trials ({trials.length}): validation accuracy of each setting on the workers
+      </figcaption>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`HPO trials: ${trials.map((trial) => `${trial.optimizer} lr ${trial.learning_rate} batch ${trial.batch_size} ${percent(trial.accuracy)}`).join(", ")}`}>
+        {ticks.map((tick) => (
+          <g key={tick}>
+            <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} className="grid" />
+            <text x={pad.left - 8} y={y(tick) + 4} textAnchor="end">{percent(tick)}</text>
+          </g>
+        ))}
+        {rates.map((rate) => (
+          <text key={rate} x={x(rate)} y={height - pad.bottom + 18} textAnchor="middle">{formatRate(rate)}</text>
+        ))}
+        <text x={(pad.left + width - pad.right) / 2} y={height - 6} textAnchor="middle" className="axis-title">learning rate (log scale)</text>
+        {[...series.entries()].map(([key, points], index) => {
+          const sorted = [...points].sort((left, right) => left.learning_rate - right.learning_rate);
+          const color = colors[index % colors.length];
+          return (
+            <g key={key}>
+              <polyline fill="none" stroke={color} strokeWidth={2} points={sorted.map((point) => `${x(point.learning_rate)},${y(point.accuracy)}`).join(" ")} />
+              {sorted.map((point) => (
+                <circle key={point.learning_rate} cx={x(point.learning_rate)} cy={y(point.accuracy)} r={4} fill="#ffffff" stroke={color} strokeWidth={2} />
+              ))}
+            </g>
+          );
+        })}
+        {startedAt && (
+          <g className="marker before">
+            <circle cx={x(startedAt.learning_rate)} cy={y(startedAt.accuracy)} r={9} />
+            <text x={x(startedAt.learning_rate)} y={y(startedAt.accuracy) + 22} textAnchor="middle">before</text>
+          </g>
+        )}
+        {best && (
+          <g className="marker after">
+            <circle cx={x(best.learning_rate)} cy={y(best.accuracy)} r={7} />
+            <text x={x(best.learning_rate)} y={y(best.accuracy) - 13} textAnchor="middle">chosen · {percent(best.accuracy)}</text>
+          </g>
+        )}
+      </svg>
+      <div className="decision-hpo-legend">
+        {[...series.keys()].map((key, index) => (
+          <span key={key}><i style={{ background: colors[index % colors.length] }} />{key}</span>
+        ))}
+        <span><i className="ring" />setting before this step</span>
+        <span><i className="dot" />setting HPO chose</span>
+      </div>
+    </figure>
+  );
+}
+
+/** What the search changed between the old and new model, in words. */
+function ArchitectureDiff({ before, after }: { before: Configuration; after: Configuration }) {
+  if (!before.architecture_detail || !after.architecture_detail) return null;
+  const summarize = (layers: NASArchitectureLayer[]) => {
+    const convs = layers.filter((layer) => layer.type === "conv2d" || layer.type === "separable_conv2d");
+    const dense = layers.filter((layer) => layer.type === "dense");
+    return {
+      conv: convs.length,
+      filters: convs.map((layer) => layer.filters ?? 32).join("·") || "none",
+      kernels: [...new Set(convs.map((layer) => `${layer.kernel_size ?? 3}×${layer.kernel_size ?? 3}`))].join(", ") || "–",
+      hidden: dense.slice(0, -1).map((layer) => layer.units ?? 0).join("·") || "none",
+      dropout: layers.filter((layer) => layer.type === "dropout").map((layer) => `${Math.round((layer.rate ?? 0) * 100)}%`).join(", ") || "none",
+      layers: layers.length,
+    };
+  };
+  const old = summarize(layersFromNASArchitecture(before.architecture_detail));
+  const next = summarize(layersFromNASArchitecture(after.architecture_detail));
+  const rows: Array<[string, string, string]> = [
+    ["Layers", String(old.layers), String(next.layers)],
+    ["Conv layers", String(old.conv), String(next.conv)],
+    ["Conv filters", old.filters, next.filters],
+    ["Kernel", old.kernels, next.kernels],
+    ["Hidden dense", old.hidden, next.hidden],
+    ["Dropout", old.dropout, next.dropout],
+    ["Parameters", formatCount(before.parameter_count), formatCount(after.parameter_count)],
+  ];
+  const changes = rows.filter(([, left, right]) => left !== right);
+  return (
+    <div className="decision-diff" aria-label="What changed in the model">
+      <strong>{changes.length === 0 ? "Same model: the search kept every layer." : "What changed in the model"}</strong>
+      {changes.length > 0 && (
+        <ul>
+          {changes.map(([label, left, right]) => (
+            <li key={label}><small>{label}</small><span className="old">{left}</span>→<span className="new">{right}</span></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** NAS picks the final design in a short federated round among its best candidates and the seed models. */
+function NasSelection({ group }: { group: ExperimentGroup | null }) {
+  const stage = group?.federated_stage ?? [];
+  if (stage.length === 0) return null;
+  const chosen = group?.selected_architecture?.id;
+  const rows = [...stage].sort((left, right) => (right.federated_global_validation_accuracy ?? 0) - (left.federated_global_validation_accuracy ?? 0));
+  const winner = rows.find((row) => row.architecture_id === chosen);
+  const bestSearched = rows.find((row) => !row.nas_seed);
+  const top = Math.max(...rows.map((row) => row.federated_global_validation_accuracy ?? 0)) || 1;
+  return (
+    <div className="decision-nas-stage">
+      <strong>How NAS chose: a {rows[0]?.rounds ?? 5}-round federated test of the best designs and the current model</strong>
+      {winner?.nas_seed && bestSearched && (
+        <p className="decision-nas-note">
+          NAS kept the current model: in the federated test it reached {percent(winner.federated_global_validation_accuracy)},
+          above the best searched design ({bestSearched.architecture_id}, {percent(bestSearched.federated_global_validation_accuracy)}),
+          so no new architecture was installed.
+        </p>
+      )}
+      <ul>
+        {rows.map((row) => (
+          <li key={row.architecture_id} className={row.architecture_id === chosen ? "selected" : ""}>
+            <span>
+              {row.nas_seed ? "current model (seed)" : row.architecture_id} · {formatCount(row.parameter_count)}
+              {row.architecture_id === chosen ? " ✓ selected" : ""}
+            </span>
+            <div className="decision-accuracy-track"><span className={row.architecture_id === chosen ? "after" : "before"} style={{ width: `${(100 * (row.federated_global_validation_accuracy ?? 0)) / top}%` }} /></div>
+            <strong>{percent(row.federated_global_validation_accuracy)}</strong>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

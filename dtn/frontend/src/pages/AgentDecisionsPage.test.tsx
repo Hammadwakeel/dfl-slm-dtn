@@ -194,6 +194,60 @@ describe("prunedArchitecture", () => {
   });
 });
 
+describe("AgentDecisionsPage search cards", () => {
+  it("explains a NAS that kept the current model and charts the HPO trials", async () => {
+    const baselineModel = { id: "seed-baseline", model_type: "custom", layers: [{ type: "conv2d", filters: 32, kernel_size: 3 }, { type: "dense", units: 10 }], training: { optimizer: "adam", learning_rate: 0.001, batch_size: 8 } };
+    const run = runFixture();
+    run.state.baseline_architecture = baselineModel as never;
+    run.state.experiments = [
+      experiment("baseline_training", { group_id: "base", architecture: "baseline", parameter_count: 324394, validation_accuracy: 0.6 }),
+      experiment("run_nas", { group_id: "nas", kind: "dataset_architecture_search", architecture: "seed-baseline", parameter_count: 324394 }),
+      experiment("measure_step", { measures: "run_nas", validation_accuracy: 0.61, accepted: true }),
+      experiment("run_hpo", { group_id: "hpo", kind: "hyperparameter_search", architecture: "hpo-adam", hyperparameters: { optimizer: "adam", learning_rate: 0.0003, batch_size: 8 } }),
+      experiment("measure_step", { measures: "run_hpo", validation_accuracy: 0.62, accepted: true }),
+    ];
+    run.events = [];
+    const nasGroup = {
+      group_id: "nas", kind: "dataset_architecture_search", status: "completed", runs: [], topology: "candidate_sweep",
+      selected_architecture: baselineModel,
+      federated_stage: [
+        { architecture_id: "nas-d3", parameter_count: 29802, nas_seed: false, rounds: 5, federated_global_validation_accuracy: 0.5765 },
+        { architecture_id: "seed-baseline", parameter_count: 324394, nas_seed: true, rounds: 5, federated_global_validation_accuracy: 0.634 },
+      ],
+    } as unknown as ExperimentGroup;
+    const hpoGroup = {
+      group_id: "hpo", kind: "hyperparameter_search", status: "completed", runs: [], topology: "candidate_sweep",
+      selected_hyperparameters: { optimizer: "adam", learning_rate: 0.0003, batch_size: 8 },
+      hpo_results: [0.0003, 0.001, 0.003].map((rate, index) => ({
+        architecture: { id: `hpo-${index}`, training: { optimizer: "adam", learning_rate: rate, batch_size: 8 } },
+        validation_accuracy: [0.539, 0.519, 0.488][index], validation_macro_f1: 0.5, elapsed_seconds: 1,
+      })),
+    } as unknown as ExperimentGroup;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === `${apiUrl}/api/supervisor/runs`) return Promise.resolve({ ok: true, status: 200, json: async () => [run] });
+        if (url === `${apiUrl}/api/supervisor/runs/run-1`) return Promise.resolve({ ok: true, status: 200, json: async () => run });
+        return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "not found" }) });
+      }),
+    );
+    const results = { configuration: {}, active_group_id: null, topologies: {}, groups: [nasGroup, hpoGroup] } as const;
+    render(<AgentDecisionsPage token="t" active results={results as never} />);
+
+    const nas = await screen.findByRole("article", { name: "Action 1: Architecture search (NAS)" });
+    expect(within(nas).getByText(/NAS kept the current model/)).toBeInTheDocument();
+    expect(within(nas).getByText("Same model: the search kept every layer.")).toBeInTheDocument();
+    expect(within(nas).getByText(/current model \(seed\)/)).toBeInTheDocument();
+
+    const hpo = screen.getByRole("article", { name: "Action 2: Hyperparameter tuning" });
+    expect(within(hpo).getByText(/Hyperparameter trials \(3\)/)).toBeInTheDocument();
+    expect(within(hpo).getByText("chosen · 53.9%")).toBeInTheDocument();
+    expect(within(hpo).getByText("before")).toBeInTheDocument();
+    expect(within(hpo).getAllByText("changed").length).toBeGreaterThan(0);
+  });
+});
+
 describe("AgentDecisionsPage", () => {
   it("shows each selected action with before and after views", async () => {
     const run = runFixture();

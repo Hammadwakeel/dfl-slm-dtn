@@ -24,7 +24,7 @@
   font-family: var(--font-sans);
   color-scheme: light;
   color: var(--deep-teal);
-  background: #f4f8f8;
+  background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-optical-sizing: auto;
@@ -41,7 +41,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse 80% 60% at 100% 0%, rgba(247, 225, 217, .55), transparent 60%), radial-gradient(ellipse 70% 60% at 0% 100%, rgba(13, 113, 123, .08), transparent 65%), #f4f8f8 fixed; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #ffffff; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, h4 { font-family: var(--font-sans); }

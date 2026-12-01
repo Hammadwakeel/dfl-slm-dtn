@@ -79,9 +79,10 @@ const sweepGroup = {
   runs: [],
   selected_configuration: { topology: "mesh", alpha: 0.1, dataset_split: "dirichlet_a01" },
   candidates: [
-    { topology: "mesh", alpha: 0.1, mean_final_accuracy: 0.61 },
-    { topology: "directed_ring", alpha: 0.1, mean_final_accuracy: 0.42 },
+    { topology: "mesh", alpha: 0.1, mean_final_accuracy: 0.61, mean_reward: 0.5, mean_min_worker_accuracy: 0.55, mean_components: { quality: 0.6, learning_speed: 0.5, wait_efficiency: 0.6, bandwidth_efficiency: 0.05 } },
+    { topology: "directed_ring", alpha: 0.1, mean_final_accuracy: 0.42, mean_reward: 0.4, mean_min_worker_accuracy: 0.3, mean_components: { quality: 0.4, learning_speed: 0.3, wait_efficiency: 0.9, bandwidth_efficiency: 0.4 } },
   ],
+  reward_config: { version: 2, quality_gate_min_worker_accuracy: 0.9, weights: { quality: 0.5, learning_speed: 0.2, wait_efficiency: 0.15, bandwidth_efficiency: 0.15 } },
 } as unknown as ExperimentGroup;
 
 afterEach(() => {
@@ -273,6 +274,12 @@ describe("AgentDecisionsPage", () => {
     expect(within(topology).getByRole("img", { name: "Mesh topology" })).toBeInTheDocument();
     expect(within(topology).getByText("+18.5 points")).toBeInTheDocument();
     expect(within(topology).getByText(/2 candidates/)).toBeInTheDocument();
+    // The sweep scorecard ranks the settings by reward and marks the chosen and previous ones.
+    expect(within(topology).getByText(/How the sweep chose the topology: 2 settings/)).toBeInTheDocument();
+    expect(within(topology).getByText(/No setting brought the weakest worker to 90.0%/)).toBeInTheDocument();
+    expect(within(topology).getByText("0.500")).toBeInTheDocument();
+    expect(within(topology).getByText("chosen")).toBeInTheDocument();
+    expect(within(topology).getByText("before")).toBeInTheDocument();
     // The command the agent sent for the step, and the measurement's commands.
     expect(within(topology).getByText("Commands the agent sent to run this step")).toBeInTheDocument();
     expect(within(topology).getByText("optimize_topology", { selector: "code" })).toBeInTheDocument();

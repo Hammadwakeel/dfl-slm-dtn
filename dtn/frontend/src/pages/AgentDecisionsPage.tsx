@@ -10,6 +10,7 @@ import {
   type NASArchitectureLayer,
   type SupervisorCommand,
   type SupervisorRun,
+  type TopologyCandidate,
 } from "../api/client";
 import LayeredArchitectureView from "../components/LayeredArchitectureView";
 import { layersFromNASArchitecture } from "../components/architecture";
@@ -25,6 +26,7 @@ import {
   type AgentAction,
   type Configuration,
   type Edge,
+  type ModuleKind,
 } from "../lib/agentDecisions";
 
 interface AgentDecisionsPageProps {
@@ -295,6 +297,9 @@ function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] })
       <AccuracyCompare action={action} />
       {action.module === "architecture" && <ArchitectureDiff before={action.before} after={action.after} />}
       {action.module === "architecture" && <NasSelection group={action.group} />}
+      {(action.module === "aggregation" || action.module === "sync" || action.module === "topology") && (
+        <SweepScorecard group={action.group} module={action.module} before={action.before} after={action.after} />
+      )}
       {action.module === "hyperparameters" && <HpoChart group={action.group} before={action.before.hyperparameters} after={action.after.hyperparameters} />}
       <Candidates group={action.group} step={action.step} />
       <CommandList title="Commands the agent sent to run this step" commands={action.commands} />
@@ -424,25 +429,36 @@ const AGGREGATION_WEIGHTS: Record<string, { weights: number[]; trimmed?: number[
 
 function AggregationDiagram({ rule, changed }: { rule: string; changed: boolean }) {
   const spec = AGGREGATION_WEIGHTS[rule] ?? { weights: [0.25, 0.25, 0.25, 0.25], note: "" };
+  // One worker (centre) merges the models it received from four peers; line width = weight.
+  const peers = [
+    { x: 46, y: 34 },
+    { x: 254, y: 34 },
+    { x: 46, y: 146 },
+    { x: 254, y: 146 },
+  ];
+  const centre = { x: 150, y: 90 };
   return (
     <div className={`decision-module ${changed ? "changed" : ""}`}>
       <strong className="decision-module-name">{AGGREGATION_NAMES[rule] ?? rule}</strong>
-      <svg className="decision-diagram" viewBox="0 0 220 120" role="img" aria-label={`${AGGREGATION_NAMES[rule] ?? rule} weights of four peer models`}>
+      <svg className="decision-diagram agg-hub" viewBox="0 0 300 180" role="img" aria-label={`${AGGREGATION_NAMES[rule] ?? rule}: how a worker weights the models of four peers`}>
         {spec.weights.map((weight, index) => {
+          const peer = peers[index];
           const trimmed = spec.trimmed?.includes(index);
-          const height = trimmed ? 60 : Math.max(6, weight * 230);
-          const x = 22 + index * 48;
+          const midX = (peer.x + centre.x) / 2;
+          const midY = (peer.y + centre.y) / 2;
           return (
             <g key={index} className={trimmed ? "trimmed" : ""}>
-              <rect x={x} y={100 - (trimmed ? 60 : height)} width="30" height={trimmed ? 60 : height} rx="4" className="agg-bar" />
-              {trimmed && <path d={`M${x - 2} ${38} L${x + 32} ${102} M${x + 32} ${38} L${x - 2} ${102}`} className="agg-cross" />}
-              <text x={x + 15} y={114} textAnchor="middle">peer {index + 1}</text>
-              <text x={x + 15} y={100 - (trimmed ? 60 : height) - 4} textAnchor="middle" className="agg-value">
-                {trimmed ? "dropped" : weight.toFixed(2)}
-              </text>
+              <line x1={peer.x} y1={peer.y} x2={centre.x} y2={centre.y} className="agg-link" strokeWidth={trimmed ? 1.5 : 2 + weight * 22} />
+              <rect x={midX - 22} y={midY - 9} width="44" height="18" rx="9" className="agg-chip" />
+              <text x={midX} y={midY + 4} textAnchor="middle" className="agg-value">{trimmed ? "dropped" : weight.toFixed(2)}</text>
+              <circle cx={peer.x} cy={peer.y} r="17" className="agg-peer" />
+              <text x={peer.x} y={peer.y + 4} textAnchor="middle" className="agg-peer-label">P{index + 1}</text>
             </g>
           );
         })}
+        <circle cx={centre.x} cy={centre.y} r="25" className="agg-centre" />
+        <text x={centre.x} y={centre.y - 2} textAnchor="middle" className="agg-centre-label">merged</text>
+        <text x={centre.x} y={centre.y + 10} textAnchor="middle" className="agg-centre-label">model</text>
       </svg>
       <p className="decision-caption">{spec.note} Weights are illustrative.</p>
     </div>
@@ -468,7 +484,7 @@ function SyncDiagram({ mode, changed }: { mode: string; changed: boolean }) {
   return (
     <div className={`decision-module ${changed ? "changed" : ""}`}>
       <strong className="decision-module-name">{SYNC_NAMES[mode] ?? mode}</strong>
-      <svg className="decision-diagram" viewBox="0 0 220 120" role="img" aria-label={`${SYNC_NAMES[mode] ?? mode} round timeline of three workers`}>
+      <svg className="decision-diagram sync-timeline" viewBox="0 0 220 120" role="img" aria-label={`${SYNC_NAMES[mode] ?? mode} round timeline of three workers`}>
         {SYNC_LANES.map((lane, index) => {
           const y = 14 + index * 32;
           const late = mode === "semi_sync" && lane.train > deadline;
@@ -506,6 +522,75 @@ function layerSignature(layers: NASArchitectureLayer[]): string {
   return layers
     .map((layer) => [layer.type, layer.filters, layer.kernel_size, layer.pool_size, layer.units, layer.rate, layer.embed_dim, layer.num_heads, layer.ff_dim].join(":"))
     .join("|");
+}
+
+const REWARD_PARTS: Array<{ key: string; label: string; color: string }> = [
+  { key: "quality", label: "Accuracy (quality)", color: "#0d717b" },
+  { key: "learning_speed", label: "Learning speed", color: "#5fa8ae" },
+  { key: "wait_efficiency", label: "Little waiting", color: "#e8b7a6" },
+  { key: "bandwidth_efficiency", label: "Low bandwidth", color: "#c8664a" },
+];
+const DEFAULT_REWARD_WEIGHTS: Record<string, number> = { quality: 0.5, learning_speed: 0.2, wait_efficiency: 0.15, bandwidth_efficiency: 0.15 };
+
+/** Every setting the sweep trained, scored the way the master ranks them (reward v2). */
+function SweepScorecard({ group, module, before, after }: { group: ExperimentGroup | null; module: ModuleKind; before: Configuration; after: Configuration }) {
+  const candidates = group?.kind === "topology_optimization" ? group.candidates ?? [] : [];
+  if (candidates.length === 0) return null;
+  const keyOf = (candidate: TopologyCandidate) =>
+    module === "aggregation" ? candidate.aggregation ?? "" : module === "sync" ? candidate.sync_mode ?? "" : candidate.topology;
+  const names = module === "aggregation" ? AGGREGATION_NAMES : module === "sync" ? SYNC_NAMES : TOPOLOGY_NAMES;
+  const current = module === "aggregation" ? before.aggregation : module === "sync" ? before.sync_mode : before.topology;
+  const chosen = module === "aggregation" ? after.aggregation : module === "sync" ? after.sync_mode : after.topology;
+  const weights = group?.reward_config?.weights ?? DEFAULT_REWARD_WEIGHTS;
+  const gate = group?.reward_config?.quality_gate_min_worker_accuracy;
+  const rows = [...candidates].sort((left, right) => (right.mean_reward ?? 0) - (left.mean_reward ?? 0));
+  const top = Math.max(...rows.map((row) => row.mean_reward ?? 0)) || 1;
+  const anyPassed = rows.some((row) => row.passes_quality_gate);
+  const what = module === "aggregation" ? "aggregation rule" : module === "sync" ? "synchronization mode" : "topology";
+  return (
+    <div className="decision-sweep">
+      <strong>
+        How the sweep chose the {what}: {rows.length} settings trained for {group?.rounds ?? "a few"} rounds each, ranked by reward
+      </strong>
+      <p className="decision-sweep-rule">
+        Reward = {REWARD_PARTS.map((part) => `${Math.round((weights[part.key] ?? 0) * 100)}% ${part.label.toLowerCase()}`).join(" + ")}.
+        {gate !== undefined && (anyPassed
+          ? ` Only settings whose weakest worker reaches ${percent(gate)} can win.`
+          : ` No setting brought the weakest worker to ${percent(gate)}, so the highest reward wins.`)}
+      </p>
+      <div className="decision-sweep-head" aria-hidden="true">
+        <span>Setting</span><span>Reward (weighted parts)</span><span>Reward</span><span>Accuracy</span><span>Weakest worker</span>
+      </div>
+      <ul>
+        {rows.map((row) => {
+          const key = keyOf(row);
+          return (
+            <li key={key} className={key === chosen ? "selected" : ""}>
+              <span className="decision-sweep-name">
+                {names[key] ?? key}
+                {key === chosen && <em className="chosen">chosen</em>}
+                {key === current && <em className="current">before</em>}
+              </span>
+              <div className="decision-sweep-bar" style={{ width: `${(100 * (row.mean_reward ?? 0)) / top}%` }} title={REWARD_PARTS.map((part) => `${part.label}: ${(row.mean_components?.[part.key] ?? 0).toFixed(2)}`).join(" · ")}>
+                {REWARD_PARTS.map((part) => {
+                  const share = (weights[part.key] ?? 0) * (row.mean_components?.[part.key] ?? 0);
+                  return <i key={part.key} style={{ flexGrow: share, background: part.color }} />;
+                })}
+              </div>
+              <strong>{(row.mean_reward ?? 0).toFixed(3)}</strong>
+              <span className="decision-sweep-num">{percent(row.mean_final_accuracy)}</span>
+              <span className="decision-sweep-num">{percent(row.mean_min_worker_accuracy)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="decision-hpo-legend">
+        {REWARD_PARTS.map((part) => (
+          <span key={part.key}><i style={{ background: part.color }} />{part.label}</span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function ArchitectureView({ config, other, reference }: { config: Configuration; other: Configuration; reference?: number | null }) {

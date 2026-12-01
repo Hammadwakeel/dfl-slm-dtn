@@ -276,6 +276,10 @@ export interface ExperimentGroup {
   sync_deadline_seconds?: number | null;
   alphas?: number[];
   candidates?: TopologyCandidate[];
+  /** Sweep dimension of a topology_optimization group. */
+  dimension?: "topology" | "aggregation" | "sync";
+  reward_config?: { version?: number; weights?: Record<string, number>; quality_gate_min_worker_accuracy?: number };
+  selection?: { method?: string; quality_gate_met?: boolean; candidate_count?: number };
   nas_candidates?: NASCandidate[];
   /** The federated round that picks the final design among the best candidates and the seeds. */
   federated_stage?: Array<{
@@ -352,6 +356,8 @@ export interface TopologyCandidate {
   std_reward?: number;
   mean_min_worker_accuracy?: number;
   passes_quality_gate?: boolean;
+  aggregation?: string;
+  sync_mode?: string;
   quality_source?: string;
 }
 

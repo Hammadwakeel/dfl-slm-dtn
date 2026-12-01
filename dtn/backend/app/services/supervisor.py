@@ -25,7 +25,7 @@ from typing import Any, Callable
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.models import AgentRun, AgentRunEvent, AutonomyState, Device
+from app.db.models import AgentRun, AgentRunEvent, AutonomyExecutionEvent, AutonomyState, Device
 from app.services.supervisor_policy import (
     ABLATION_STEP,
     CONTINUATION_MIN_GAIN,
@@ -131,6 +131,39 @@ def _unwrap_result(dispatched: dict[str, Any]) -> dict[str, Any]:
     if isinstance(data, dict) and data.get("accepted") is False:
         raise StepFailed(str(data.get("message") or "The action was not accepted"))
     return result
+
+
+# Dispatch reasons outside "Supervisor step <step>" and the step they belong to.
+COMMAND_REASON_STEPS = {
+    "Supervisor dataset preparation": "prepare_data",
+    "Supervisor initial model": "initial_model",
+    "Supervisor time budget exhausted": "time_budget",
+}
+
+
+def command_record(row: AutonomyExecutionEvent) -> dict[str, Any]:
+    """One dispatched command as the frontend shows it (without the bulky result)."""
+    details = row.details or {}
+    reason = str(details.get("reason") or "")
+    step = reason.removeprefix("Supervisor step ") if reason.startswith("Supervisor step ") else COMMAND_REASON_STEPS.get(reason)
+    result = details.get("result") if isinstance(details.get("result"), dict) else {}
+    if isinstance(result.get("result"), dict):
+        # Master actions come back as {"action": ..., "result": {"available", "data"}}.
+        result = result["result"]
+    data = result.get("data") if isinstance(result.get("data"), dict) else {}
+    group_id = data.get("group_id") or data.get("run_id") or row.run_id
+    message = result.get("message") if result.get("available") is False else None
+    return {
+        "id": row.id,
+        "step": step,
+        "reason": reason,
+        "action": row.action,
+        "parameters": details.get("parameters") or {},
+        "status": row.result_status,
+        "sent_at": row.timestamp.isoformat(),
+        "group_id": group_id if isinstance(group_id, str) else None,
+        "message": message if isinstance(message, str) else None,
+    }
 
 
 class Supervisor:
@@ -257,6 +290,22 @@ class Supervisor:
             if run is None or run.goal is None:
                 raise SupervisorError("Supervisor run not found", 404)
             return self._serialize(run, include_events=True)
+
+    def run_commands(self, run_id: str) -> list[dict[str, Any]]:
+        """Every command the supervisor sent to the cluster for this run, oldest first.
+
+        Read from the autonomy execution audit log, which records each dispatched
+        action with its parameters, so runs from before this endpoint are covered too.
+        """
+        with self._sessions() as session:
+            if session.get(AgentRun, run_id) is None:
+                raise SupervisorError("Supervisor run not found", 404)
+            rows = session.scalars(
+                select(AutonomyExecutionEvent)
+                .where(AutonomyExecutionEvent.details["evidence"]["run_id"].as_string() == run_id)
+                .order_by(AutonomyExecutionEvent.id)
+            ).all()
+            return [command_record(row) for row in rows]
 
     def cluster_summary(self) -> dict[str, Any]:
         return {

@@ -116,6 +116,12 @@ def get_run(run_id: UUID, supervisor: Supervisor = Depends(get_supervisor)) -> d
     return _call(lambda: supervisor.get_run(str(run_id)))
 
 
+@router.get("/runs/{run_id}/commands")
+def run_commands(run_id: UUID, supervisor: Supervisor = Depends(get_supervisor)) -> list[dict[str, Any]]:
+    """The commands (action + parameters) the agent sent to the cluster in this run."""
+    return _call(lambda: supervisor.run_commands(str(run_id)))
+
+
 @router.post("/runs/{run_id}/stop")
 def stop_run(
     run_id: UUID,

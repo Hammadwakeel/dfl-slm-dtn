@@ -2,8 +2,8 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import AgentDecisionsPage from "./AgentDecisionsPage";
-import type { ExperimentGroup, SupervisorExperiment, SupervisorRun } from "../api/client";
-import { deriveAgentActions, edgeIn, edgePairs, prunedArchitecture, topologyEdges } from "../lib/agentDecisions";
+import type { ExperimentGroup, SupervisorCommand, SupervisorExperiment, SupervisorRun } from "../api/client";
+import { commandJson, deriveAgentActions, edgeIn, edgePairs, prunedArchitecture, topologyEdges } from "../lib/agentDecisions";
 
 const apiUrl = "http://localhost:8000";
 
@@ -115,6 +115,41 @@ describe("deriveAgentActions", () => {
   });
 });
 
+function command(id: number, step: string | null, action: string, parameters: Record<string, unknown>, group_id: string | null = null): SupervisorCommand {
+  return { id, step, reason: step ? `Supervisor step ${step}` : "Keep the run's best model", action, parameters, status: "executed", sent_at: "2026-11-25T10:05:00+00:00", group_id, message: null };
+}
+
+/** Commands for runFixture(), with its topology measurement's group id set to "measure-topology". */
+function commandsFixture(): SupervisorCommand[] {
+  return [
+    command(1, "baseline_training", "set_topology", { topology: "directed_ring" }),
+    command(2, "baseline_training", "start_training", { rounds: 10, epochs: 5 }, "base"),
+    command(3, null, "create_initial_model", { best_checkpoint: "save" }),
+    command(4, "optimize_topology", "optimize_topology", { rounds: 4, dimension: "topology", topology: "directed_ring" }, "sweep"),
+    command(5, "measure_step", "set_topology", { topology: "mesh" }),
+    command(6, "measure_step", "start_training", { rounds: 10, epochs: 5, aggregation: "fedavg" }, "measure-topology"),
+  ];
+}
+
+describe("agent commands", () => {
+  it("attaches the commands that ran each step and its measurement", () => {
+    const run = runFixture();
+    run.state.experiments[2].group_id = "measure-topology";
+    const [topology, sync] = deriveAgentActions(run, [sweepGroup], commandsFixture());
+    expect(topology.commands.map((item) => item.action)).toEqual(["optimize_topology"]);
+    // The measurement's set-up command belongs to it; the bookkeeping save before the sweep does not.
+    expect(topology.measurementCommands.map((item) => item.action)).toEqual(["set_topology", "start_training"]);
+    expect(sync.commands).toEqual([]);
+  });
+
+  it("prints the payload and summarizes long layer lists", () => {
+    const layers = Array.from({ length: 12 }, () => ({ type: "conv2d", filters: 16 }));
+    const sent = command(1, "measure_step", "create_initial_model", { architecture: { id: "nas-7", layers } });
+    expect(JSON.parse(commandJson(sent, true))).toEqual({ action: "create_initial_model", parameters: { architecture: "‹architecture nas-7 · 12 layers›" } });
+    expect(JSON.parse(commandJson(sent, false)).parameters.architecture.layers).toHaveLength(12);
+  });
+});
+
 describe("topologyEdges", () => {
   it("draws the standard graphs and diffs them by message direction", () => {
     const nodes = ["a", "b", "c", "d"];
@@ -151,12 +186,14 @@ describe("prunedArchitecture", () => {
 describe("AgentDecisionsPage", () => {
   it("shows each selected action with before and after views", async () => {
     const run = runFixture();
+    run.state.experiments[2].group_id = "measure-topology";
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation((input: RequestInfo | URL) => {
         const url = String(input);
         if (url === `${apiUrl}/api/supervisor/runs`) return Promise.resolve({ ok: true, status: 200, json: async () => [run] });
         if (url === `${apiUrl}/api/supervisor/runs/run-1`) return Promise.resolve({ ok: true, status: 200, json: async () => run });
+        if (url === `${apiUrl}/api/supervisor/runs/run-1/commands`) return Promise.resolve({ ok: true, status: 200, json: async () => commandsFixture() });
         return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "not found" }) });
       }),
     );
@@ -171,6 +208,12 @@ describe("AgentDecisionsPage", () => {
     expect(within(topology).getByRole("img", { name: "Mesh topology" })).toBeInTheDocument();
     expect(within(topology).getByText("+18.5 points")).toBeInTheDocument();
     expect(within(topology).getByText(/2 candidates/)).toBeInTheDocument();
+    // The command the agent sent for the step, and the measurement's commands.
+    expect(within(topology).getByText("Commands the agent sent to run this step")).toBeInTheDocument();
+    expect(within(topology).getByText("optimize_topology", { selector: "code" })).toBeInTheDocument();
+    expect(within(topology).getByText(/"dimension": "topology"/)).toBeInTheDocument();
+    expect(within(topology).getByText("Commands for the equal-budget measurement")).toBeInTheDocument();
+    expect(within(topology).getByText("start_training", { selector: "code" })).toBeInTheDocument();
 
     const sync = screen.getByRole("article", { name: "Action 2: Synchronization optimization" });
     expect(within(sync).getByText("Reverted")).toBeInTheDocument();

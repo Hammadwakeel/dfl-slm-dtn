@@ -3,13 +3,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getExperimentGroup,
   getSupervisorRun,
+  getSupervisorRunCommands,
   listSupervisorRuns,
   type ExperimentGroup,
   type ExperimentResults,
   type NASArchitecture,
+  type SupervisorCommand,
   type SupervisorRun,
 } from "../api/client";
 import {
+  commandJson,
   deriveAgentActions,
   edgeIn,
   edgePairs,
@@ -88,6 +91,7 @@ export default function AgentDecisionsPage({ token, active, results }: AgentDeci
   const [runs, setRuns] = useState<SupervisorRun[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [run, setRun] = useState<SupervisorRun | null>(null);
+  const [commands, setCommands] = useState<SupervisorCommand[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const shownId = selectedId ?? runs[0]?.id ?? null;
@@ -99,6 +103,8 @@ export default function AgentDecisionsPage({ token, active, results }: AgentDeci
       setRuns(nextRuns);
       const id = selectedId ?? nextRuns[0]?.id ?? null;
       setRun(id ? await getSupervisorRun(token, id) : null);
+      // An older backend has no commands endpoint; the cards then show no commands.
+      setCommands(id ? await getSupervisorRunCommands(token, id).catch(() => []) : []);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load supervisor runs.");
@@ -159,7 +165,7 @@ export default function AgentDecisionsPage({ token, active, results }: AgentDeci
     return [...merged.values()];
   }, [fetched, results]);
 
-  const actions = useMemo(() => (run ? deriveAgentActions(run, groups) : []), [run, groups]);
+  const actions = useMemo(() => (run ? deriveAgentActions(run, groups, commands) : []), [run, groups, commands]);
   const nodes = useMemo(() => workerNodes(actions, run?.state?.experiments ?? []), [actions, run]);
   const baseline = run?.state?.experiments?.find((item) => item.step === "baseline_training");
 
@@ -286,6 +292,10 @@ function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] })
       {(action.module === "topology" || action.module === "learned_topology") && <TopologyLegend />}
       <AccuracyCompare action={action} />
       <Candidates group={action.group} step={action.step} />
+      <CommandList title="Commands the agent sent to run this step" commands={action.commands} />
+      {action.measurementCommands.length > 0 && (
+        <CommandList title="Commands for the equal-budget measurement" commands={action.measurementCommands} collapsed />
+      )}
     </article>
   );
 }
@@ -654,6 +664,45 @@ function Candidates({ group, step }: { group: ExperimentGroup | null; step: stri
       </ul>
     </details>
   );
+}
+
+function CommandList({ title, commands, collapsed = false }: { title: string; commands: SupervisorCommand[]; collapsed?: boolean }) {
+  if (commands.length === 0) return null;
+  const body = (
+    <ol className="decision-command-list">
+      {commands.map((command) => (
+        <li key={command.id} className={command.status === "executed" ? "" : "failed"}>
+          <div className="decision-command-meta">
+            <code className="decision-command-name">{command.action}</code>
+            <time dateTime={command.sent_at}>{formatTime(command.sent_at)}</time>
+            {command.status !== "executed" && <span className="decision-command-status">{command.status}</span>}
+            {command.group_id && <span className="decision-command-group" title="Experiment this command started">→ {command.group_id}</span>}
+          </div>
+          <pre className="decision-command-payload">{commandJson(command, true)}</pre>
+          {commandJson(command, true) !== commandJson(command, false) && (
+            <details className="decision-command-full">
+              <summary>Full payload</summary>
+              <pre className="decision-command-payload">{commandJson(command, false)}</pre>
+            </details>
+          )}
+          {command.message && <p className="decision-command-message">{command.message}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+  return (
+    <details className="decision-commands" open={!collapsed}>
+      <summary>
+        {title} <span>({commands.length})</span>
+      </summary>
+      {body}
+    </details>
+  );
+}
+
+function formatTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
 function percent(value: number | null | undefined): string {

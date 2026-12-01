@@ -3,6 +3,7 @@ import type {
   NASArchitecture,
   SupervisorEvent,
   SupervisorExperiment,
+  SupervisorCommand,
   SupervisorRun,
 } from "../api/client";
 
@@ -56,6 +57,10 @@ export interface AgentAction {
   experiment: SupervisorExperiment;
   measurement: SupervisorExperiment | null;
   group: ExperimentGroup | null;
+  /** The commands the agent sent to carry out the step, in order. */
+  commands: SupervisorCommand[];
+  /** The commands that started the step's equal-budget measurement. */
+  measurementCommands: SupervisorCommand[];
 }
 
 export const STEP_MODULES: Record<string, ModuleKind> = {
@@ -96,7 +101,11 @@ function trainingOf(architecture: NASArchitecture | null): Hyperparameters | nul
  * Replay a supervisor run into one card per agent action: the configuration before
  * the step, the configuration it proposed, and whether its measurement kept it.
  */
-export function deriveAgentActions(run: SupervisorRun, groups: ExperimentGroup[] = []): AgentAction[] {
+export function deriveAgentActions(
+  run: SupervisorRun,
+  groups: ExperimentGroup[] = [],
+  commands: SupervisorCommand[] = [],
+): AgentAction[] {
   const byGroup = new Map(groups.map((group) => [group.group_id, group]));
   const experiments = run.state?.experiments ?? [];
   const decisions = [...(run.events ?? [])]
@@ -227,9 +236,42 @@ export function deriveAgentActions(run: SupervisorRun, groups: ExperimentGroup[]
       experiment,
       measurement,
       group,
+      commands: commandsFor(commands, experiment),
+      measurementCommands: measurement ? commandsFor(commands, measurement) : [],
     });
   });
   return actions;
+}
+
+/**
+ * The commands that carried out one experiment: the command that started it (the one
+ * that returned its group id) and the set-up commands of the same step sent just before.
+ */
+export function commandsFor(commands: SupervisorCommand[], experiment: SupervisorExperiment): SupervisorCommand[] {
+  const last = commands.findIndex((command) => command.group_id === experiment.group_id);
+  if (last < 0) return [];
+  const step = commands[last].step;
+  let first = last;
+  while (first > 0 && commands[first - 1].step === step && step !== null && !commands[first - 1].group_id) first -= 1;
+  return commands.slice(first, last + 1);
+}
+
+/** The command as the agent sent it; with ``short``, long layer lists and arrays are summarized. */
+export function commandJson(command: SupervisorCommand, short: boolean): string {
+  const shorten = (value: unknown): unknown => {
+    if (!short) return value;
+    if (Array.isArray(value)) return value.length > 8 ? [...value.slice(0, 8).map(shorten), `… ${value.length - 8} more`] : value.map(shorten);
+    if (value && typeof value === "object") {
+      const record = value as Record<string, unknown>;
+      if (Array.isArray(record.layers)) {
+        const name = typeof record.id === "string" && record.id ? `architecture ${record.id}` : "architecture";
+        return `‹${name} · ${record.layers.length} layers›`;
+      }
+      return Object.fromEntries(Object.entries(record).map(([key, item]) => [key, shorten(item)]));
+    }
+    return value;
+  };
+  return JSON.stringify({ action: command.action, parameters: shorten(command.parameters) }, null, 2);
 }
 
 /**

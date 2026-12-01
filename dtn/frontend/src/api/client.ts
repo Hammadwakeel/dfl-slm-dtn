@@ -1196,6 +1196,25 @@ export async function getSupervisorRun(token: string, runId: string): Promise<Su
   return coordinatorRequest(token, `/api/supervisor/runs/${encodeURIComponent(runId)}`);
 }
 
+/** One command (action + parameters) the supervisor agent sent to the cluster. */
+export interface SupervisorCommand {
+  id: number;
+  /** The supervisor step it belongs to; null for bookkeeping such as saving the best model. */
+  step: string | null;
+  reason: string;
+  action: string;
+  parameters: Record<string, unknown>;
+  status: string;
+  sent_at: string;
+  /** The experiment the command started, when it started one. */
+  group_id: string | null;
+  message: string | null;
+}
+
+export async function getSupervisorRunCommands(token: string, runId: string): Promise<SupervisorCommand[]> {
+  return coordinatorRequest(token, `/api/supervisor/runs/${encodeURIComponent(runId)}/commands`);
+}
+
 export async function startSupervisorRun(token: string, goal: SupervisorGoal): Promise<SupervisorRun> {
   return coordinatorRequest(token, "/api/supervisor/runs", {
     method: "POST",

@@ -1086,6 +1086,23 @@ h1, h2, h3, h4 { font-family: var(--font-sans); }
 .decision-candidates ul { display: grid; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
 .decision-candidates li span:first-child { overflow-wrap: anywhere; }
 .decision-candidates li.selected { font-weight: 700; }
+/* Commands the agent sent for a step: the action payload as dispatched */
+.decision-commands { margin-top: 12px; border-top: 1px dashed #d5e2e4; padding-top: 10px; }
+.decision-commands > summary { color: #0a5a62; cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.decision-commands > summary span { color: #4a6670; font-weight: 500; }
+.decision-command-list { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: command; }
+.decision-command-list > li { counter-increment: command; border: 1px solid #d5e2e4; border-left: 3px solid #0d717b; border-radius: 8px; background: #fbfdfd; padding: 8px 10px; }
+.decision-command-list > li.failed { border-left-color: #b4232a; }
+.decision-command-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 11px; color: #4a6670; }
+.decision-command-meta::before { content: counter(command); display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #e6f2f3; color: #0a5a62; font-weight: 700; font-size: 10px; }
+.decision-command-name { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: #011a24; background: #f7e1d9; padding: 1px 7px; border-radius: 5px; }
+.decision-command-meta time { font-family: var(--font-mono); }
+.decision-command-status { color: #95181d; font-weight: 700; text-transform: uppercase; }
+.decision-command-group { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.decision-command-payload { margin: 6px 0 0; padding: 8px 10px; max-height: 260px; overflow: auto; border-radius: 6px; background: #011a24; color: #e6f2f3; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; white-space: pre; }
+.decision-command-full { margin-top: 4px; }
+.decision-command-full summary { color: #0a5a62; cursor: pointer; font-size: 11px; }
+.decision-command-message { margin: 6px 0 0; color: #95181d; font-size: 11px; }
 @media (max-width: 760px) {
   .decision-compare { grid-template-columns: minmax(0, 1fr); }
   .decision-arrow { transform: rotate(90deg); }

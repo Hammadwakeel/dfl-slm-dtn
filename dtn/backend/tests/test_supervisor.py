@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.db.models import AutonomyState, Base, Device
+from app.db.models import AutonomyExecutionEvent, AutonomyState, Base, Device
 from app.services.supervisor import Supervisor, SupervisorError
 from app.services.supervisor_policy import (
     is_transient_failure,
@@ -583,6 +583,47 @@ def test_supervisor_api_requires_auth_and_validates_goal(client, auth_headers) -
     listed = client.get("/api/supervisor/runs", headers=auth_headers)
     assert listed.status_code == 200
     assert listed.json() == []
+
+
+def test_run_commands_lists_what_the_agent_sent_for_each_step(sessions) -> None:
+    supervisor = make_supervisor(sessions, FakeCluster(), FakeSLM([]))
+    run = supervisor.create_run(default_goal())
+    sent = datetime(2026, 11, 17, 9, 5, tzinfo=timezone.utc)
+
+    def audit(action, parameters, reason, run_id, result=None):
+        return AutonomyExecutionEvent(
+            action=action,
+            mode="AGENT",
+            timestamp=sent,
+            result_status="executed",
+            details={"parameters": parameters, "reason": reason, "evidence": {"source": "supervisor", "run_id": run_id}, "result": result or {}},
+        )
+
+    with sessions.begin() as session:
+        session.add(audit("preprocess_dataset", {"dataset_name": "mnist"}, "Supervisor dataset preparation", run["id"]))
+        session.add(audit("set_topology", {"topology": "mesh"}, "Supervisor step measure_step", run["id"]))
+        session.add(audit(
+            "start_training", {"rounds": 5, "epochs": 3}, "Supervisor step measure_step", run["id"],
+            {"action": "start_training", "result": {"available": True, "data": {"group_id": "mesh-1"}}},
+        ))
+        session.add(audit("set_topology", {"topology": "star"}, "Supervisor step measure_step", "another-run"))
+
+    commands = supervisor.run_commands(run["id"])
+
+    assert [command["action"] for command in commands] == ["preprocess_dataset", "set_topology", "start_training"]
+    assert [command["step"] for command in commands] == ["prepare_data", "measure_step", "measure_step"]
+    assert commands[2]["parameters"] == {"rounds": 5, "epochs": 3}
+    assert commands[2]["group_id"] == "mesh-1" and commands[1]["group_id"] is None
+    assert commands[0]["sent_at"].startswith("2026-11-17T09:05")
+    assert commands[1]["reason"] == "Supervisor step measure_step"
+    with pytest.raises(SupervisorError):
+        supervisor.run_commands("00000000-0000-0000-0000-000000000000")
+
+
+def test_run_commands_api_requires_auth(client, auth_headers) -> None:
+    path = "/api/supervisor/runs/00000000-0000-0000-0000-000000000000/commands"
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers=auth_headers).status_code == 404
 
 
 def test_reason_argument_becomes_the_rationale_and_is_not_a_step_argument() -> None:

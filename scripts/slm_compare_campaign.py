@@ -7,14 +7,17 @@ converge; the budget never changes inside a dataset.
 
 With ``--max-experiments 16`` a run has room for the full pipeline (NAS, topology,
 aggregation, sync, HPO, learned topology and pruning), so the SLM's order and choice of
-steps, not a tight cap, decide the final accuracy. (An earlier base-arm pass at 7 only
-fitted three steps; its reports are kept as ``slmcmp-*-max7.*``.)
+steps, not a tight cap, decide the final accuracy. ``--max-experiments 7`` leaves room for
+only three measured steps, so there the SLM's choice of step matters most; those runs write
+``slmcmp-*-<arm>-max7.*``. (An earlier base-only pass at 7 is kept as
+``slmcmp-*-base-max7-2026-11-28.*``.)
 That choice is the only difference between the two arms: both arms see the same
 datasets, splits, seeds, budgets and supervisor code. The model on the master is
 switched before each run, and the arm that runs first alternates by seed.
 
     python scripts/slm_compare_campaign.py --splits dirichlet_a05
     python scripts/slm_compare_campaign.py --splits dirichlet_a05 dirichlet_a01 --datasets cifar10
+    python scripts/slm_compare_campaign.py --splits dirichlet_a05 --max-experiments 7
 
 Progress lives in each arm's ``docs/evidence/slmcmp-*.json``; re-running resumes.
 """
@@ -92,20 +95,21 @@ def switch_model(model: str) -> None:
     raise RuntimeError(f"the master did not restart with {model}")
 
 
-def report_path(dataset: str, split: str, arm: str) -> Path:
-    return REPO_ROOT / "docs" / "evidence" / f"slmcmp-{dataset}-{split}-{arm}.md"
+def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_EXPERIMENTS) -> Path:
+    suffix = "" if max_experiments == MAX_EXPERIMENTS else f"-max{max_experiments}"
+    return REPO_ROOT / "docs" / "evidence" / f"slmcmp-{dataset}-{split}-{arm}{suffix}.md"
 
 
-def run_arm(dataset: str, split: str, seed: int, arm: str) -> int:
+def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS) -> int:
     budget = BUDGETS[dataset]
     switch_model(MODELS[arm])
-    log(f"{dataset} {split} seed {seed}: {arm} SLM ({MODELS[arm]}), {budget['rounds']} rounds x {budget['local_epochs']} epochs")
+    log(f"{dataset} {split} seed {seed}: {arm} SLM ({MODELS[arm]}), {budget['rounds']} rounds x {budget['local_epochs']} epochs, max {max_experiments} experiments")
     return paper_campaign.main([
         "--dataset", dataset, "--split", split, "--measure-each-step",
         "--rounds", str(budget["rounds"]), "--local-epochs", str(budget["local_epochs"]),
         "--target", str(TARGET), "--seeds", str(seed),
-        "--max-experiments", str(MAX_EXPERIMENTS), "--time-budget", str(budget["time_budget"]),
-        "--out", str(report_path(dataset, split, arm)),
+        "--max-experiments", str(max_experiments), "--time-budget", str(budget["time_budget"]),
+        "--out", str(report_path(dataset, split, arm, max_experiments)),
     ])
 
 
@@ -115,13 +119,15 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--datasets", nargs="+", default=list(BUDGETS), choices=list(BUDGETS))
     parser.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
     parser.add_argument("--arms", nargs="+", default=list(MODELS), choices=list(MODELS))
+    parser.add_argument("--max-experiments", type=int, default=MAX_EXPERIMENTS,
+                        help=f"experiment cap per run (default {MAX_EXPERIMENTS}; any other value adds -max<N> to the report names)")
     args = parser.parse_args(argv)
     for split in args.splits:
         for dataset in args.datasets:
             for index, seed in enumerate(args.seeds):
                 arms = list(args.arms) if index % 2 == 0 else list(reversed(args.arms))
                 for arm in arms:
-                    if run_arm(dataset, split, seed, arm) != 0:
+                    if run_arm(dataset, split, seed, arm, args.max_experiments) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
     switch_model(MODELS["base"])

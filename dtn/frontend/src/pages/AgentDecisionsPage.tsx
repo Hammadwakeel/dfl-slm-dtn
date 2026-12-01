@@ -9,6 +9,7 @@ import {
   type ExperimentResults,
   type NASArchitectureLayer,
   type SupervisorCommand,
+  type SupervisorPruning,
   type SupervisorRun,
   type TopologyCandidate,
 } from "../api/client";
@@ -19,7 +20,9 @@ import {
   deriveAgentActions,
   edgeIn,
   edgePairs,
+  graphStats,
   nodeLabel,
+  prunedArchitecture,
   topologyEdges,
   workerNodes,
   type ActionOutcome,
@@ -211,7 +214,7 @@ export default function AgentDecisionsPage({ token, active, results }: AgentDeci
             <ol className="decisions-list">
               {actions.map((action) => (
                 <li key={`${action.index}-${action.experiment.group_id}`} id={`decision-${action.index}`}>
-                  <ActionCard action={action} nodes={nodes} />
+                  <ActionCard action={action} nodes={nodes} attempts={run.state?.pruning_attempts ?? []} />
                 </li>
               ))}
             </ol>
@@ -262,7 +265,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] }) {
+function ActionCard({ action, nodes, attempts = [] }: { action: AgentAction; nodes: string[]; attempts?: SupervisorPruning[] }) {
   return (
     <article className={`decision-card ${action.outcome}`} aria-label={`Action ${action.index}: ${STEP_TITLES[action.step] ?? action.step}`}>
       <header className="decision-card-header">
@@ -297,6 +300,8 @@ function ActionCard({ action, nodes }: { action: AgentAction; nodes: string[] })
       <AccuracyCompare action={action} />
       {action.module === "architecture" && <ArchitectureDiff before={action.before} after={action.after} />}
       {action.module === "architecture" && <NasSelection group={action.group} />}
+      {action.module === "pruning" && <PruningPanel action={action} attempts={attempts} />}
+      {action.module === "learned_topology" && <LearnedTopologyPanel action={action} nodes={nodes} />}
       {(action.module === "aggregation" || action.module === "sync" || action.module === "topology") && (
         <SweepScorecard group={action.group} module={action.module} before={action.before} after={action.after} />
       )}
@@ -335,7 +340,8 @@ function ModuleView({ action, side, nodes }: { action: AgentAction; side: "befor
       return (
         <>
           <TopologyGraph config={config} other={other} side={side} nodes={nodes} />
-          <p className="decision-caption">{TOPOLOGY_NAMES[config.topology] ?? config.topology} · {topologyEdges(config.topology, nodes, config.senders).length} links</p>
+          <p className="decision-caption">{TOPOLOGY_NAMES[config.topology] ?? config.topology}</p>
+          <TopologyStats config={config} other={other} nodes={nodes} side={side} />
         </>
       );
     case "aggregation":
@@ -417,6 +423,182 @@ function TopologyGraph({ config, other, side, nodes }: { config: Configuration; 
     </svg>
   );
 }
+
+function TopologyStats({ config, other, nodes, side }: { config: Configuration; other: Configuration; nodes: string[]; side: "before" | "after" }) {
+  const mine = graphStats(topologyEdges(config.topology, nodes, config.senders), nodes);
+  const theirs = graphStats(topologyEdges(other.topology, nodes, other.senders), nodes);
+  const items: Array<{ label: string; value: string; delta: number | null; hint: string }> = [
+    { label: "Links", value: String(mine.links), delta: mine.links - theirs.links, hint: "peer connections drawn" },
+    { label: "Models sent / round", value: String(mine.messages), delta: mine.messages - theirs.messages, hint: "communication per round" },
+    { label: "Peers per worker", value: mine.inDegree.toFixed(1), delta: Number((mine.inDegree - theirs.inDegree).toFixed(1)), hint: "models each worker averages" },
+    { label: "Hops to reach all", value: mine.hops === null ? "not connected" : String(mine.hops), delta: mine.hops !== null && theirs.hops !== null ? mine.hops - theirs.hops : null, hint: "rounds for a model to reach every worker" },
+  ];
+  return (
+    <dl className="decision-graph-stats">
+      {items.map((item) => (
+        <div key={item.label} title={item.hint}>
+          <dt>{item.label}</dt>
+          <dd>
+            {item.value}
+            {side === "after" && item.delta !== null && item.delta !== 0 && (
+              <span className={item.delta > 0 ? "up" : "down"}>{item.delta > 0 ? `+${item.delta}` : item.delta}</span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Which peers each worker learned to receive from: a sender × receiver matrix and the learning summary. */
+function LearnedTopologyPanel({ action, nodes }: { action: AgentAction; nodes: string[] }) {
+  const learning = action.experiment.topology_learning;
+  const senders = action.after.senders ?? learning?.senders ?? null;
+  if (!senders) return null;
+  const pairs = edgePairs(topologyEdges("learned", nodes, senders));
+  const before = edgePairs(topologyEdges(action.before.topology, nodes, action.before.senders));
+  const possible = learning?.mesh_edges ?? nodes.length * (nodes.length - 1);
+  const learned = learning?.edges ?? pairs.size;
+  const inDegree = nodes.map((node) => (senders[node] ?? []).length);
+  const cell = 26;
+  const offset = 30;
+  const size = offset + nodes.length * cell;
+  return (
+    <div className="decision-learned">
+      <strong>What the agent learned: {learned} of {possible} possible links ({Math.round((100 * learned) / (possible || 1))}% of a full mesh)</strong>
+      <div className="decision-learned-body">
+        <figure>
+          <svg viewBox={`0 0 ${size + 4} ${size + 18}`} role="img" aria-label={`Learned links: ${[...pairs].join(", ")}`}>
+            {nodes.map((node, index) => (
+              <g key={node}>
+                <text x={offset + index * cell + cell / 2} y={offset - 8} textAnchor="middle">{nodeLabel(node, index)}</text>
+                <text x={offset - 8} y={offset + index * cell + cell / 2 + 4} textAnchor="end">{nodeLabel(node, index)}</text>
+              </g>
+            ))}
+            {nodes.map((receiver, row) =>
+              nodes.map((sender, column) => {
+                const linked = pairs.has(`${sender}>${receiver}`);
+                const old = before.has(`${sender}>${receiver}`);
+                const kind = row === column ? "self" : linked && old ? "kept" : linked ? "new" : old ? "dropped" : "none";
+                return (
+                  <rect key={`${receiver}-${sender}`} x={offset + column * cell + 1} y={offset + row * cell + 1} width={cell - 2} height={cell - 2} rx="4" className={`matrix-cell ${kind}`}>
+                    <title>{`${sender} → ${receiver}: ${kind === "self" ? "itself" : kind}`}</title>
+                  </rect>
+                );
+              }),
+            )}
+            <text x={offset + (nodes.length * cell) / 2} y={size + 14} textAnchor="middle" className="axis-title">sender →</text>
+          </svg>
+          <figcaption>Rows: receiving worker · columns: the peer it receives from</figcaption>
+        </figure>
+        <div className="decision-learned-side">
+          <dl className="decision-graph-stats vertical">
+            <div><dt>Learning iterations</dt><dd>{learning?.iterations ?? "–"}</dd></div>
+            <div><dt>Objective (lower is better)</dt><dd>{typeof learning?.objective === "number" ? learning.objective.toFixed(3) : "–"}</dd></div>
+            <div><dt>Ring added to keep it connected</dt><dd>{learning?.ring_added_for_connectivity ? "yes" : "no"}</dd></div>
+          </dl>
+          <div className="decision-indegree">
+            <small>Peers each worker receives from</small>
+            {nodes.map((node, index) => (
+              <div key={node}>
+                <span>{nodeLabel(node, index)}</span>
+                <i style={{ width: `${(100 * inDegree[index]) / Math.max(1, nodes.length - 1)}%` }} />
+                <strong>{inDegree[index]}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="decision-hpo-legend">
+        <span><i className="cell kept" />link in both graphs</span>
+        <span><i className="cell new" />learned (new) link</span>
+        <span><i className="cell dropped" />link the learned graph drops</span>
+      </div>
+    </div>
+  );
+}
+
+/** Pruning: what was cut per layer, the accuracy gate, and each attempt. */
+function PruningPanel({ action, attempts }: { action: AgentAction; attempts: SupervisorPruning[] }) {
+  const pruning = action.experiment.pruning;
+  if (!pruning) return null;
+  const reference = pruning.reference_accuracy ?? action.beforeAccuracy;
+  const accuracy = pruning.validation_accuracy ?? action.afterAccuracy;
+  const limit = typeof reference === "number" ? reference - PRUNE_MAX_DROP : null;
+  const accepted = pruning.accepted !== false;
+  const before = action.before.architecture_detail;
+  const beforeLayers = before ? layersFromNASArchitecture(before) : [];
+  const pruned = before ? prunedArchitecture(before, pruning.ratio, action.after.architecture) : null;
+  const afterLayers = pruned ? layersFromNASArchitecture(pruned) : [];
+  const classifier = beforeLayers.map((layer) => layer.type).lastIndexOf("dense");
+  const widths = beforeLayers
+    .map((layer, index) => {
+      if (index === classifier) return null;
+      const key = layer.type === "dense" ? "units" : layer.type === "conv2d" || layer.type === "separable_conv2d" ? "filters" : null;
+      const old = key ? (layer as Record<string, unknown>)[key] : undefined;
+      const kept = key ? (afterLayers[index] as Record<string, unknown> | undefined)?.[key] : undefined;
+      return typeof old === "number" && typeof kept === "number" ? { index, type: layer.type, old, kept } : null;
+    })
+    .filter((item): item is { index: number; type: NASArchitectureLayer["type"]; old: number; kept: number } => item !== null);
+  const widest = Math.max(1, ...widths.map((item) => item.old));
+  const low = Math.min(...[reference, accuracy, limit].filter((value): value is number => typeof value === "number")) - 0.02;
+  const high = Math.max(...[reference, accuracy].filter((value): value is number => typeof value === "number")) + 0.01;
+  const at = (value: number) => `${Math.max(0, Math.min(100, (100 * (value - low)) / (high - low || 1)))}%`;
+  const tries = attempts.length > 0 ? attempts : [pruning];
+  return (
+    <div className="decision-pruning">
+      <div className="decision-pruning-tiles">
+        <div><small>Channels removed</small><strong>{Math.round(pruning.ratio * 100)}%</strong></div>
+        <div><small>Parameters</small><strong>{formatCount(pruning.parameters_before)} → {formatCount(pruning.parameters_after)}</strong></div>
+        <div><small>Smaller by</small><strong>{pruning.compression.toFixed(2)}×</strong></div>
+        <div><small>Accuracy after fine-tune</small><strong>{percent(accuracy)}</strong>{typeof accuracy === "number" && typeof reference === "number" && <span className={accuracy >= reference ? "up" : "down"}>{((accuracy - reference) * 100).toFixed(1)} pts</span>}</div>
+      </div>
+      {typeof reference === "number" && typeof accuracy === "number" && limit !== null && (
+        <div className="decision-gate" aria-label="Pruning accuracy gate">
+          <small>Accuracy gate: the pruned model is kept only within {Math.round(PRUNE_MAX_DROP * 100)} points of the unpruned one</small>
+          <div className="decision-gate-track">
+            <span className="reject" style={{ width: at(limit) }} />
+            <span className="limit" style={{ left: at(limit) }}><em>limit {percent(limit)}</em></span>
+            <span className="reference" style={{ left: at(reference) }}><em>unpruned {percent(reference)}</em></span>
+            <span className={`pruned ${accepted ? "ok" : "bad"}`} style={{ left: at(accuracy) }}><em>pruned {percent(accuracy)}</em></span>
+          </div>
+          <p className={accepted ? "ok" : "bad"}>
+            {accepted
+              ? `Kept: the smaller model lost ${Math.max(0, (reference - accuracy) * 100).toFixed(1)} points, inside the limit.`
+              : `Reverted: it lost ${((reference - accuracy) * 100).toFixed(1)} points, so the unpruned model was put back.`}
+          </p>
+        </div>
+      )}
+      {widths.length > 0 && (
+        <div className="decision-widths">
+          <small>Width of each prunable layer: kept (teal) and removed (coral); the classifier is never pruned</small>
+          {widths.map((item) => (
+            <div key={item.index} className="decision-width-row">
+              <span>{item.type === "dense" ? "Dense" : "Conv2D"} · layer {item.index + 1}</span>
+              <div className="decision-width-track" style={{ width: `${(100 * item.old) / widest}%` }}>
+                <i className="kept" style={{ flexGrow: item.kept }} />
+                <i className="removed" style={{ flexGrow: item.old - item.kept }} />
+              </div>
+              <strong>{item.old} → {item.kept}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+      {tries.length > 1 && (
+        <ol className="decision-attempts">
+          {tries.map((attempt, index) => (
+            <li key={index} className={attempt.accepted ? "ok" : "bad"}>
+              <strong>Attempt {index + 1}: {Math.round(attempt.ratio * 100)}%</strong>
+              <span>{formatCount(attempt.parameters_after)} params · {percent(attempt.validation_accuracy)} · {attempt.accepted ? "kept" : "rejected"}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+const PRUNE_MAX_DROP = 0.02;
 
 /* ------------------------------------------------------------------ aggregation */
 

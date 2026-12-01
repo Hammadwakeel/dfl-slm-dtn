@@ -342,6 +342,44 @@ export function edgePairs(edges: Edge[]): Set<string> {
   return pairs;
 }
 
+export interface GraphStats {
+  /** Drawn links (an undirected link counts once). */
+  links: number;
+  /** Models sent per round: an undirected link carries one each way. */
+  messages: number;
+  /** Mean number of peers each worker receives from. */
+  inDegree: number;
+  /** Longest shortest path (hops) a model needs to reach every worker; null if some worker is unreachable. */
+  hops: number | null;
+}
+
+/** How connected a topology is: links, messages per round, in-degree and diameter. */
+export function graphStats(edges: Edge[], nodes: string[]): GraphStats {
+  const pairs = edgePairs(edges);
+  const out = new Map(nodes.map((node) => [node, [] as string[]]));
+  for (const pair of pairs) {
+    const [from, to] = pair.split(">");
+    out.get(from)?.push(to);
+  }
+  let hops = 0;
+  for (const start of nodes) {
+    const distance = new Map([[start, 0]]);
+    const queue = [start];
+    while (queue.length) {
+      const node = queue.shift() as string;
+      for (const next of out.get(node) ?? []) {
+        if (!distance.has(next)) {
+          distance.set(next, (distance.get(node) ?? 0) + 1);
+          queue.push(next);
+        }
+      }
+    }
+    if (distance.size < nodes.length) return { links: edges.length, messages: pairs.size, inDegree: pairs.size / (nodes.length || 1), hops: null };
+    hops = Math.max(hops, ...distance.values());
+  }
+  return { links: edges.length, messages: pairs.size, inDegree: pairs.size / (nodes.length || 1), hops };
+}
+
 /** True when the other graph links the same two workers (in either direction). */
 export function edgeIn(edge: Edge, pairs: Set<string>): boolean {
   return pairs.has(`${edge.from}>${edge.to}`) || pairs.has(`${edge.to}>${edge.from}`);

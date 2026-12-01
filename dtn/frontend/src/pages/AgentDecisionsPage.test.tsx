@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import AgentDecisionsPage from "./AgentDecisionsPage";
 import type { ExperimentGroup, SupervisorCommand, SupervisorExperiment, SupervisorRun } from "../api/client";
-import { commandJson, deriveAgentActions, edgeIn, edgePairs, prunedArchitecture, topologyEdges } from "../lib/agentDecisions";
+import { commandJson, deriveAgentActions, edgeIn, edgePairs, graphStats, prunedArchitecture, topologyEdges } from "../lib/agentDecisions";
 
 const apiUrl = "http://localhost:8000";
 
@@ -140,6 +140,15 @@ describe("baseline architecture", () => {
     const placeholder = { group_id: "base", kind: "decentralized", status: "completed", architecture: { id: "baseline", blocks: 1, channels: 8, kernel_size: 3 } } as unknown as ExperimentGroup;
     const [topology] = deriveAgentActions(run, [placeholder, sweepGroup]);
     expect(topology.before.architecture_detail).toEqual(installed);
+  });
+});
+
+describe("graphStats", () => {
+  it("counts links, messages, peers per worker and hops", () => {
+    const nodes = ["a", "b", "c", "d"];
+    expect(graphStats(topologyEdges("directed_ring", nodes), nodes)).toEqual({ links: 4, messages: 4, inDegree: 1, hops: 3 });
+    expect(graphStats(topologyEdges("mesh", nodes), nodes)).toEqual({ links: 6, messages: 12, inDegree: 3, hops: 1 });
+    expect(graphStats(topologyEdges("learned", nodes, { b: ["a"] }), nodes).hops).toBeNull();
   });
 });
 
@@ -295,5 +304,9 @@ describe("AgentDecisionsPage", () => {
 
     const prune = screen.getByRole("article", { name: "Action 3: Pruning + fine-tune" });
     expect(within(prune).getByText(/2\.01× smaller/)).toBeInTheDocument();
+    expect(within(prune).getByText("Channels removed")).toBeInTheDocument();
+    expect(within(prune).getByText("2.00×")).toBeInTheDocument();
+    // Topology cards compare how connected the graphs are.
+    expect(within(topology).getAllByText("Models sent / round")).toHaveLength(2);
   });
 });

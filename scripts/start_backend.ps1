@@ -4,9 +4,20 @@ $dataRoot = Join-Path $repoRoot "dtn\backend\data"
 $stdoutPath = Join-Path $dataRoot "backend.stdout.log"
 $stderrPath = Join-Path $dataRoot "backend.stderr.log"
 
+# Get-NetTCPConnection can come back empty in some user contexts (e.g. a scheduled task)
+# while a backend is listening, so also check netstat and /healthz. uvicorn runs the app
+# lifespan (poller, supervisor) before binding, so a duplicate must never get that far.
 $listener = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
-if ($listener) {
-    throw "Port 8000 already has a listener; refusing to start a second backend."
+$netstatListener = netstat -ano -p TCP | Select-String -Pattern ':8000\s+\S+\s+LISTENING'
+$alreadyHealthy = $false
+try {
+    $alreadyHealthy = (Invoke-RestMethod -Uri "http://127.0.0.1:8000/healthz" -TimeoutSec 2).status -eq "ok"
+}
+catch {
+    $alreadyHealthy = $false
+}
+if ($listener -or $netstatListener -or $alreadyHealthy) {
+    throw "Port 8000 already has a listener or a healthy backend; refusing to start a second backend."
 }
 
 $python = (Get-Command python -ErrorAction Stop).Source

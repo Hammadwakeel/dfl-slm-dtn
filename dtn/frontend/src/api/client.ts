@@ -592,6 +592,18 @@ export type ActionDispatch = {
 const apiBase =
   import.meta.env.VITE_API_BASE_URL ??
   `${window.location.protocol}//${window.location.hostname}:8000`;
+// A free ngrok tunnel answers browser requests with a warning page unless
+// this header is present; the backend's CORS list does not allow it, so it
+// is only sent when the dashboard is served from the same origin as the API.
+const skipTunnelWarning = Boolean(import.meta.env.VITE_SKIP_TUNNEL_WARNING);
+
+function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  if (!skipTunnelWarning) return fetch(input, init);
+  const headers = new Headers(init.headers);
+  headers.set("ngrok-skip-browser-warning", "1");
+  return fetch(input, { ...init, headers });
+}
+
 const masterSlmBase =
   import.meta.env.VITE_MASTER_SLM_BASE_URL ?? "http://192.168.11.15:5003";
 
@@ -630,7 +642,7 @@ async function coordinatorRequest<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${apiBase}${path}`, {
+    response = await apiFetch(`${apiBase}${path}`, {
       ...init,
       signal: AbortSignal.timeout(timeoutMs),
       headers: {
@@ -805,7 +817,7 @@ export async function dispatchAutonomyAction(
 }
 
 export async function checkToken(token: string): Promise<void> {
-  const response = await fetch(`${apiBase}/api/auth/check`, {
+  const response = await apiFetch(`${apiBase}/api/auth/check`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
@@ -814,7 +826,7 @@ export async function checkToken(token: string): Promise<void> {
 }
 
 export async function getDevices(token: string): Promise<Device[]> {
-  const response = await fetch(`${apiBase}/api/devices`, {
+  const response = await apiFetch(`${apiBase}/api/devices`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error(`Could not load devices (HTTP ${response.status}).`);
@@ -1289,7 +1301,7 @@ export async function sendSlmCommand(
   token: string,
   action: SlmAction,
 ): Promise<SlmCommandResult> {
-  const response = await fetch(`${apiBase}/api/slm/command`, {
+  const response = await apiFetch(`${apiBase}/api/slm/command`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1305,7 +1317,7 @@ export const EXPERIMENT_RESULTS_LIMIT = 10;
 
 export async function getExperimentResults(token: string): Promise<ExperimentResults> {
   // The newest groups in compact form: all twenty with every round can be tens of MB.
-  const response = await fetch(`${apiBase}/api/slm/results?limit=${EXPERIMENT_RESULTS_LIMIT}`, {
+  const response = await apiFetch(`${apiBase}/api/slm/results?limit=${EXPERIMENT_RESULTS_LIMIT}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error(`Could not load experiment results (HTTP ${response.status}).`);
@@ -1314,7 +1326,7 @@ export async function getExperimentResults(token: string): Promise<ExperimentRes
 
 /** One master experiment group in compact form (null when the master no longer has it). */
 export async function getExperimentGroup(token: string, groupId: string): Promise<ExperimentGroup | null> {
-  const response = await fetch(`${apiBase}/api/slm/results?group_id=${encodeURIComponent(groupId)}`, {
+  const response = await apiFetch(`${apiBase}/api/slm/results?group_id=${encodeURIComponent(groupId)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error(`Could not load experiment ${groupId} (HTTP ${response.status}).`);

@@ -284,6 +284,7 @@ function ActionCard({ action, nodes, attempts = [] }: { action: AgentAction; nod
         </div>
       </header>
       {action.rationale && <blockquote className="decision-rationale">“{action.rationale}”</blockquote>}
+      <CommandList title="Command the master sent to the workers for this step" commands={action.commands} />
       <div className={`decision-compare ${action.module === "architecture" || action.module === "pruning" ? "stacked" : ""}`}>
         <section className="decision-side before" aria-label="Before">
           <h3>Before</h3>
@@ -307,7 +308,6 @@ function ActionCard({ action, nodes, attempts = [] }: { action: AgentAction; nod
       )}
       {action.module === "hyperparameters" && <HpoChart group={action.group} before={action.before.hyperparameters} after={action.after.hyperparameters} />}
       <Candidates group={action.group} step={action.step} />
-      <CommandList title="Commands the agent sent to run this step" commands={action.commands} />
       {action.measurementCommands.length > 0 && (
         <CommandList title="Commands for the equal-budget measurement" commands={action.measurementCommands} collapsed />
       )}

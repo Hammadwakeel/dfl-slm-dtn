@@ -290,7 +290,7 @@ describe("AgentDecisionsPage", () => {
     expect(within(topology).getByText("chosen")).toBeInTheDocument();
     expect(within(topology).getByText("before")).toBeInTheDocument();
     // The command the agent sent for the step, and the measurement's commands.
-    expect(within(topology).getByText("Commands the agent sent to run this step")).toBeInTheDocument();
+    expect(within(topology).getByText("Command the master sent to the workers for this step")).toBeInTheDocument();
     expect(within(topology).getByText("optimize_topology", { selector: "code" })).toBeInTheDocument();
     expect(within(topology).getByText(/"dimension": "topology"/)).toBeInTheDocument();
     expect(within(topology).getByText("Commands for the equal-budget measurement")).toBeInTheDocument();

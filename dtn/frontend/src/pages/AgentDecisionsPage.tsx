@@ -535,8 +535,8 @@ function PruningPanel({ action, attempts }: { action: AgentAction; attempts: Sup
     .map((layer, index) => {
       if (index === classifier) return null;
       const key = layer.type === "dense" ? "units" : layer.type === "conv2d" || layer.type === "separable_conv2d" ? "filters" : null;
-      const old = key ? (layer as Record<string, unknown>)[key] : undefined;
-      const kept = key ? (afterLayers[index] as Record<string, unknown> | undefined)?.[key] : undefined;
+      const old = key ? (layer as unknown as Record<string, unknown>)[key] : undefined;
+      const kept = key ? (afterLayers[index] as unknown as Record<string, unknown> | undefined)?.[key] : undefined;
       return typeof old === "number" && typeof kept === "number" ? { index, type: layer.type, old, kept } : null;
     })
     .filter((item): item is { index: number; type: NASArchitectureLayer["type"]; old: number; kept: number } => item !== null);

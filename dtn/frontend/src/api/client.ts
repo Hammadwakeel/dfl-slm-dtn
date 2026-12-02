@@ -278,8 +278,6 @@ export interface ExperimentGroup {
   candidates?: TopologyCandidate[];
   /** Sweep dimension of a topology_optimization group. */
   dimension?: "topology" | "aggregation" | "sync";
-  reward_config?: { version?: number; weights?: Record<string, number>; quality_gate_min_worker_accuracy?: number };
-  selection?: { method?: string; quality_gate_met?: boolean; candidate_count?: number };
   nas_candidates?: NASCandidate[];
   /** The federated round that picks the final design among the best candidates and the seeds. */
   federated_stage?: Array<{

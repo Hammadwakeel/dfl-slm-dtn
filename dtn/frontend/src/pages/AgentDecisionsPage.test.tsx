@@ -141,6 +141,22 @@ describe("baseline architecture", () => {
     const [topology] = deriveAgentActions(run, [placeholder, sweepGroup]);
     expect(topology.before.architecture_detail).toEqual(installed);
   });
+
+  it("does not draw a new NAS model with the old model's layers before its group loads", () => {
+    const run = runFixture();
+    const installed = { model_type: "custom", layers: [{ type: "conv2d", filters: 32 }, { type: "dense", units: 10 }], input_shape: [32, 32, 3] };
+    run.state.baseline_architecture = installed as never;
+    run.state.experiments.splice(
+      1,
+      0,
+      experiment("run_nas", { group_id: "nas-pending", kind: "dataset_architecture_search", architecture: "nas-d2-w64x64-k5-conv-h64-drop35", parameter_count: 112800 }),
+      experiment("measure_step", { measures: "run_nas", validation_accuracy: 0.5, accepted: true }),
+    );
+    const nas = deriveAgentActions(run, [sweepGroup]).find((action) => action.step === "run_nas")!;
+    expect(nas.before.architecture_detail).toEqual(installed);
+    expect(nas.after.architecture).toBe("nas-d2-w64x64-k5-conv-h64-drop35");
+    expect(nas.after.architecture_detail).toBeNull();
+  });
 });
 
 describe("graphStats", () => {

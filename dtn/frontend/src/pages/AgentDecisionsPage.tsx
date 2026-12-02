@@ -798,7 +798,7 @@ function ArchitectureView({ config, other, reference }: { config: Configuration;
             note={detail && !("layers" in detail) ? "Layer sequence inferred from the block settings; block sizes are illustrative." : undefined}
           />
       ) : (
-        <p className="decision-caption">Layer list not reported by the master for this model.</p>
+        <p className="decision-caption">Layer list still loading from the master, or not reported for this model.</p>
       )}
       <ParameterBar value={config.parameter_count} reference={Math.max(config.parameter_count ?? 0, other.parameter_count ?? 0)} />
     </div>

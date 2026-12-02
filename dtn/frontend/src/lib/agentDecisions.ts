@@ -174,7 +174,9 @@ export function deriveAgentActions(
     }
     if (module === "architecture" || module === "hyperparameters") {
       const detail = architectureOf(group ?? undefined, "selected_architecture");
-      after.architecture_detail = detail ?? before.architecture_detail;
+      // Reuse the old layer list only for the same model (HPO); a new model whose search
+      // group has not loaded yet must not be drawn with the old model's layers.
+      after.architecture_detail = detail ?? (after.architecture === before.architecture ? before.architecture_detail : null);
       after.hyperparameters = experiment.hyperparameters ?? trainingOf(detail) ?? before.hyperparameters;
     }
     if (module === "training") {

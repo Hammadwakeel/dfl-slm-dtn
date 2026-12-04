@@ -406,7 +406,7 @@
     {
       "seed": 42,
       "run_id": "04226f4c-de20-4e60-ae7e-a1bf49f45a29",
-      "status": "completed",
+      "status": "eval_failed",
       "outcome": "no_worthwhile_action",
       "error": null,
       "created_at": "2026-12-03T09:06:57.602940+00:00",

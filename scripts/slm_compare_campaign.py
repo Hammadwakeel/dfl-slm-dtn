@@ -55,14 +55,30 @@ def log(message: str) -> None:
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {message}", flush=True)
 
 
-def ssh(command: str, timeout: int = 120) -> str:
-    result = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", MASTER, command],
-        capture_output=True, text=True, timeout=timeout,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"ssh failed ({result.returncode}): {result.stderr.strip()[-400:]}")
-    return result.stdout
+def ssh(command: str, timeout: int = 120, attempts: int = 4) -> str:
+    """Run ``command`` on the master. Every command here is idempotent, so a Wi-Fi stall
+    (timeout or ssh's own connection error, exit 255) is retried instead of ending the campaign."""
+    for attempt in range(1, attempts + 1):
+        try:
+            result = subprocess.run(
+                # -n and DEVNULL: ssh.exe launched from a detached console can otherwise wait on
+                # the inherited stdin after the remote command has finished
+                ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
+                 "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3", MASTER, command],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            error = f"ssh timed out after {timeout} s"
+        else:
+            if result.returncode == 0:
+                return result.stdout
+            error = f"ssh failed ({result.returncode}): {result.stderr.strip()[-400:]}"
+            if result.returncode != 255:
+                raise RuntimeError(error)
+        if attempt < attempts:
+            log(f"{error}; retrying in 30 s ({attempt}/{attempts - 1})")
+            time.sleep(30)
+    raise RuntimeError(error)
 
 
 def current_model() -> str:

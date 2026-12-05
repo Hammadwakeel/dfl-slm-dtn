@@ -2,8 +2,8 @@
 
 Used when the dashboard is exposed through a Cloudflare quick tunnel directly,
 without Vercel: the page and the API share one origin, so the bundle can be built
-with an empty VITE_API_BASE_URL. WebSockets are not proxied here; the bundle's
-VITE_WS_BASE_URL points at the backend's own tunnel.
+with an empty VITE_API_BASE_URL and no VITE_WS_BASE_URL. WebSocket upgrades on
+/ws/ are piped to the backend too, so one tunnel carries everything.
 
     python deploy/static_proxy.py [--port 8090] [--root dtn/backend/data/public-dashboard]
 """
@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import http.client
 import mimetypes
+import socket
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,6 +50,39 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _websocket(self) -> None:
+        try:
+            upstream = socket.create_connection(BACKEND, timeout=10)
+        except OSError:
+            self.send_error(502, "backend unreachable")
+            return
+        upstream.settimeout(None)
+        crlf = "\r\n"
+        head = self.requestline + crlf + "".join(f"{k}: {v}{crlf}" for k, v in self.headers.items()) + crlf
+        upstream.sendall(head.encode("latin-1"))
+        self.close_connection = True
+        client = self.connection
+        client.settimeout(None)
+
+        def pump(src: socket.socket, dst: socket.socket) -> None:
+            try:
+                while data := src.recv(65536):
+                    dst.sendall(data)
+            except OSError:
+                pass
+            finally:
+                for sock in (src, dst):
+                    try:
+                        sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+
+        back = threading.Thread(target=pump, args=(upstream, client), daemon=True)
+        back.start()
+        pump(client, upstream)
+        back.join()
+        upstream.close()
+
     def _static(self) -> None:
         path = urlsplit(self.path).path
         target = (self.root / path.lstrip("/")).resolve()
@@ -67,7 +102,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _route(self) -> None:
         path = urlsplit(self.path).path
-        if path.startswith("/api/") or path == "/healthz":
+        if path.startswith("/ws/") and self.headers.get("Upgrade", "").lower() == "websocket":
+            self._websocket()
+        elif path.startswith("/api/") or path == "/healthz":
             self._proxy()
         elif self.command in ("GET", "HEAD"):
             self._static()

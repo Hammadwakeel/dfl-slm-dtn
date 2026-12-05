@@ -1390,7 +1390,12 @@ export function openDeviceEvents(
 ): WebSocket {
   // A static host that proxies /api cannot proxy WebSockets, so the live
   // feed may need its own base URL.
-  const wsBase = import.meta.env.VITE_WS_BASE_URL ?? apiBase.replace(/^http/, "ws");
+  // An empty API base means the page and the API share one origin.
+  const wsBase =
+    import.meta.env.VITE_WS_BASE_URL ??
+    (apiBase
+      ? apiBase.replace(/^http/, "ws")
+      : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`);
   const socket = new WebSocket(`${wsBase}/ws/devices`);
   socket.addEventListener("open", () => {
     socket.send(JSON.stringify({ type: "auth", token }));

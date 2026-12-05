@@ -48,6 +48,7 @@ from app.services.supervisor_policy import (
     is_transient_failure,
     new_state,
     parse_decision,
+    policy_decision,
     prompt_state,
     nas_parameters,
     rule_decision,
@@ -56,6 +57,8 @@ from app.services.supervisor_policy import (
     tool_definitions,
     tuning_architecture,
 )
+
+from app.core.version import CODE_VERSION  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 ACTIVE_STATUSES = frozenset({"queued", "running", "stopping"})
@@ -236,6 +239,8 @@ class Supervisor:
             run_id = str(uuid.uuid4())
             state = new_state()
             state["stage"] = "preflight"
+            # The code this run's decisions and budget rules come from (fixed at backend start).
+            state["code_version"] = dict(CODE_VERSION)
             state["deadline"] = (now + timedelta(minutes=int(goal["time_budget_minutes"]))).isoformat()
             with self._sessions.begin() as session:
                 session.add(
@@ -1419,13 +1424,16 @@ class Supervisor:
         minutes_left = self._minutes_left(state)
         decision = rule_decision(goal, state, minutes_left)
         if decision is None:
-            decision = self._ask_slm(run_id, goal, state, minutes_left)
+            if goal.get("decision_policy", "slm") != "slm":
+                decision = policy_decision(goal, state)
+            else:
+                decision = self._ask_slm(run_id, goal, state, minutes_left)
         counters = state["counters"]
         counter_name = {
             "rule": "rule_decisions",
             "fallback": "fallback_decisions",
             "slm_repaired": "slm_repairs",
-        }.get(decision.source, "slm_decisions")
+        }.get(decision.source, "policy_decisions" if decision.source.startswith("policy_") else "slm_decisions")
         counters[counter_name] = int(counters.get(counter_name, 0)) + 1
         self._event(
             run_id,

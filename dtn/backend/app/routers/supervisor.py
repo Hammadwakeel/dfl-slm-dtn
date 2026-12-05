@@ -65,6 +65,9 @@ class GoalRequest(BaseModel):
     # accuracy minus this tolerance. Set it from measured run-to-run noise; a negative
     # value keeps a change only when it gains at least that much.
     accept_tolerance: float = Field(0.005, ge=-0.2, le=0.2)
+    # Who chooses the next step: the SLM, or a non-language baseline policy
+    # (fixed sequence, seeded random choice, hand-written rules) for comparison.
+    decision_policy: Literal["slm", "fixed", "random", "rules", "greedy"] = "slm"
     # Ablation: train these configurations in order after the baseline (no search,
     # no language-model decisions), each with the baseline's rounds x local_epochs.
     ablation_configs: list[AblationConfig] | None = Field(None, min_length=1, max_length=12)
@@ -139,6 +142,14 @@ def ask(
     supervisor: Supervisor = Depends(get_supervisor),
 ) -> dict[str, Any]:
     return _call(lambda: supervisor.ask(str(run_id), body.question.strip()))
+
+
+@router.get("/version")
+def code_version() -> dict[str, Any]:
+    """Commit the running backend was started from, and whether its code had uncommitted changes."""
+    from app.core.version import CODE_VERSION
+
+    return dict(CODE_VERSION)
 
 
 @router.get("/cluster")

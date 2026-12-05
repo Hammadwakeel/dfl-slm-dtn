@@ -52,6 +52,28 @@ STEP_LABELS = {
 }
 
 
+def backend_knows_policy(api: "Api") -> bool:
+    """True if the running backend's goal schema has decision_policy (checked before any run starts)."""
+    schema = api.call("GET", "/openapi.json")
+    goal = (schema.get("components", {}).get("schemas", {}) or {}).get("GoalRequest", {})
+    return "decision_policy" in (goal.get("properties") or {})
+
+
+def code_version() -> dict[str, Any]:
+    """Commit of this checkout and whether its code paths have uncommitted or untracked code."""
+    sys.path.insert(0, str(REPO_ROOT / "dtn" / "backend"))
+    from app.core.version import read_code_version
+
+    return read_code_version(REPO_ROOT)
+
+
+def same_code(commit_a: str, commit_b: str) -> bool:
+    sys.path.insert(0, str(REPO_ROOT / "dtn" / "backend"))
+    from app.core.version import same_code as _same_code
+
+    return _same_code(commit_a, commit_b, REPO_ROOT)
+
+
 def api_token() -> str:
     text = (REPO_ROOT / ".env").read_text(encoding="utf-8")
     match = re.search(r"^\s*DTN_API_TOKEN\s*=\s*(.+)$", text, re.M)
@@ -123,6 +145,9 @@ def summarize_run(seed: int, run: dict[str, Any]) -> dict[str, Any]:
     decisions = [event for event in events if event.get("event_type") == "decision"]
     return {
         "seed": seed,
+        # The backend's own code version for this run (commit and dirty flag at backend start).
+        "code_version": state.get("code_version"),
+        "decision_policy": (run.get("goal") or {}).get("decision_policy", "slm"),
         "run_id": run.get("id"),
         "status": run.get("status"),
         "outcome": (run.get("result") or {}).get("outcome"),
@@ -187,6 +212,7 @@ def summarize_run(seed: int, run: dict[str, Any]) -> dict[str, Any]:
         "slm_decisions": sum(1 for event in decisions if " by slm" in str(event.get("message"))),
         "rule_decisions": sum(1 for event in decisions if " by rule" in str(event.get("message"))),
         "fallback_decisions": sum(1 for event in decisions if " by fallback" in str(event.get("message"))),
+        "policy_decisions": sum(1 for event in decisions if " by policy_" in str(event.get("message"))),
         "errors": [
             str(event.get("message"))[:300]
             for event in events
@@ -301,7 +327,7 @@ def write_report(path: Path, dataset: str, goal: dict[str, Any], runs: list[dict
         "| Setting | Value |",
         "|---|---|",
     ]
-    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step"):
+    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step", "decision_policy"):
         if key in goal:
             lines.append(f"| {key} | {goal[key]} |")
     lines += [
@@ -406,6 +432,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
     parser.add_argument("--max-experiments", type=int, default=8)
     parser.add_argument("--time-budget", type=int, default=480, help="minutes per run")
+    parser.add_argument("--decision-policy", default="slm", choices=("slm", "fixed", "random", "rules", "greedy"),
+                        help="who picks the next step: the SLM or a non-language baseline policy")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=None, help="report path (markdown)")
     args = parser.parse_args(argv)
@@ -415,6 +443,26 @@ def main(argv: list[str]) -> int:
     progress_path = report.with_suffix(".json")
     progress = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.is_file() else {"runs": []}
     api = Api(args.api, api_token())
+    # Every arm (SLM ones too) must run on the same backend code: the budget guard and the
+    # decision policies arrived together, so an old backend would make the arms incomparable.
+    if not backend_knows_policy(api):
+        raise SystemExit("the backend does not accept decision_policy; restart it with the new code first")
+    local = code_version()
+    if local["dirty"]:
+        raise SystemExit("uncommitted code changes; commit first so every run's code is known")
+    backend = api.call("GET", "/api/supervisor/version")
+    # An evidence-only commit (pushed mid-campaign) moves HEAD but not the code.
+    if backend.get("dirty") is not False or not same_code(str(backend.get("commit")), str(local["commit"])):
+        raise SystemExit(
+            f"the backend runs commit {backend.get('commit')} (dirty={backend.get('dirty')}), not the clean "
+            f"checkout {local['commit']}; restart the backend from the committed code"
+        )
+    progress.setdefault("code_versions", [])
+    if local not in progress["code_versions"]:
+        progress["code_versions"].append(local)
+    stored_policy = (progress.get("goal") or {}).get("decision_policy", "slm")
+    if progress.get("runs") and stored_policy != args.decision_policy:
+        raise SystemExit(f"{progress_path.name} holds decision_policy={stored_policy} runs; use another --out")
     goal = {
         "dataset": args.dataset,
         "target_accuracy": args.target,
@@ -425,6 +473,8 @@ def main(argv: list[str]) -> int:
         "local_epochs": args.local_epochs,
         "measure_each_step": bool(args.measure_each_step),
     }
+    if args.decision_policy != "slm":
+        goal["decision_policy"] = args.decision_policy
     for seed in args.seeds:
         done = next((item for item in progress["runs"] if item["seed"] == seed and item["status"] == "completed"), None)
         if done:
@@ -433,10 +483,18 @@ def main(argv: list[str]) -> int:
         pending = progress.get("active")
         if pending and pending.get("seed") == seed:
             run_id = pending["run_id"]
+            stored = api.call("GET", f"/api/supervisor/runs/{run_id}")
+            if (stored.get("goal") or {}).get("decision_policy", "slm") != args.decision_policy:
+                raise SystemExit(f"run {run_id} has another decision_policy than --decision-policy {args.decision_policy}")
             log(f"seed {seed}: resuming run {run_id}")
         else:
             created = api.call("POST", "/api/supervisor/runs", {**goal, "seed": seed})
             run_id = created["id"]
+            policy = goal.get("decision_policy", "slm")
+            if (created.get("goal") or {}).get("decision_policy", "slm") != policy:
+                # An older backend drops unknown goal fields and would let the SLM decide.
+                api.call("POST", f"/api/supervisor/runs/{run_id}/stop", {"reason": "Backend ignored decision_policy."})
+                raise SystemExit(f"backend ignored decision_policy={policy}; restart it with the new code")
             progress["active"] = {"seed": seed, "run_id": run_id}
             progress_path.parent.mkdir(parents=True, exist_ok=True)
             progress_path.write_text(json.dumps(progress, indent=2), encoding="utf-8")

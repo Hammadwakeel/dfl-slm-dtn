@@ -18,6 +18,7 @@ switched before each run, and the arm that runs first alternates by seed.
     python scripts/slm_compare_campaign.py --splits dirichlet_a05
     python scripts/slm_compare_campaign.py --splits dirichlet_a05 dirichlet_a01 --datasets cifar10
     python scripts/slm_compare_campaign.py --splits dirichlet_a05 --max-experiments 7
+    python scripts/slm_compare_campaign.py --arms fixed random rules --max-experiments 7
 
 Progress lives in each arm's ``docs/evidence/slmcmp-*.json``; re-running resumes.
 """
@@ -39,6 +40,10 @@ MASTER = "hammad@192.168.11.15"
 ENV_FILE = "/etc/dfl-slm-master.env"
 SERVICE = "dfl-slm-master"
 MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
+# Non-language baseline arms: the supervisor picks steps with a fixed sequence, a seeded
+# random choice or hand-written rules, under the same budget and accept rule.
+POLICIES = ("fixed", "random", "rules", "greedy")
+ARMS = (*MODELS, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
     "mnist": {"rounds": 5, "local_epochs": 3, "time_budget": 360},
@@ -111,21 +116,29 @@ def switch_model(model: str) -> None:
     raise RuntimeError(f"the master did not restart with {model}")
 
 
-def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_EXPERIMENTS) -> Path:
+def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "") -> Path:
     suffix = "" if max_experiments == MAX_EXPERIMENTS else f"-max{max_experiments}"
+    if tag:
+        # A tagged repeat (e.g. a drift check) never resumes into, or overwrites, the original.
+        suffix += f"-{tag}"
     return REPO_ROOT / "docs" / "evidence" / f"slmcmp-{dataset}-{split}-{arm}{suffix}.md"
 
 
-def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS) -> int:
+def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "") -> int:
     budget = BUDGETS[dataset]
-    switch_model(MODELS[arm])
-    log(f"{dataset} {split} seed {seed}: {arm} SLM ({MODELS[arm]}), {budget['rounds']} rounds x {budget['local_epochs']} epochs, max {max_experiments} experiments")
+    if arm in MODELS:
+        switch_model(MODELS[arm])
+        who = f"{arm} SLM ({MODELS[arm]})"
+    else:
+        who = f"{arm} policy (no SLM)"
+    log(f"{dataset} {split} seed {seed}: {who}, {budget['rounds']} rounds x {budget['local_epochs']} epochs, max {max_experiments} experiments")
     return paper_campaign.main([
+        "--decision-policy", arm if arm in POLICIES else "slm",
         "--dataset", dataset, "--split", split, "--measure-each-step",
         "--rounds", str(budget["rounds"]), "--local-epochs", str(budget["local_epochs"]),
         "--target", str(TARGET), "--seeds", str(seed),
         "--max-experiments", str(max_experiments), "--time-budget", str(budget["time_budget"]),
-        "--out", str(report_path(dataset, split, arm, max_experiments)),
+        "--out", str(report_path(dataset, split, arm, max_experiments, tag)),
     ])
 
 
@@ -134,19 +147,21 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--splits", nargs="+", default=["dirichlet_a05"])
     parser.add_argument("--datasets", nargs="+", default=list(BUDGETS), choices=list(BUDGETS))
     parser.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
-    parser.add_argument("--arms", nargs="+", default=list(MODELS), choices=list(MODELS))
+    parser.add_argument("--arms", nargs="+", default=list(MODELS), choices=list(ARMS))
     parser.add_argument("--max-experiments", type=int, default=MAX_EXPERIMENTS,
                         help=f"experiment cap per run (default {MAX_EXPERIMENTS}; any other value adds -max<N> to the report names)")
+    parser.add_argument("--tag", default="", help="suffix for a repeat (e.g. drift-2026-12-07), so it never reuses the original report")
     args = parser.parse_args(argv)
     for split in args.splits:
         for dataset in args.datasets:
             for index, seed in enumerate(args.seeds):
                 arms = list(args.arms) if index % 2 == 0 else list(reversed(args.arms))
                 for arm in arms:
-                    if run_arm(dataset, split, seed, arm, args.max_experiments) != 0:
+                    if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
-    switch_model(MODELS["base"])
+    if any(arm in MODELS for arm in args.arms):
+        switch_model(MODELS["base"])
     log("campaign complete")
     return 0
 

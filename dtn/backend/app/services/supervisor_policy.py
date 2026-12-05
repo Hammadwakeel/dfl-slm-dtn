@@ -11,7 +11,9 @@ coordinator, so a decision is always small and schema-checkable.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -204,7 +206,7 @@ class Decision:
     step: str
     arguments: dict[str, Any]
     rationale: str
-    source: str  # "slm", "slm_repaired", "slm_text", "rule", or "fallback"
+    source: str  # "slm", "slm_repaired", "slm_text", "rule", "fallback", or "policy_<name>"
     model: str | None = None  # the SLM that answered (None for rule and fallback)
 
 
@@ -295,7 +297,7 @@ def new_state() -> dict[str, Any]:
         "active": None,
         "best_checkpoint": None,
         "continuations": [],
-        "counters": {"slm_decisions": 0, "slm_repairs": 0, "fallback_decisions": 0, "rule_decisions": 0},
+        "counters": {"slm_decisions": 0, "slm_repairs": 0, "fallback_decisions": 0, "rule_decisions": 0, "policy_decisions": 0},
     }
 
 
@@ -340,6 +342,10 @@ def allowed_steps(goal: dict[str, Any], state: dict[str, Any]) -> list[str]:
             if sweep not in completed and failures.get(sweep, 0) < MAX_STEP_FAILURES:
                 steps.append(sweep)
         fair = bool(goal.get("measure_each_step"))
+        if fair and experiments_used(state) + 2 > int(goal["max_experiments"]):
+            # A measured search step needs one more experiment for its measurement;
+            # starting it with one experiment left would overrun the budget.
+            steps = [step for step in steps if step not in MEASURED_STEPS]
         has_improvement = bool(state.get("nas_architecture") or state.get("selected_topology"))
         untried = final_training_config(goal, state) not in state.get("trained_configs", [])
         # One explicit final retrain is always worth offering (the SLM may ask for more
@@ -574,7 +580,8 @@ def rule_decision(goal: dict[str, Any], state: dict[str, Any], minutes_left: flo
     best = state.get("best") or {}
     accuracy = best.get("validation_accuracy")
     target_met = isinstance(accuracy, (int, float)) and accuracy >= float(goal["target_accuracy"])
-    if target_met and minutes_left > 0 and "prune_model" in allowed_steps(goal, state):
+    slm_arm = goal.get("decision_policy", "slm") == "slm"
+    if target_met and minutes_left > 0 and slm_arm and "prune_model" in allowed_steps(goal, state):
         return Decision(
             "prune_model",
             {},
@@ -651,6 +658,123 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
         "No improvement step remains.",
         "fallback",
     )
+
+
+# Baseline decision policies (goal["decision_policy"]) that replace the SLM for comparison.
+# They choose among the same search steps the SLM may choose, under the same budget and
+# accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
+# and a pruned deployed model would change the compared accuracy for one arm only.
+DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy")
+# Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
+# baseline is the system without any decision-making, not an order chosen for this study.
+FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
+# Expert rules, fixed before the baseline campaign (docs/baselines-plan.md):
+# * Under non-IID data, decentralized SGD is slowed by the consensus distance between peers,
+#   which the communication topology controls (Koloskova et al., ICML 2020; Kong et al.,
+#   ICML 2021): start with the communication family; under IID data start with the model.
+# * Feedback: keep working on the family (communication or model) whose last measured step
+#   gained at least RULES_MIN_GAIN; otherwise switch to the other family.
+# RULES_MIN_GAIN is a design parameter, not from the literature: one point is about twice the
+# 0.5-point accept tolerance, so only a gain clearly above run-to-run noise counts as
+# evidence that the family helps (a +0.3 step is kept, but not taken as a reason to stay).
+COMMUNICATION_STEPS = ("optimize_topology", "optimize_aggregation", "optimize_sync", "learn_topology")
+MODEL_STEPS_ORDER = ("run_nas", "run_hpo")
+RULES_MIN_GAIN = 0.01
+TRAINING_STEPS = ("baseline_training", "measure_step", "learn_topology", "train_final", "continue_training")
+# Empirical greedy: run the steps in decreasing mean measured gain (points) per split, the
+# same priors the fine-tuning teacher used (finetune/slm-supervisor/priors.json), so this arm
+# has the information the fine-tuned SLM was trained on, without a language model.
+GREEDY_PRIORS = {
+    "dirichlet_a01": {"optimize_topology": 24.519, "run_nas": 5.998, "optimize_aggregation": 0.679,
+                      "optimize_sync": -0.820, "run_hpo": -1.158, "learn_topology": -12.636},
+    "dirichlet_a05": {"optimize_topology": 6.124, "run_nas": 3.354, "optimize_aggregation": -0.009,
+                      "optimize_sync": -0.295, "run_hpo": -0.317, "learn_topology": -1.800},
+    "dirichlet_a09": {"optimize_topology": 3.554, "run_nas": 2.279, "optimize_aggregation": 0.183,
+                      "optimize_sync": 0.014, "run_hpo": -0.277, "learn_topology": -0.728},
+}
+
+
+def _policy_finish(source: str) -> Decision:
+    return Decision(
+        "finish_workflow",
+        {"outcome": "no_worthwhile_action", "summary": "No search step remains."},
+        "No search step remains.",
+        source,
+    )
+
+
+def policy_choices(goal: dict[str, Any], state: dict[str, Any]) -> list[str]:
+    """Search steps a baseline policy may pick now (never finish or prune while one remains)."""
+    return [step for step in allowed_steps(goal, state) if step in SEARCH_STEPS]
+
+
+def policy_seed(goal: dict[str, Any], index: int) -> int:
+    """Stable seed per (dataset, split, seed, step index): every dataset gets its own draw."""
+    key = f"{goal.get('dataset')}|{goal.get('dataset_split')}|{goal.get('seed')}|{index}"
+    return int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big")
+
+
+def last_measured_gain(state: dict[str, Any]) -> tuple[str | None, float | None]:
+    """(step, gain) of the latest search step: its measured accuracy minus the best before it.
+
+    (None, None) when there is no search step yet, or when the latest one has no measured
+    accuracy (its measurement failed), so the rules never act on an older step's gain."""
+    best = None
+    last: tuple[str | None, float | None] = (None, None)
+    pending: str | None = None
+    for item in state.get("experiments", []):
+        step = item.get("step")
+        accuracy = item.get("validation_accuracy")
+        measures = item.get("measures") if step == "measure_step" else ("learn_topology" if step == "learn_topology" else None)
+        if step in SEARCH_STEPS and step != "learn_topology":
+            pending, last = step, (None, None)  # a new search step: its own measurement decides
+        if step not in TRAINING_STEPS:
+            continue
+        if measures:
+            if isinstance(accuracy, (int, float)) and best is not None:
+                last = (measures, float(accuracy) - best)
+            else:
+                last = (None, None)
+            pending = None
+        if isinstance(accuracy, (int, float)):
+            best = float(accuracy) if best is None else max(best, float(accuracy))
+    return (None, None) if pending else last
+
+
+def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
+    """Next step chosen by the goal's non-SLM baseline policy."""
+    policy = goal.get("decision_policy", "slm")
+    choices = policy_choices(goal, state)
+    source = f"policy_{policy}"
+    if not choices:
+        return _policy_finish(source)
+    if policy == "fixed":
+        step = next(s for s in (*FIXED_ORDER, *choices) if s in choices)
+        return Decision(step, {}, f"Fixed sequence (system default order): {', '.join(FIXED_ORDER)}.", source)
+    if policy == "random":
+        rng = random.Random(policy_seed(goal, len(state.get("completed_steps", []))))
+        step = rng.choice(sorted(choices))
+        return Decision(step, {}, f"Uniform random choice among {len(choices)} allowed search steps.", source)
+    if policy == "greedy":
+        priors = GREEDY_PRIORS.get(str(goal.get("dataset_split")), GREEDY_PRIORS["dirichlet_a05"])
+        step = max(choices, key=lambda c: (priors.get(c, float("-inf")), -SEARCH_STEPS.index(c)))
+        return Decision(step, {}, f"Greedy by mean measured gain: {step} ({priors.get(step, 0):+.2f} points).", source)
+    if policy == "rules":
+        non_iid = str(goal.get("dataset_split", "")).startswith("dirichlet")
+        last_step, gain = last_measured_gain(state)
+        if last_step is None:
+            family, why = (COMMUNICATION_STEPS, "non-IID data: peer consensus first") if non_iid else (
+                MODEL_STEPS_ORDER, "IID data: model first")
+        else:
+            last_family = COMMUNICATION_STEPS if last_step in COMMUNICATION_STEPS else MODEL_STEPS_ORDER
+            other = MODEL_STEPS_ORDER if last_family is COMMUNICATION_STEPS else COMMUNICATION_STEPS
+            helped = gain is not None and gain >= RULES_MIN_GAIN
+            family = last_family if helped else other
+            why = (f"{last_step} gained {gain * 100:+.2f} points: "
+                   + ("stay in this family" if helped else "switch family"))
+        step = next((s for s in (*family, *COMMUNICATION_STEPS, *MODEL_STEPS_ORDER) if s in choices), choices[0])
+        return Decision(step, {}, f"Rule: {why}.", source)
+    raise ValueError(f"unknown decision policy: {policy}")
 
 
 def prompt_state(goal: dict[str, Any], state: dict[str, Any], cluster: dict[str, Any], minutes_left: float) -> dict[str, Any]:

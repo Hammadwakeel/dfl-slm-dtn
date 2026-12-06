@@ -357,3 +357,33 @@ def test_code_version_ignores_evidence_but_not_untracked_code(tmp_path) -> None:
     assert read_code_version(tmp_path)["dirty"] is False
     (tmp_path / "scripts" / "new.py").write_text("y = 2")
     assert read_code_version(tmp_path)["dirty"] is True
+
+
+# ------------------------------------------------------------------ round-5 review item 6
+def test_paper_campaign_records_code_versions_in_the_progress_file(monkeypatch, tmp_path) -> None:
+    sys.path.insert(0, str(SCRIPTS))
+    import paper_campaign
+
+    version = {"commit": "abc", "dirty": False}
+
+    class RunApi(NewApi):
+        def call(self, method, path, body=None):
+            if method == "POST" and path == "/api/supervisor/runs":
+                return {"id": "run-1", "goal": {**body}}
+            return super().call(method, path, body)
+
+    finished = {
+        "id": "run-1", "status": "completed", "goal": {"decision_policy": "fixed"},
+        "state": {"code_version": version, "experiments": [], "best": {}}, "events": [],
+    }
+    monkeypatch.setattr(paper_campaign, "Api", RunApi)
+    monkeypatch.setattr(paper_campaign, "api_token", lambda: "x")
+    monkeypatch.setattr(paper_campaign, "code_version", lambda: dict(version))
+    monkeypatch.setattr(paper_campaign, "wait_for_run", lambda api, run_id: finished)
+    report = tmp_path / "r.md"
+    assert paper_campaign.main(["--dataset", "mnist", "--target", "0.99", "--seeds", "17",
+                                "--decision-policy", "fixed", "--out", str(report)]) == 0
+    progress = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
+    assert progress["code_versions"] == [version]
+    assert progress["runs"][0]["code_version"] == version
+    assert progress["runs"][0]["decision_policy"] == "fixed"

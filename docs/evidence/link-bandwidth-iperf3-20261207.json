@@ -1,0 +1,15 @@
+{
+  "measured_at": "2026-12-07T18:49:55",
+  "method": "iperf3 TCP, 10 s, each worker -> master (192.168.11.15), one at a time, idle cluster",
+  "per_worker_mbps": {
+    "worker1": 83.06,
+    "worker2": 32.35,
+    "worker3": 36.55,
+    "worker4": 28.61,
+    "worker5": 35.95,
+    "worker6": 28.95,
+    "worker7": 25.5,
+    "worker8": 34.06
+  },
+  "mean_mbps": 38.13
+}

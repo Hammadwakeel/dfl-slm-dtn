@@ -32,7 +32,8 @@ def baseline_excluded(run: dict) -> bool:
 
 # Trainings that use the baseline's budget (rounds x local epochs from the run's initial
 # weights). Pruning fine-tunes already trained weights, so it is extra training.
-EQUAL_BUDGET_STEPS = ("baseline_training", "measure_step", "learn_topology")
+# A literature baseline's configuration trials (ablation_training) use the same budget.
+EQUAL_BUDGET_STEPS = ("baseline_training", "measure_step", "learn_topology", "ablation_training")
 
 
 def fair_final(run: dict) -> dict:

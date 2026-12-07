@@ -1118,6 +1118,9 @@ class Supervisor:
             summary["sync_mode"] = active.get("sync_mode")
             summary["aggregation"] = active.get("aggregation")
             summary["ablation_index"] = (active.get("arguments") or {}).get("index")
+            if isinstance((active.get("arguments") or {}).get("search_params"), dict):
+                # A literature-baseline trial: its configuration, which the next proposal reads.
+                summary["search_params"] = active["arguments"]["search_params"]
         if step == "measure_step":
             summary["measures"] = (active.get("arguments") or {}).get("measures") or active.get("measures")
             summary["sync_mode"] = active.get("sync_mode")

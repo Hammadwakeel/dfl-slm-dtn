@@ -19,6 +19,7 @@ switched before each run, and the arm that runs first alternates by seed.
     python scripts/slm_compare_campaign.py --splits dirichlet_a05 dirichlet_a01 --datasets cifar10
     python scripts/slm_compare_campaign.py --splits dirichlet_a05 --max-experiments 7
     python scripts/slm_compare_campaign.py --arms fixed random rules --max-experiments 7
+    python scripts/slm_compare_campaign.py --arms maestro_rules bo_tpe config_random --max-experiments 7         --datasets mnist fashion_mnist femnist --link-bandwidth-mbps <measured>
 
 Progress lives in each arm's ``docs/evidence/slmcmp-*.json``; re-running resumes.
 """
@@ -43,6 +44,10 @@ MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
 # Non-language baseline arms: the supervisor picks steps with a fixed sequence, a seeded
 # random choice or hand-written rules, under the same budget and accept rule.
 POLICIES = ("fixed", "random", "rules", "greedy")
+# Literature baselines that train whole configurations (docs/baselines-plan.md):
+# FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
+LITERATURE = ("maestro_rules", "bo_tpe", "config_random")
+POLICIES = (*POLICIES, *LITERATURE)
 ARMS = (*MODELS, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
@@ -124,7 +129,8 @@ def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_E
     return REPO_ROOT / "docs" / "evidence" / f"slmcmp-{dataset}-{split}-{arm}{suffix}.md"
 
 
-def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "") -> int:
+def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "",
+            link_bandwidth_mbps: float | None = None) -> int:
     budget = BUDGETS[dataset]
     if arm in MODELS:
         switch_model(MODELS[arm])
@@ -139,6 +145,7 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
         "--target", str(TARGET), "--seeds", str(seed),
         "--max-experiments", str(max_experiments), "--time-budget", str(budget["time_budget"]),
         "--out", str(report_path(dataset, split, arm, max_experiments, tag)),
+        *(["--link-bandwidth-mbps", str(link_bandwidth_mbps)] if arm == "maestro_rules" else []),
     ])
 
 
@@ -150,14 +157,18 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--arms", nargs="+", default=list(MODELS), choices=list(ARMS))
     parser.add_argument("--max-experiments", type=int, default=MAX_EXPERIMENTS,
                         help=f"experiment cap per run (default {MAX_EXPERIMENTS}; any other value adds -max<N> to the report names)")
+    parser.add_argument("--link-bandwidth-mbps", type=float, default=None,
+                        help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
     parser.add_argument("--tag", default="", help="suffix for a repeat (e.g. drift-2026-12-07), so it never reuses the original report")
     args = parser.parse_args(argv)
+    if "maestro_rules" in args.arms and args.link_bandwidth_mbps is None:
+        parser.error("maestro_rules needs --link-bandwidth-mbps")
     for split in args.splits:
         for dataset in args.datasets:
             for index, seed in enumerate(args.seeds):
                 arms = list(args.arms) if index % 2 == 0 else list(reversed(args.arms))
                 for arm in arms:
-                    if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag) != 0:
+                    if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
     if any(arm in MODELS for arm in args.arms):

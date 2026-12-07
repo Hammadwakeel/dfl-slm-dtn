@@ -668,7 +668,7 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
 # and a pruned deployed model would change the compared accuracy for one arm only.
 DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-                     "topo_ring", "topo_complete", "hyperband")
+                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -789,12 +789,19 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # measured steps), and a run's model is chosen by validation accuracy, as for the SLM arm.
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
-CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm")
+CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
+                   "fedprox")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
-CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3}
+CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
+                 "fedprox": 3}
+# FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
+# term in local training. Trial 1 uses mu = 0.01 (FL-MAESTRO's setting); trials 2-3 tune mu over
+# the FedProx paper's grid with the learning rate and batch size, by TPE.
+FEDPROX_FIRST_MU = 0.01
+FEDPROX_MUS = (0.001, 0.01, 0.1, 1.0)
 # FL-MAESTRO's multi-agent LLM method on the same on-device model (services/maestro_agents.py).
 # Its safe default (their coordinator: "STAR is the safe default") when the model is unreachable.
 MAESTRO_LLM_DEFAULT = {"topology": "star", "aggregation": "fedavg", "sync_mode": "sync", "lr_factor": 1.0}
@@ -880,7 +887,7 @@ def _baseline_batch(state: dict[str, Any]) -> int:
     return int(((state.get("baseline_architecture") or {}).get("training") or {}).get("batch_size", 32))
 
 
-def _config_architecture(base: dict[str, Any], lr_factor: float, batch_size: int) -> dict[str, Any]:
+def _config_architecture(base: dict[str, Any], lr_factor: float, batch_size: int, proximal_mu: float = 0.0) -> dict[str, Any]:
     """The baseline architecture with the training settings the HPO grid would give it."""
     from common.hpo import MAX_LEARNING_RATE, MIN_LEARNING_RATE
 
@@ -888,8 +895,12 @@ def _config_architecture(base: dict[str, Any], lr_factor: float, batch_size: int
     training = dict(architecture.get("training") or {})
     rate = round(min(MAX_LEARNING_RATE, max(MIN_LEARNING_RATE, float(training.get("learning_rate", DEFAULT_LEARNING_RATE)) * lr_factor)), 8)
     training.update(learning_rate=rate, batch_size=int(batch_size))
+    training.pop("proximal_mu", None)
+    if proximal_mu:
+        training["proximal_mu"] = float(proximal_mu)
     architecture["training"] = training
-    architecture["id"] = f"{base.get('id', 'baseline')}-lr{lr_factor:g}x-bs{int(batch_size)}"
+    architecture["id"] = f"{base.get('id', 'baseline')}-lr{lr_factor:g}x-bs{int(batch_size)}" + (
+        f"-prox{proximal_mu:g}" if proximal_mu else "")
     return architecture
 
 
@@ -935,6 +946,8 @@ def next_search_config(
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     space = config_space(goal, state)
+    if policy == "fedprox":
+        space = {**space, "proximal_mu": FEDPROX_MUS}
     if fixed:
         # A fixed-structure method tunes only what its structure leaves free.
         space = {name: ((fixed[name],) if name in fixed else values) for name, values in space.items()}
@@ -951,11 +964,11 @@ def next_search_config(
             continue  # e.g. a baseline outside the searched space
         params = {name: params[name] for name in space}
         study.add_trial(optuna.trial.create_trial(params=params, distributions=distributions, value=accuracy))
-        known.setdefault(tuple(params[n] for n in CONFIG_PARAMS), accuracy)
+        known.setdefault(tuple(params[n] for n in space), accuracy)
     for _ in range(CONFIG_MAX_DRAWS):
         proposal = study.ask(distributions)
         params = dict(proposal.params)
-        key = tuple(params[n] for n in CONFIG_PARAMS)
+        key = tuple(params[n] for n in space)
         if key not in known:
             return params
         study.tell(proposal, known[key])
@@ -1048,13 +1061,19 @@ def config_policy_decision(
         topology, cite = LITERATURE_TOPOLOGIES[policy]
         structure = {"topology": topology, "aggregation": "uniform", "sync_mode": "sync"}
         why = f"Fixed literature topology ({cite}): {topology}, uniform weights, sync."
-    if policy in FIXED_STRUCTURE_POLICIES:
+    elif policy == "fedprox":
+        structure = {"topology": goal["topology"], "aggregation": goal["aggregation"], "sync_mode": goal["sync_mode"]}
+        why = "FedProx (Li et al., MLSys 2020) on the baseline's topology, aggregation and sync."
+    if policy in FIXED_STRUCTURE_POLICIES or policy == "fedprox":
         if done == 0:
             params = {**structure, "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+            if policy == "fedprox":
+                params["proximal_mu"] = FEDPROX_FIRST_MU
             why += " Trial 1: the method's own configuration."
         else:
             params = next_search_config(goal, state, policy, done, fixed=structure)
-            why += f" Trial {done + 1}: TPE over learning rate x batch size, structure fixed (lr x{params['lr_factor']:g}, batch {params['batch_size']})."
+            why += (f" Trial {done + 1}: TPE, structure fixed: lr x{params['lr_factor']:g}, batch {params['batch_size']}"
+                    + (f", mu {params['proximal_mu']:g}" if "proximal_mu" in params else "") + ".")
     elif policy == "maestro_llm":
         params = {name: proposal["params"][name] for name in CONFIG_PARAMS}
         why = str(proposal.get("why") or "FL-MAESTRO agents.")
@@ -1067,7 +1086,8 @@ def config_policy_decision(
         params = next_search_config(goal, state, policy, done)
         name = "TPE" if policy == "bo_tpe" else "Random"
         why = f"{name} configuration trial {done + 1}/{trials}: " + ", ".join(f"{k}={v}" for k, v in params.items()) + "."
-    architecture = _config_architecture(base, float(params["lr_factor"]), int(params["batch_size"]))
+    architecture = _config_architecture(base, float(params["lr_factor"]), int(params["batch_size"]),
+                                        float(params.get("proximal_mu", 0.0)))
     arguments = {
         "label": f"{policy} {done + 1}",
         "architecture": architecture,

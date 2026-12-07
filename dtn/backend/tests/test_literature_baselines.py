@@ -378,3 +378,27 @@ def test_maestro_llm_falls_back_to_their_safe_default_when_the_model_is_down(ses
     first = finished["state"]["experiments"][1]["search_params"]
     assert (first["topology"], first["aggregation"], first["sync_mode"]) == ("star", "fedavg", "sync")
     assert finished["state"]["counters"]["fallback_decisions"] >= 1
+
+
+# ------------------------------------------------------------------ FedProx
+def test_fedprox_keeps_the_baseline_structure_starts_at_mu_001_then_tunes_mu_lr_batch() -> None:
+    goal = default_goal(**FAIR, decision_policy="fedprox")
+    state = after_baseline()
+    seen = []
+    for accuracy in (0.82, 0.81, 0.83):
+        decision = config_policy_decision(goal, state, 600)
+        params = decision.arguments["search_params"]
+        assert (params["topology"], params["aggregation"], params["sync_mode"]) == (
+            goal["topology"], goal["aggregation"], goal["sync_mode"])
+        assert decision.arguments["architecture"]["training"]["proximal_mu"] == params["proximal_mu"]
+        assert params["proximal_mu"] in (0.001, 0.01, 0.1, 1.0)
+        seen.append(tuple(params.values()))
+        trained(state, decision, accuracy)
+    assert seen[0][-1] == 0.01 and len(set(seen)) == 3
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"
+
+
+def test_other_arms_never_send_a_proximal_term() -> None:
+    for policy in ("bo_tpe", "topo_ring", "config_random"):
+        decision = config_policy_decision(default_goal(**FAIR, decision_policy=policy), after_baseline(), 600)
+        assert "proximal_mu" not in decision.arguments["architecture"]["training"]

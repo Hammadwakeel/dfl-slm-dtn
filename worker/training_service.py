@@ -675,6 +675,25 @@ def _send_with_retry(
     raise RuntimeError("unreachable")
 
 
+def _proximal_callback(tf: Any, model: Any, mu: float) -> Any:
+    """FedProx proximal term (Li et al., MLSys 2020) as a decoupled proximal step.
+
+    The anchor is the model at the start of this round's local training (after peer
+    aggregation). After every batch each weight moves toward it by lr * mu * (w - anchor),
+    the gradient step of mu/2 * ||w - anchor||^2 applied outside the adaptive optimizer, as
+    decoupled weight decay is (Loshchilov and Hutter, ICLR 2019).
+    """
+    anchors = [tf.constant(weight.numpy()) for weight in model.trainable_weights]
+
+    class Proximal(tf.keras.callbacks.Callback):
+        def on_train_batch_end(self, batch: int, logs: Any = None) -> None:
+            rate = float(tf.keras.backend.get_value(self.model.optimizer.learning_rate))
+            for weight, anchor in zip(self.model.trainable_weights, anchors):
+                weight.assign_sub(rate * mu * (weight - anchor))
+
+    return Proximal()
+
+
 def _augmented_dataset(
     images: np.ndarray,
     labels: np.ndarray,
@@ -1610,10 +1629,17 @@ class WorkerTrainer:
                 or installed_training.get("augmentation")
                 or "none"
             )
+        proximal_mu = 0.0
+        if self.dataset_name is not None:
+            requested = self._architecture.get("training") or {}
+            installed = (model_architecture.get("training") if isinstance(model_architecture, dict) else None) or {}
+            proximal_mu = float(requested.get("proximal_mu", installed.get("proximal_mu", 0.0)) or 0.0)
         self._run_model_audits[run_id] = {
             "learning_rate": float(tf.keras.backend.get_value(model.optimizer.learning_rate)),
             "batch_size": batch_size,
             "augmentation": augmentation,
+            # FedProx (Li et al., MLSys 2020) proximal coefficient; 0 = plain local training.
+            "proximal_mu": proximal_mu,
             "optimizer": type(model.optimizer).__name__,
             "initial_model_loaded": initial_model_loaded,
             "architecture_sha256": architecture_sha256,
@@ -1874,6 +1900,10 @@ class WorkerTrainer:
                     if cancel_event.is_set():
                         self.model.stop_training = True
 
+            callbacks: list[Any] = [StopOnRequest()]
+            proximal_mu = float(self._run_model_audits[run_id].get("proximal_mu", 0.0))
+            if proximal_mu > 0:
+                callbacks.append(_proximal_callback(tf, model, proximal_mu))
             train_started = time.perf_counter()
             fit_batch_size = int(self._run_model_audits[run_id]["batch_size"])
             augmentation = self._run_model_audits[run_id].get("augmentation", "none")
@@ -1888,7 +1918,7 @@ class WorkerTrainer:
                     training_input,
                     epochs=epochs,
                     verbose=0,
-                    callbacks=[StopOnRequest()],
+                    callbacks=callbacks,
                 )
             else:
                 history = model.fit(
@@ -1898,7 +1928,7 @@ class WorkerTrainer:
                     batch_size=fit_batch_size,
                     shuffle=True,
                     verbose=0,
-                    callbacks=[StopOnRequest()],
+                    callbacks=callbacks,
                 )
             train_seconds = time.perf_counter() - train_started
             if self._cancel.is_set():

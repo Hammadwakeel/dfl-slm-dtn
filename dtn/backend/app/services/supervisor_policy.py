@@ -577,6 +577,9 @@ def rule_decision(goal: dict[str, Any], state: dict[str, Any], minutes_left: flo
     """Deterministic stop rules that never need the language model."""
     if goal.get("ablation_configs"):
         return ablation_decision(goal, state, minutes_left)
+    if goal.get("decision_policy") in CONFIG_POLICIES:
+        # Literature baselines: no target, prune or continuation rule; only their own trials.
+        return config_policy_decision(goal, state, minutes_left)
     best = state.get("best") or {}
     accuracy = best.get("validation_accuracy")
     target_met = isinstance(accuracy, (int, float)) and accuracy >= float(goal["target_accuracy"])
@@ -664,7 +667,8 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # They choose among the same search steps the SLM may choose, under the same budget and
 # accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
 # and a pruned deployed model would change the compared accuracy for one arm only.
-DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy")
+DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
+                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -775,6 +779,326 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
         step = next((s for s in (*family, *COMMUNICATION_STEPS, *MODEL_STEPS_ORDER) if s in choices), choices[0])
         return Decision(step, {}, f"Rule: {why}.", source)
     raise ValueError(f"unknown decision policy: {policy}")
+
+
+# ---------------------------------------------------------------------------------------
+# Literature baselines that choose a whole configuration instead of a search step.
+# Each trains its configurations with ABLATION_STEP: the baseline's rounds x local epochs
+# from the same installed initial weights, like every measured step of the SLM arm. The
+# search arms use the same 4 full trainings as a 7-experiment SLM run (the baseline + 3
+# measured steps), and a run's model is chosen by validation accuracy, as for the SLM arm.
+# Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
+# ---------------------------------------------------------------------------------------
+CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
+                   "fedprox")
+# Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
+# (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
+# the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
+# TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
+CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
+                 "fedprox": 3}
+# FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
+# term in local training. Trial 1 uses mu = 0.01 (FL-MAESTRO's setting); trials 2-3 tune mu over
+# the FedProx paper's grid with the learning rate and batch size, by TPE.
+FEDPROX_FIRST_MU = 0.01
+FEDPROX_MUS = (0.001, 0.01, 0.1, 1.0)
+# FL-MAESTRO's multi-agent LLM method on the same on-device model (services/maestro_agents.py).
+# Its safe default (their coordinator: "STAR is the safe default") when the model is unreachable.
+MAESTRO_LLM_DEFAULT = {"topology": "star", "aggregation": "fedavg", "sync_mode": "sync", "lr_factor": 1.0}
+FIXED_STRUCTURE_POLICIES = ("maestro_rules", "topo_ring", "topo_complete")
+# Fixed topologies of the decentralized-SGD literature: the ring and the complete graph with
+# uniform mixing weights (1/3 on a ring), synchronous rounds (Koloskova et al., ICML 2020;
+# Kong et al., ICML 2021). On this testbed: bidirectional ring and mesh, "uniform" aggregation.
+LITERATURE_TOPOLOGIES = {
+    "topo_ring": ("bidirectional_ring", "Koloskova et al. 2020; Kong et al. 2021: ring, uniform 1/3 mixing"),
+    "topo_complete": ("mesh", "Koloskova et al. 2020; Kong et al. 2021: complete graph, uniform mixing"),
+}
+# Hyperband (Li et al., JMLR 2017): with the budget of 3 full trainings only its most
+# aggressive bracket fits, which is successive halving (Jamieson and Talwalkar, AISTATS 2016)
+# with eta = 3: 6 random configurations at ceil(R/9) rounds, the best 2 at ceil(R/3) rounds,
+# the best 1 at the full R rounds. Total rounds <= 3R for every dataset budget (tested).
+# Low-fidelity trials are never selected as the run's model (evidence_runs.fair_final).
+HYPERBAND_RUNGS = ((6, 9), (2, 3), (1, 1))  # (configurations, R divisor)
+CONFIG_MAX_FAILURES = 2
+# FL-MAESTRO (Wu et al., arXiv 2608.20518; code github.com/denoslab/FL-MAESTRO, MIT),
+# src/baselines/rule_based.py, RuleBasedJoint: hierarchical if a client can aggregate and the
+# mean bandwidth is < 5 Mbps, ring if < 3 Mbps, otherwise star; local epochs 2 / 4 / 5 for
+# battery < 0.3 / < 0.6 / otherwise; all clients take part; data-size weighting.
+MAESTRO_HIER_MBPS = 5.0
+MAESTRO_RING_MBPS = 3.0
+# Mapping to this testbed (stated in the paper):
+# * Jetsons run on mains power: battery = 1.0, so RuleBasedJoint keeps the run's local epochs
+#   (its full-battery value), and every Jetson can aggregate.
+# * Their "hierarchical" with one aggregator and every other client as its child
+#   (aggregator_assignments) is a star around that aggregator here.
+# * Their ring averages sequentially along one order: the directed ring here.
+# * Data-size weighting is FedAvg; their rounds are synchronous.
+MAESTRO_TOPOLOGY = {"star": "star", "hierarchical": "star", "ring": "directed_ring"}
+# Configuration space of bo_tpe and config_random: the values the SLM arm's own sweeps and
+# HPO grid can reach (common/hpo.py), except NAS architectures and the learned topology,
+# which need their own search procedures.
+CONFIG_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star")
+CONFIG_LR_FACTORS = (0.3, 1.0, 3.0)
+CONFIG_BATCH_SIZES = (32, 64)
+CONFIG_PARAMS = ("topology", "aggregation", "sync_mode", "lr_factor", "batch_size")
+# TPE: Optuna's TPESampler (Bergstra et al., NeurIPS 2011) with the baseline as its one
+# start-up observation, so all 3 trials are model-guided.
+TPE_STARTUP_TRIALS = 1
+CONFIG_MAX_DRAWS = 200
+# common/model_design.py defaults, for a design without training settings
+DEFAULT_LEARNING_RATE = 0.001
+
+
+def maestro_rule_topology(mean_bandwidth_mbps: float, can_aggregate: bool = True) -> str:
+    """RuleBasedJoint._pick_topology, same logic (their topology names)."""
+    if can_aggregate and mean_bandwidth_mbps < MAESTRO_HIER_MBPS:
+        return "hierarchical"
+    if mean_bandwidth_mbps < MAESTRO_RING_MBPS:
+        return "ring"
+    return "star"
+
+
+def maestro_rule_epochs(battery: float, local_epochs: int) -> int:
+    """RuleBasedJoint's battery tiers; their full-battery value is the run's local epochs."""
+    if battery < 0.3:
+        return 2
+    if battery < 0.6:
+        return 4
+    return local_epochs
+
+
+def resource_aware_config(battery: float, mean_bandwidth_mbps: float, local_epochs: int) -> dict[str, Any]:
+    """FL-MAESTRO ResourceAware (src/baselines/resource_aware.py) on this testbed.
+
+    Theirs: star, epochs = clamp(int(battery * 10), 1, 20), compression = clamp(bw / 10, 0.1, 1).
+    Epochs are capped at the run's local epochs so it keeps the common training budget. This
+    testbed has no update compression, so the port is exact only when compression is 1.0
+    (bandwidth >= 10 Mbps); it then equals RuleBasedJoint's star and is not run separately.
+    """
+    epochs = max(1, min(20, int(battery * 10)))
+    return {
+        "topology": "star",
+        "local_epochs": min(epochs, local_epochs),
+        "compression": max(0.1, min(1.0, mean_bandwidth_mbps / 10.0)),
+    }
+
+
+def _baseline_batch(state: dict[str, Any]) -> int:
+    return int(((state.get("baseline_architecture") or {}).get("training") or {}).get("batch_size", 32))
+
+
+def _config_architecture(base: dict[str, Any], lr_factor: float, batch_size: int, proximal_mu: float = 0.0) -> dict[str, Any]:
+    """The baseline architecture with the training settings the HPO grid would give it."""
+    from common.hpo import MAX_LEARNING_RATE, MIN_LEARNING_RATE
+
+    architecture = json.loads(json.dumps(base))
+    training = dict(architecture.get("training") or {})
+    rate = round(min(MAX_LEARNING_RATE, max(MIN_LEARNING_RATE, float(training.get("learning_rate", DEFAULT_LEARNING_RATE)) * lr_factor)), 8)
+    training.update(learning_rate=rate, batch_size=int(batch_size))
+    training.pop("proximal_mu", None)
+    if proximal_mu:
+        training["proximal_mu"] = float(proximal_mu)
+    architecture["training"] = training
+    architecture["id"] = f"{base.get('id', 'baseline')}-lr{lr_factor:g}x-bs{int(batch_size)}" + (
+        f"-prox{proximal_mu:g}" if proximal_mu else "")
+    return architecture
+
+
+def config_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple]:
+    # CIFAR-10 on an 8 GB Jetson keeps its deployed batch size, as in the HPO grid.
+    batches = (_baseline_batch(state),) if goal.get("dataset") == "cifar10" else CONFIG_BATCH_SIZES
+    return {
+        "topology": CONFIG_TOPOLOGIES,
+        "aggregation": AGGREGATIONS,
+        "sync_mode": SYNC_MODES,
+        "lr_factor": CONFIG_LR_FACTORS,
+        "batch_size": batches,
+    }
+
+
+def config_history(goal: dict[str, Any], state: dict[str, Any]) -> list[tuple[dict[str, Any], float]]:
+    """(configuration, validation accuracy) of the baseline and of every finished trial."""
+    history = []
+    for item in state.get("experiments", []):
+        accuracy = item.get("validation_accuracy")
+        if not isinstance(accuracy, (int, float)) or item.get("status", "completed") != "completed":
+            continue
+        if item.get("step") == "baseline_training":
+            params = {"topology": goal["topology"], "aggregation": goal["aggregation"], "sync_mode": goal["sync_mode"],
+                      "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+            history.append((params, float(accuracy)))
+        elif item.get("step") == ABLATION_STEP and isinstance(item.get("search_params"), dict):
+            history.append((dict(item["search_params"]), float(accuracy)))
+    return history
+
+
+def next_search_config(
+    goal: dict[str, Any], state: dict[str, Any], policy: str, trial: int, fixed: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Next configuration of bo_tpe or config_random; deterministic for (goal, history, trial).
+
+    Optuna is rebuilt from the run's history at every decision, so a backend restart gives
+    the same proposal. A proposal equal to an already trained configuration is told its known
+    accuracy and drawn again, so every trial trains a new configuration.
+    """
+    import optuna
+    from optuna.distributions import CategoricalDistribution
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    space = config_space(goal, state)
+    if policy == "fedprox":
+        space = {**space, "proximal_mu": FEDPROX_MUS}
+    if fixed:
+        # A fixed-structure method tunes only what its structure leaves free.
+        space = {name: ((fixed[name],) if name in fixed else values) for name, values in space.items()}
+    distributions = {name: CategoricalDistribution(list(values)) for name, values in space.items()}
+    seed = policy_seed(goal, 1000 + trial) % (2**32)
+    if policy != "config_random":
+        sampler: Any = optuna.samplers.TPESampler(seed=seed, n_startup_trials=TPE_STARTUP_TRIALS, multivariate=True)
+    else:
+        sampler = optuna.samplers.RandomSampler(seed=seed)
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+    known: dict[tuple, float] = {}
+    for params, accuracy in config_history(goal, state):
+        if any(params.get(name) not in values for name, values in space.items()):
+            continue  # e.g. a baseline outside the searched space
+        params = {name: params[name] for name in space}
+        study.add_trial(optuna.trial.create_trial(params=params, distributions=distributions, value=accuracy))
+        known.setdefault(tuple(params[n] for n in space), accuracy)
+    for _ in range(CONFIG_MAX_DRAWS):
+        proposal = study.ask(distributions)
+        params = dict(proposal.params)
+        key = tuple(params[n] for n in space)
+        if key not in known:
+            return params
+        study.tell(proposal, known[key])
+    raise RuntimeError("no untried configuration found")
+
+
+def hyperband_schedule(rounds: int) -> list[int]:
+    """Rounds of every Hyperband trial, in order (rung by rung)."""
+    return [-(-rounds // divisor) for count, divisor in HYPERBAND_RUNGS for _ in range(count)]
+
+
+def _random_configs(goal: dict[str, Any], state: dict[str, Any], count: int) -> list[dict[str, Any]]:
+    """``count`` distinct configurations drawn uniformly from the space, never the baseline's."""
+    import itertools
+
+    space = config_space(goal, state)
+    names = list(space)
+    baseline = (goal["topology"], goal["aggregation"], goal["sync_mode"], 1.0, _baseline_batch(state))
+    grid = [dict(zip(names, values)) for values in itertools.product(*(space[n] for n in names))]
+    grid = [params for params in grid if tuple(params[n] for n in CONFIG_PARAMS) != baseline]
+    return random.Random(policy_seed(goal, 2000)).sample(grid, count)
+
+
+def _hyperband_params(goal: dict[str, Any], state: dict[str, Any], trial: int) -> dict[str, Any]:
+    first, second, _ = (count for count, _ in HYPERBAND_RUNGS)
+    schedule = hyperband_schedule(int(goal["rounds"]))
+    if trial < first:
+        params, rung = _random_configs(goal, state, first)[trial], 0
+    else:
+        rung = 1 if trial < first + second else 2
+        measured = [
+            (float(item["validation_accuracy"]), index, item["search_params"])
+            for index, item in enumerate(state.get("experiments", []))
+            if item.get("step") == ABLATION_STEP and item.get("status", "completed") == "completed"
+            and isinstance(item.get("validation_accuracy"), (int, float))
+            and (item.get("search_params") or {}).get("rung") == rung - 1
+        ]
+        # Highest validation accuracy first; ties go to the earlier trial.
+        ranked = [params for _, _, params in sorted(measured, key=lambda m: (-m[0], m[1]))]
+        position = trial - first if rung == 1 else 0
+        if position >= len(ranked):
+            raise ValueError("Hyperband cannot promote: too few measured configurations in the previous rung")
+        params = ranked[position]
+    params = {name: params[name] for name in CONFIG_PARAMS}
+    full = schedule[trial] >= int(goal["rounds"])
+    return {**params, "rung": rung, "rounds": schedule[trial], "full_budget": full}
+
+
+def config_trials_done(state: dict[str, Any]) -> int:
+    return sum(
+        1 for item in state.get("experiments", [])
+        if item.get("step") == ABLATION_STEP and item.get("status", "completed") == "completed"
+    )
+
+
+def config_policy_decision(
+    goal: dict[str, Any], state: dict[str, Any], minutes_left: float, proposal: dict[str, Any] | None = None
+) -> Decision | None:
+    """Next configuration of a literature baseline, or finish when its trials are done.
+
+    For maestro_llm the configuration comes from its agents: without ``proposal`` this returns
+    None while a trial is due, so the supervisor asks them (Supervisor._maestro_decision)."""
+    policy = str(goal.get("decision_policy"))
+    source = f"policy_{policy}"
+    items = [item for item in state.get("experiments", []) if item.get("step") == ABLATION_STEP]
+    done = sum(1 for item in items if item.get("status", "completed") == "completed")
+    failed = len(items) - done
+    trials = len(hyperband_schedule(int(goal["rounds"]))) if policy == "hyperband" else CONFIG_TRIALS[policy]
+    if done >= trials or failed >= CONFIG_MAX_FAILURES or minutes_left <= 0:
+        outcome = "no_worthwhile_action" if done >= trials else "blocked"
+        summary = f"{done} of {trials} configurations trained ({policy})."
+        return Decision("finish_workflow", {"outcome": outcome, "summary": summary}, summary, source)
+    base = state.get("baseline_architecture")
+    if not isinstance(base, dict):
+        raise ValueError("a configuration policy needs the trained baseline architecture")
+    if policy == "maestro_llm" and proposal is None:
+        return None
+    extra: dict[str, Any] = {}
+    if policy == "maestro_rules":
+        bandwidth = goal.get("link_bandwidth_mbps")
+        if not isinstance(bandwidth, (int, float)):
+            raise ValueError("maestro_rules needs goal['link_bandwidth_mbps'], measured before the run")
+        rule = maestro_rule_topology(float(bandwidth))
+        epochs = maestro_rule_epochs(1.0, int(goal["local_epochs"]))
+        structure = {"topology": MAESTRO_TOPOLOGY[rule], "aggregation": "fedavg", "sync_mode": "sync"}
+        why = (f"FL-MAESTRO RuleBasedJoint: mean link bandwidth {float(bandwidth):.1f} Mbps -> {rule} "
+               f"({structure['topology']} here); battery 1.0 -> {epochs} local epochs; data-size weighting; sync.")
+        extra["local_epochs"] = epochs
+    elif policy in LITERATURE_TOPOLOGIES:
+        topology, cite = LITERATURE_TOPOLOGIES[policy]
+        structure = {"topology": topology, "aggregation": "uniform", "sync_mode": "sync"}
+        why = f"Fixed literature topology ({cite}): {topology}, uniform weights, sync."
+    elif policy == "fedprox":
+        structure = {"topology": goal["topology"], "aggregation": goal["aggregation"], "sync_mode": goal["sync_mode"]}
+        why = "FedProx (Li et al., MLSys 2020) on the baseline's topology, aggregation and sync."
+    if policy in FIXED_STRUCTURE_POLICIES or policy == "fedprox":
+        if done == 0:
+            params = {**structure, "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+            if policy == "fedprox":
+                params["proximal_mu"] = FEDPROX_FIRST_MU
+            why += " Trial 1: the method's own configuration."
+        else:
+            params = next_search_config(goal, state, policy, done, fixed=structure)
+            why += (f" Trial {done + 1}: TPE, structure fixed: lr x{params['lr_factor']:g}, batch {params['batch_size']}"
+                    + (f", mu {params['proximal_mu']:g}" if "proximal_mu" in params else "") + ".")
+    elif policy == "maestro_llm":
+        params = {name: proposal["params"][name] for name in CONFIG_PARAMS}
+        why = str(proposal.get("why") or "FL-MAESTRO agents.")
+    elif policy == "hyperband":
+        params = _hyperband_params(goal, state, done)
+        extra["rounds"] = params["rounds"]
+        why = (f"Hyperband trial {done + 1}/{trials} (rung {params['rung']}, {params['rounds']} rounds): "
+               + ", ".join(f"{k}={params[k]}" for k in CONFIG_PARAMS) + ".")
+    else:
+        params = next_search_config(goal, state, policy, done)
+        name = "TPE" if policy == "bo_tpe" else "Random"
+        why = f"{name} configuration trial {done + 1}/{trials}: " + ", ".join(f"{k}={v}" for k, v in params.items()) + "."
+    architecture = _config_architecture(base, float(params["lr_factor"]), int(params["batch_size"]),
+                                        float(params.get("proximal_mu", 0.0)))
+    arguments = {
+        "label": f"{policy} {done + 1}",
+        "architecture": architecture,
+        "topology": params["topology"],
+        "aggregation": params["aggregation"],
+        "sync_mode": params["sync_mode"],
+        "index": done,
+        "search_params": params,
+        **extra,
+    }
+    return Decision(ABLATION_STEP, arguments, why, source)
 
 
 def prompt_state(goal: dict[str, Any], state: dict[str, Any], cluster: dict[str, Any], minutes_left: float) -> dict[str, Any]:

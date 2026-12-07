@@ -109,6 +109,13 @@ def validate_model_design(
         "learning_rate": float(learning_rate),
         "batch_size": batch_size,
     }
+    # FedProx proximal coefficient (Li et al., MLSys 2020); recorded only when set, so other
+    # designs keep their hashes.
+    proximal_mu = training.get("proximal_mu", 0.0)
+    if isinstance(proximal_mu, bool) or not isinstance(proximal_mu, (int, float)) or not 0.0 <= proximal_mu <= 10.0:
+        raise ModelDesignError("proximal_mu must be between 0 and 10")
+    if proximal_mu:
+        normalized_training["proximal_mu"] = float(proximal_mu)
     augmentation = training.get("augmentation", "none")
     if augmentation not in AUGMENTATIONS:
         raise ModelDesignError(f"Augmentation must be one of: {', '.join(AUGMENTATIONS)}")

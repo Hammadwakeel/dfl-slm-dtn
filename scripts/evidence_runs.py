@@ -32,7 +32,8 @@ def baseline_excluded(run: dict) -> bool:
 
 # Trainings that use the baseline's budget (rounds x local epochs from the run's initial
 # weights). Pruning fine-tunes already trained weights, so it is extra training.
-EQUAL_BUDGET_STEPS = ("baseline_training", "measure_step", "learn_topology")
+# A literature baseline's configuration trials (ablation_training) use the same budget.
+EQUAL_BUDGET_STEPS = ("baseline_training", "measure_step", "learn_topology", "ablation_training")
 
 
 def fair_final(run: dict) -> dict:
@@ -44,11 +45,15 @@ def fair_final(run: dict) -> dict:
     steps = [
         s for s in run["steps"]
         if s["step"] in EQUAL_BUDGET_STEPS and s.get("status", "completed") == "completed"
-        and isinstance(s.get("validation_accuracy"), (int, float)) and isinstance(s.get("test_accuracy"), (int, float))
+        # Hyperband's low-fidelity trials train fewer rounds: never the run's model.
+        and (s.get("search_params") or {}).get("full_budget") is not False
+        and isinstance(s.get("validation_accuracy"), (int, float))
     ]
     best = max(steps, key=lambda s: s["validation_accuracy"])
     return {
-        "test": best["test_accuracy"],
+        # None when the selected model's global test evaluation failed: the run must be
+        # re-run, never scored by a different (lower-validation) model.
+        "test": best.get("test_accuracy") if isinstance(best.get("test_accuracy"), (int, float)) else None,
         "validation": best["validation_accuracy"],
         "step": best.get("measures") or best["step"],
         "parameter_count": best.get("parameter_count"),

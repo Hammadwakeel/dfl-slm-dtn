@@ -67,10 +67,24 @@ class GoalRequest(BaseModel):
     accept_tolerance: float = Field(0.005, ge=-0.2, le=0.2)
     # Who chooses the next step: the SLM, or a non-language baseline policy
     # (fixed sequence, seeded random choice, hand-written rules) for comparison.
-    decision_policy: Literal["slm", "fixed", "random", "rules", "greedy"] = "slm"
+    # maestro_rules, bo_tpe and config_random are literature baselines that train whole
+    # configurations (FL-MAESTRO's RuleBasedJoint, TPE and random configuration search).
+    decision_policy: Literal[
+        "slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
+        "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox",
+    ] = "slm"
+    # Mean link bandwidth between the Jetsons, measured before the run; maestro_rules needs it.
+    link_bandwidth_mbps: float | None = Field(None, gt=0, le=100_000)
     # Ablation: train these configurations in order after the baseline (no search,
     # no language-model decisions), each with the baseline's rounds x local_epochs.
     ablation_configs: list[AblationConfig] | None = Field(None, min_length=1, max_length=12)
+
+
+    @model_validator(mode="after")
+    def bandwidth_for_maestro(self) -> "GoalRequest":
+        if self.decision_policy == "maestro_rules" and self.link_bandwidth_mbps is None:
+            raise ValueError("decision_policy maestro_rules needs link_bandwidth_mbps")
+        return self
 
 
 class StopRequest(BaseModel):

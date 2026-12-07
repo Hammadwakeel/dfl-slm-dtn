@@ -179,6 +179,8 @@ def summarize_run(seed: int, run: dict[str, Any]) -> dict[str, Any]:
                 "selected_aggregation": item.get("selected_aggregation"),
                 "selected_sync_mode": item.get("selected_sync_mode"),
                 "hyperparameters": item.get("hyperparameters"),
+                # A literature baseline's trial configuration (None for every other step).
+                "search_params": item.get("search_params"),
             }
             for item in experiments
         ],
@@ -327,7 +329,7 @@ def write_report(path: Path, dataset: str, goal: dict[str, Any], runs: list[dict
         "| Setting | Value |",
         "|---|---|",
     ]
-    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step", "decision_policy"):
+    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step", "decision_policy", "link_bandwidth_mbps"):
         if key in goal:
             lines.append(f"| {key} | {goal[key]} |")
     lines += [
@@ -432,8 +434,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--seeds", type=int, nargs="+", default=list(DEFAULT_SEEDS))
     parser.add_argument("--max-experiments", type=int, default=8)
     parser.add_argument("--time-budget", type=int, default=480, help="minutes per run")
-    parser.add_argument("--decision-policy", default="slm", choices=("slm", "fixed", "random", "rules", "greedy"),
-                        help="who picks the next step: the SLM or a non-language baseline policy")
+    parser.add_argument("--decision-policy", default="slm",
+                        choices=("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
+                                 "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox"),
+                        help="who picks the next step: the SLM, a non-language baseline policy, or a literature "
+                             "baseline that trains whole configurations")
+    parser.add_argument("--link-bandwidth-mbps", type=float, default=None,
+                        help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=None, help="report path (markdown)")
     args = parser.parse_args(argv)
@@ -475,6 +482,10 @@ def main(argv: list[str]) -> int:
     }
     if args.decision_policy != "slm":
         goal["decision_policy"] = args.decision_policy
+    if args.decision_policy == "maestro_rules":
+        if args.link_bandwidth_mbps is None:
+            raise SystemExit("maestro_rules needs --link-bandwidth-mbps (measure it before the campaign)")
+        goal["link_bandwidth_mbps"] = args.link_bandwidth_mbps
     for seed in args.seeds:
         done = next((item for item in progress["runs"] if item["seed"] == seed and item["status"] == "completed"), None)
         if done:

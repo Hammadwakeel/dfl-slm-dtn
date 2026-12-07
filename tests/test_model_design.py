@@ -137,3 +137,19 @@ def test_augmentation_is_recorded_only_when_enabled_and_validated():
             (32, 32, 3),
             10,
         )
+
+
+def test_fedprox_mu_is_recorded_only_when_set_and_validated():
+    layers = [
+        {"type": "conv2d", "filters": 8, "kernel_size": 3},
+        {"type": "global_average_pooling2d"},
+        {"type": "dense", "units": 10, "activation": "linear"},
+    ]
+    plain, _ = validate_model_design({"model_type": "custom", "layers": layers}, (28, 28, 1), 10)
+    zero, _ = validate_model_design({"model_type": "custom", "layers": layers, "training": {"proximal_mu": 0}}, (28, 28, 1), 10)
+    assert zero == plain and "proximal_mu" not in plain["training"]
+    prox, _ = validate_model_design({"model_type": "custom", "layers": layers, "training": {"proximal_mu": 0.01}}, (28, 28, 1), 10)
+    assert prox["training"]["proximal_mu"] == 0.01
+    for bad in (-0.1, 11, True, "0.1"):
+        with pytest.raises(ModelDesignError, match="proximal_mu"):
+            validate_model_design({"model_type": "custom", "layers": layers, "training": {"proximal_mu": bad}}, (28, 28, 1), 10)

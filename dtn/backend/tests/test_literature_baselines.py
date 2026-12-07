@@ -402,3 +402,18 @@ def test_other_arms_never_send_a_proximal_term() -> None:
     for policy in ("bo_tpe", "topo_ring", "config_random"):
         decision = config_policy_decision(default_goal(**FAIR, decision_policy=policy), after_baseline(), 600)
         assert "proximal_mu" not in decision.arguments["architecture"]["training"]
+
+
+def test_evidence_never_scores_a_run_by_another_model_when_the_selected_one_has_no_test() -> None:
+    import sys
+
+    from tests.test_decision_policies import SCRIPTS
+
+    sys.path.insert(0, str(SCRIPTS))
+    from evidence_runs import fair_final
+
+    run = {"steps": [
+        {"step": "baseline_training", "status": "completed", "validation_accuracy": 0.70, "test_accuracy": 0.69},
+        {"step": "measure_step", "status": "completed", "validation_accuracy": 0.82, "test_accuracy": None},
+    ]}
+    assert fair_final(run)["test"] is None

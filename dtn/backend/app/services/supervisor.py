@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
@@ -26,9 +27,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.models import AgentRun, AgentRunEvent, AutonomyExecutionEvent, AutonomyState, Device
+from app.services import maestro_agents
 from app.services.supervisor_policy import (
     ABLATION_STEP,
+    CONFIG_TRIALS,
     CONTINUATION_MIN_GAIN,
+    MAESTRO_LLM_DEFAULT,
     DATASET_IMAGE_SIZES,
     MEASURED_STEPS,
     PRUNE_MAX_ACCURACY_DROP,
@@ -40,7 +44,11 @@ from app.services.supervisor_policy import (
     DecisionError,
     decision_messages,
     allowed_steps,
+    config_history,
     config_key,
+    config_policy_decision,
+    config_space,
+    config_trials_done,
     experiments_used,
     fallback_decision,
     group_progress,
@@ -1427,7 +1435,9 @@ class Supervisor:
         minutes_left = self._minutes_left(state)
         decision = rule_decision(goal, state, minutes_left)
         if decision is None:
-            if goal.get("decision_policy", "slm") != "slm":
+            if goal.get("decision_policy") == "maestro_llm":
+                decision = self._maestro_decision(run_id, goal, state, minutes_left)
+            elif goal.get("decision_policy", "slm") != "slm":
                 decision = policy_decision(goal, state)
             else:
                 decision = self._ask_slm(run_id, goal, state, minutes_left)
@@ -1461,6 +1471,30 @@ class Supervisor:
         state["stage"] = "executing"
         self._save(run_id, state, selected_task=decision.step, selected_reason=decision.rationale[:2000])
         self._stage_executing(run_id, goal, state)
+
+    def _maestro_decision(self, run_id: str, goal: dict[str, Any], state: dict[str, Any], minutes_left: float) -> Decision:
+        """FL-MAESTRO-style agents on the on-device model choose the next configuration."""
+        space = config_space(goal, state)
+        defaults = {**MAESTRO_LLM_DEFAULT, "batch_size": space["batch_size"][0]}
+        trial = config_trials_done(state)
+        cluster = self._cluster()
+        started = time.perf_counter()
+        try:
+            proposal = maestro_agents.propose(
+                self._model_call, goal, config_history(goal, state), space, defaults,
+                {"workers_ready": cluster["workers_ready"], "min_free_mb": cluster["min_free_mb"]},
+                trial, CONFIG_TRIALS["maestro_llm"],
+            )
+        except Exception as error:  # noqa: BLE001
+            self._event(run_id, "warning", f"FL-MAESTRO agents unavailable: {error}")
+            proposal = {"params": defaults, "why": "Agents unavailable: their safe default (star, data-size weighting).",
+                        "calls": 0, "models": [], "repairs": ["all: default"], "debate_rounds": 0}
+            state["counters"]["fallback_decisions"] = int(state["counters"].get("fallback_decisions", 0)) + 1
+        proposal["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
+        state.setdefault("maestro_trace", []).append({k: v for k, v in proposal.items() if k != "why"})
+        decision = config_policy_decision(goal, state, minutes_left, proposal)
+        assert decision is not None
+        return decision
 
     def _ask_slm(self, run_id: str, goal: dict[str, Any], state: dict[str, Any], minutes_left: float) -> Decision:
         allowed = allowed_steps(goal, state)

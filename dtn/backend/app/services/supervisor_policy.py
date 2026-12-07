@@ -789,12 +789,15 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # measured steps), and a run's model is chosen by validation accuracy, as for the SLM arm.
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
-CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband")
+CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
-CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3}
+CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3}
+# FL-MAESTRO's multi-agent LLM method on the same on-device model (services/maestro_agents.py).
+# Its safe default (their coordinator: "STAR is the safe default") when the model is unreachable.
+MAESTRO_LLM_DEFAULT = {"topology": "star", "aggregation": "fedavg", "sync_mode": "sync", "lr_factor": 1.0}
 FIXED_STRUCTURE_POLICIES = ("maestro_rules", "topo_ring", "topo_complete")
 # Fixed topologies of the decentralized-SGD literature: the ring and the complete graph with
 # uniform mixing weights (1/3 on a ring), synchronous rounds (Koloskova et al., ICML 2020;
@@ -1001,8 +1004,20 @@ def _hyperband_params(goal: dict[str, Any], state: dict[str, Any], trial: int) -
     return {**params, "rung": rung, "rounds": schedule[trial], "full_budget": full}
 
 
-def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_left: float) -> Decision:
-    """Next configuration of a literature baseline, or finish when its trials are done."""
+def config_trials_done(state: dict[str, Any]) -> int:
+    return sum(
+        1 for item in state.get("experiments", [])
+        if item.get("step") == ABLATION_STEP and item.get("status", "completed") == "completed"
+    )
+
+
+def config_policy_decision(
+    goal: dict[str, Any], state: dict[str, Any], minutes_left: float, proposal: dict[str, Any] | None = None
+) -> Decision | None:
+    """Next configuration of a literature baseline, or finish when its trials are done.
+
+    For maestro_llm the configuration comes from its agents: without ``proposal`` this returns
+    None while a trial is due, so the supervisor asks them (Supervisor._maestro_decision)."""
     policy = str(goal.get("decision_policy"))
     source = f"policy_{policy}"
     items = [item for item in state.get("experiments", []) if item.get("step") == ABLATION_STEP]
@@ -1016,6 +1031,8 @@ def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_
     base = state.get("baseline_architecture")
     if not isinstance(base, dict):
         raise ValueError("a configuration policy needs the trained baseline architecture")
+    if policy == "maestro_llm" and proposal is None:
+        return None
     extra: dict[str, Any] = {}
     if policy == "maestro_rules":
         bandwidth = goal.get("link_bandwidth_mbps")
@@ -1038,6 +1055,9 @@ def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_
         else:
             params = next_search_config(goal, state, policy, done, fixed=structure)
             why += f" Trial {done + 1}: TPE over learning rate x batch size, structure fixed (lr x{params['lr_factor']:g}, batch {params['batch_size']})."
+    elif policy == "maestro_llm":
+        params = {name: proposal["params"][name] for name in CONFIG_PARAMS}
+        why = str(proposal.get("why") or "FL-MAESTRO agents.")
     elif policy == "hyperband":
         params = _hyperband_params(goal, state, done)
         extra["rounds"] = params["rounds"]

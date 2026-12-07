@@ -46,7 +46,7 @@ MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
 POLICIES = ("fixed", "random", "rules", "greedy")
 # Literature baselines that train whole configurations (docs/baselines-plan.md):
 # FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
-LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband")
+LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm")
 POLICIES = (*POLICIES, *LITERATURE)
 ARMS = (*MODELS, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
@@ -135,6 +135,10 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
     if arm in MODELS:
         switch_model(MODELS[arm])
         who = f"{arm} SLM ({MODELS[arm]})"
+    elif arm == "maestro_llm":
+        # FL-MAESTRO's agents run on the same on-device base model as the base SLM arm.
+        switch_model(MODELS["base"])
+        who = f"FL-MAESTRO agents ({MODELS['base']})"
     else:
         who = f"{arm} policy (no SLM)"
     log(f"{dataset} {split} seed {seed}: {who}, {budget['rounds']} rounds x {budget['local_epochs']} epochs, max {max_experiments} experiments")
@@ -171,7 +175,7 @@ def main(argv: list[str]) -> int:
                     if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
-    if any(arm in MODELS for arm in args.arms):
+    if any(arm in MODELS or arm == "maestro_llm" for arm in args.arms):
         switch_model(MODELS["base"])
     log("campaign complete")
     return 0

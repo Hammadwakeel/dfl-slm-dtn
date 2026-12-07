@@ -667,7 +667,8 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # They choose among the same search steps the SLM may choose, under the same budget and
 # accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
 # and a pruned deployed model would change the compared accuracy for one arm only.
-DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random")
+DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
+                     "topo_ring", "topo_complete", "hyperband")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -788,8 +789,26 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # measured steps), and a run's model is chosen by validation accuracy, as for the SLM arm.
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
-CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random")
-CONFIG_TRIALS = {"maestro_rules": 1, "bo_tpe": 3, "config_random": 3}
+CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband")
+# Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
+# (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
+# the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
+# TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
+CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3}
+FIXED_STRUCTURE_POLICIES = ("maestro_rules", "topo_ring", "topo_complete")
+# Fixed topologies of the decentralized-SGD literature: the ring and the complete graph with
+# uniform mixing weights (1/3 on a ring), synchronous rounds (Koloskova et al., ICML 2020;
+# Kong et al., ICML 2021). On this testbed: bidirectional ring and mesh, "uniform" aggregation.
+LITERATURE_TOPOLOGIES = {
+    "topo_ring": ("bidirectional_ring", "Koloskova et al. 2020; Kong et al. 2021: ring, uniform 1/3 mixing"),
+    "topo_complete": ("mesh", "Koloskova et al. 2020; Kong et al. 2021: complete graph, uniform mixing"),
+}
+# Hyperband (Li et al., JMLR 2017): with the budget of 3 full trainings only its most
+# aggressive bracket fits, which is successive halving (Jamieson and Talwalkar, AISTATS 2016)
+# with eta = 3: 6 random configurations at ceil(R/9) rounds, the best 2 at ceil(R/3) rounds,
+# the best 1 at the full R rounds. Total rounds <= 3R for every dataset budget (tested).
+# Low-fidelity trials are never selected as the run's model (evidence_runs.fair_final).
+HYPERBAND_RUNGS = ((6, 9), (2, 3), (1, 1))  # (configurations, R divisor)
 CONFIG_MAX_FAILURES = 2
 # FL-MAESTRO (Wu et al., arXiv 2608.20518; code github.com/denoslab/FL-MAESTRO, MIT),
 # src/baselines/rule_based.py, RuleBasedJoint: hierarchical if a client can aggregate and the
@@ -899,7 +918,9 @@ def config_history(goal: dict[str, Any], state: dict[str, Any]) -> list[tuple[di
     return history
 
 
-def next_search_config(goal: dict[str, Any], state: dict[str, Any], policy: str, trial: int) -> dict[str, Any]:
+def next_search_config(
+    goal: dict[str, Any], state: dict[str, Any], policy: str, trial: int, fixed: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Next configuration of bo_tpe or config_random; deterministic for (goal, history, trial).
 
     Optuna is rebuilt from the run's history at every decision, so a backend restart gives
@@ -911,9 +932,12 @@ def next_search_config(goal: dict[str, Any], state: dict[str, Any], policy: str,
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     space = config_space(goal, state)
+    if fixed:
+        # A fixed-structure method tunes only what its structure leaves free.
+        space = {name: ((fixed[name],) if name in fixed else values) for name, values in space.items()}
     distributions = {name: CategoricalDistribution(list(values)) for name, values in space.items()}
     seed = policy_seed(goal, 1000 + trial) % (2**32)
-    if policy == "bo_tpe":
+    if policy != "config_random":
         sampler: Any = optuna.samplers.TPESampler(seed=seed, n_startup_trials=TPE_STARTUP_TRIALS, multivariate=True)
     else:
         sampler = optuna.samplers.RandomSampler(seed=seed)
@@ -935,6 +959,48 @@ def next_search_config(goal: dict[str, Any], state: dict[str, Any], policy: str,
     raise RuntimeError("no untried configuration found")
 
 
+def hyperband_schedule(rounds: int) -> list[int]:
+    """Rounds of every Hyperband trial, in order (rung by rung)."""
+    return [-(-rounds // divisor) for count, divisor in HYPERBAND_RUNGS for _ in range(count)]
+
+
+def _random_configs(goal: dict[str, Any], state: dict[str, Any], count: int) -> list[dict[str, Any]]:
+    """``count`` distinct configurations drawn uniformly from the space, never the baseline's."""
+    import itertools
+
+    space = config_space(goal, state)
+    names = list(space)
+    baseline = (goal["topology"], goal["aggregation"], goal["sync_mode"], 1.0, _baseline_batch(state))
+    grid = [dict(zip(names, values)) for values in itertools.product(*(space[n] for n in names))]
+    grid = [params for params in grid if tuple(params[n] for n in CONFIG_PARAMS) != baseline]
+    return random.Random(policy_seed(goal, 2000)).sample(grid, count)
+
+
+def _hyperband_params(goal: dict[str, Any], state: dict[str, Any], trial: int) -> dict[str, Any]:
+    first, second, _ = (count for count, _ in HYPERBAND_RUNGS)
+    schedule = hyperband_schedule(int(goal["rounds"]))
+    if trial < first:
+        params, rung = _random_configs(goal, state, first)[trial], 0
+    else:
+        rung = 1 if trial < first + second else 2
+        measured = [
+            (float(item["validation_accuracy"]), index, item["search_params"])
+            for index, item in enumerate(state.get("experiments", []))
+            if item.get("step") == ABLATION_STEP and item.get("status", "completed") == "completed"
+            and isinstance(item.get("validation_accuracy"), (int, float))
+            and (item.get("search_params") or {}).get("rung") == rung - 1
+        ]
+        # Highest validation accuracy first; ties go to the earlier trial.
+        ranked = [params for _, _, params in sorted(measured, key=lambda m: (-m[0], m[1]))]
+        position = trial - first if rung == 1 else 0
+        if position >= len(ranked):
+            raise ValueError("Hyperband cannot promote: too few measured configurations in the previous rung")
+        params = ranked[position]
+    params = {name: params[name] for name in CONFIG_PARAMS}
+    full = schedule[trial] >= int(goal["rounds"])
+    return {**params, "rung": rung, "rounds": schedule[trial], "full_budget": full}
+
+
 def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_left: float) -> Decision:
     """Next configuration of a literature baseline, or finish when its trials are done."""
     policy = str(goal.get("decision_policy"))
@@ -942,7 +1008,7 @@ def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_
     items = [item for item in state.get("experiments", []) if item.get("step") == ABLATION_STEP]
     done = sum(1 for item in items if item.get("status", "completed") == "completed")
     failed = len(items) - done
-    trials = CONFIG_TRIALS[policy]
+    trials = len(hyperband_schedule(int(goal["rounds"]))) if policy == "hyperband" else CONFIG_TRIALS[policy]
     if done >= trials or failed >= CONFIG_MAX_FAILURES or minutes_left <= 0:
         outcome = "no_worthwhile_action" if done >= trials else "blocked"
         summary = f"{done} of {trials} configurations trained ({policy})."
@@ -957,11 +1023,26 @@ def config_policy_decision(goal: dict[str, Any], state: dict[str, Any], minutes_
             raise ValueError("maestro_rules needs goal['link_bandwidth_mbps'], measured before the run")
         rule = maestro_rule_topology(float(bandwidth))
         epochs = maestro_rule_epochs(1.0, int(goal["local_epochs"]))
-        params = {"topology": MAESTRO_TOPOLOGY[rule], "aggregation": "fedavg", "sync_mode": "sync",
-                  "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+        structure = {"topology": MAESTRO_TOPOLOGY[rule], "aggregation": "fedavg", "sync_mode": "sync"}
         why = (f"FL-MAESTRO RuleBasedJoint: mean link bandwidth {float(bandwidth):.1f} Mbps -> {rule} "
-               f"({params['topology']} here); battery 1.0 -> {epochs} local epochs; data-size weighting; sync.")
+               f"({structure['topology']} here); battery 1.0 -> {epochs} local epochs; data-size weighting; sync.")
         extra["local_epochs"] = epochs
+    elif policy in LITERATURE_TOPOLOGIES:
+        topology, cite = LITERATURE_TOPOLOGIES[policy]
+        structure = {"topology": topology, "aggregation": "uniform", "sync_mode": "sync"}
+        why = f"Fixed literature topology ({cite}): {topology}, uniform weights, sync."
+    if policy in FIXED_STRUCTURE_POLICIES:
+        if done == 0:
+            params = {**structure, "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+            why += " Trial 1: the method's own configuration."
+        else:
+            params = next_search_config(goal, state, policy, done, fixed=structure)
+            why += f" Trial {done + 1}: TPE over learning rate x batch size, structure fixed (lr x{params['lr_factor']:g}, batch {params['batch_size']})."
+    elif policy == "hyperband":
+        params = _hyperband_params(goal, state, done)
+        extra["rounds"] = params["rounds"]
+        why = (f"Hyperband trial {done + 1}/{trials} (rung {params['rung']}, {params['rounds']} rounds): "
+               + ", ".join(f"{k}={params[k]}" for k in CONFIG_PARAMS) + ".")
     else:
         params = next_search_config(goal, state, policy, done)
         name = "TPE" if policy == "bo_tpe" else "Random"

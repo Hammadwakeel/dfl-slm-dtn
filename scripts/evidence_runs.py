@@ -45,6 +45,8 @@ def fair_final(run: dict) -> dict:
     steps = [
         s for s in run["steps"]
         if s["step"] in EQUAL_BUDGET_STEPS and s.get("status", "completed") == "completed"
+        # Hyperband's low-fidelity trials train fewer rounds: never the run's model.
+        and (s.get("search_params") or {}).get("full_budget") is not False
         and isinstance(s.get("validation_accuracy"), (int, float)) and isinstance(s.get("test_accuracy"), (int, float))
     ]
     best = max(steps, key=lambda s: s["validation_accuracy"])

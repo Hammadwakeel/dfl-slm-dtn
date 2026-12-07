@@ -6,6 +6,8 @@ from pydantic import ValidationError
 from app.routers.supervisor import GoalRequest
 from app.services.supervisor_policy import (
     ABLATION_STEP,
+    CONFIG_POLICIES,
+    hyperband_schedule,
     AGGREGATIONS,
     CONFIG_TOPOLOGIES,
     SYNC_MODES,
@@ -69,6 +71,15 @@ def test_maestro_policy_trains_one_mapped_configuration_then_finishes(mbps, topo
     assert (args["topology"], args["aggregation"], args["sync_mode"], args["local_epochs"]) == (topology, "fedavg", "sync", 3)
     assert args["architecture"]["training"] == BASE["training"]
     trained(state, decision, 0.82)
+    # Same budget as every arm: 2 more trainings tune lr x batch with the structure fixed.
+    for accuracy in (0.81, 0.83):
+        decision = config_policy_decision(goal, state, 600)
+        params = decision.arguments["search_params"]
+        assert (params["topology"], params["aggregation"], params["sync_mode"]) == (topology, "fedavg", "sync")
+        assert decision.arguments["local_epochs"] == 3
+        trained(state, decision, accuracy)
+    tried = [tuple(item["search_params"].values()) for item in state["experiments"][1:]]
+    assert len(set(tried)) == 3
     assert config_policy_decision(goal, state, 600).step == "finish_workflow"
 
 
@@ -150,7 +161,7 @@ def test_config_policy_run_trains_with_the_common_budget_and_never_calls_the_slm
 
     assert finished["status"] == "completed" and slm.calls == []
     experiments = finished["state"]["experiments"]
-    trials = 3 if policy == "bo_tpe" else 1
+    trials = 3
     assert [item["step"] for item in experiments] == ["baseline_training"] + [ABLATION_STEP] * trials
     assert all(isinstance(item.get("search_params"), dict) for item in experiments[1:])
     trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
@@ -194,3 +205,74 @@ def test_evidence_scores_a_literature_baseline_by_its_validation_selected_trial(
         {"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.83, "test_accuracy": 0.88},
     ]}
     assert fair_final(run)["test"] == 0.84  # chosen by validation, never by test
+
+
+# ------------------------------------------------------------------ literature topologies
+@pytest.mark.parametrize(("policy", "topology"), [("topo_ring", "bidirectional_ring"), ("topo_complete", "mesh")])
+def test_literature_topology_trains_its_graph_first_then_tunes_lr_and_batch(policy, topology) -> None:
+    goal = default_goal(**FAIR, decision_policy=policy)
+    state = after_baseline()
+    for index, accuracy in enumerate((0.81, 0.84, 0.80)):
+        decision = config_policy_decision(goal, state, 600)
+        params = decision.arguments["search_params"]
+        assert (params["topology"], params["aggregation"], params["sync_mode"]) == (topology, "uniform", "sync")
+        if index == 0:
+            assert (params["lr_factor"], params["batch_size"]) == (1.0, 32)
+        trained(state, decision, accuracy)
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"
+
+
+# ------------------------------------------------------------------ Hyperband
+@pytest.mark.parametrize("rounds", [5, 10, 15, 20])
+def test_hyperband_fits_the_budget_of_three_full_trainings(rounds) -> None:
+    schedule = hyperband_schedule(rounds)
+    assert len(schedule) == 9 and schedule[-1] == rounds
+    assert sum(schedule) <= 3 * rounds
+
+
+def test_hyperband_promotes_the_best_by_validation_and_only_the_last_is_full_budget() -> None:
+    goal = default_goal(**FAIR, decision_policy="hyperband", rounds=10)
+    state = after_baseline()
+    first = [0.70, 0.75, 0.60, 0.74, 0.50, 0.65]
+    for accuracy in first:
+        decision = config_policy_decision(goal, state, 600)
+        assert decision.arguments["rounds"] == 2 and decision.arguments["search_params"]["full_budget"] is False
+        trained(state, decision, accuracy)
+    rung0 = [item["search_params"] for item in state["experiments"][1:]]
+    assert len({tuple(p[k] for k in ("topology", "aggregation", "sync_mode", "lr_factor", "batch_size")) for p in rung0}) == 6
+    promoted = []
+    for accuracy in (0.78, 0.80):
+        decision = config_policy_decision(goal, state, 600)
+        assert decision.arguments["rounds"] == 4
+        promoted.append(decision.arguments["topology"] + decision.arguments["aggregation"])
+        trained(state, decision, accuracy)
+    assert promoted == [rung0[1]["topology"] + rung0[1]["aggregation"], rung0[3]["topology"] + rung0[3]["aggregation"]]
+    final = config_policy_decision(goal, state, 600)
+    assert final.arguments["rounds"] == 10 and final.arguments["search_params"]["full_budget"] is True
+    assert final.arguments["topology"] == rung0[3]["topology"]  # 0.80 beat 0.78 in rung 1
+    trained(state, final, 0.85)
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"
+
+
+def test_evidence_never_selects_a_low_fidelity_hyperband_trial() -> None:
+    import sys
+
+    from tests.test_decision_policies import SCRIPTS
+
+    sys.path.insert(0, str(SCRIPTS))
+    from evidence_runs import fair_final
+
+    run = {"steps": [
+        {"step": "baseline_training", "status": "completed", "validation_accuracy": 0.80, "test_accuracy": 0.79},
+        {"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.90, "test_accuracy": 0.90,
+         "search_params": {"full_budget": False}},
+        {"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.85, "test_accuracy": 0.84,
+         "search_params": {"full_budget": True}},
+    ]}
+    assert fair_final(run)["test"] == 0.84
+
+
+@pytest.mark.parametrize("policy", CONFIG_POLICIES)
+def test_every_literature_arm_is_accepted_by_the_api(policy) -> None:
+    extra = {"link_bandwidth_mbps": 30} if policy == "maestro_rules" else {}
+    assert GoalRequest(dataset="mnist", decision_policy=policy, **extra).model_dump()["decision_policy"] == policy

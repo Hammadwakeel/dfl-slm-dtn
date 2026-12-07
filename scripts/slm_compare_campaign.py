@@ -46,7 +46,7 @@ MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
 POLICIES = ("fixed", "random", "rules", "greedy")
 # Literature baselines that train whole configurations (docs/baselines-plan.md):
 # FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
-LITERATURE = ("maestro_rules", "bo_tpe", "config_random")
+LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband")
 POLICIES = (*POLICIES, *LITERATURE)
 ARMS = (*MODELS, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)

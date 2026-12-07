@@ -140,105 +140,133 @@ The SLM arms ran from 2026-11-28 to 2026-12-03 on the shared Wi-Fi cluster; the 
 
 ---
 
-# Literature baselines: base SLM vs. FL-MAESTRO rules, TPE and random configuration search
+# Literature baselines: base SLM vs. published methods, at an equal budget
 
 Written 2026-12-07, before any run of these arms. The user chose the **base SLM** (`qwen3.5:4b`) as the
-SLM arm for this comparison; the tuned SLM is reported as secondary (it repeats the greedy order, see above).
+SLM arm, and asked that every arm get **the same budget and setup**. The tuned SLM is reported as secondary
+(it repeats the greedy order, see above).
+
+## What is the same for every arm
+
+- Datasets MNIST, Fashion-MNIST and FEMNIST; seeds 17, 42 and 2026; Dirichlet α = 0.5; 8 Jetson workers.
+- The same rounds × local epochs per dataset, from the same installed initial weights.
+- **Budget: the baseline plus 3 full-budget trainings.** That is what every 7-experiment base-SLM run used.
+  Hyperband spends the same 3 full trainings' worth of rounds on shorter trainings.
+- The run's model is chosen by global validation accuracy among its full-budget trainings, and reported on
+  the global test split.
+- The same backend commit. Every arm is run **interleaved** in one campaign, including a fresh base-SLM arm.
+  The arm order alternates by seed.
+- The same telemetry for the LLM arms: workers ready and minimum free memory.
+- No arm sees priors from other runs. All are uninformed, like the base SLM.
 
 ## Arms
 
-| Arm | What it decides | Full trainings | Source |
-|---|---|---|---|
-| **base** (SLM) | 3 search steps, each followed by a measured training | 4 (+ 3 short sweeps) | this system |
-| **maestro_rules** | one configuration from FL-MAESTRO's RuleBasedJoint | 2 (baseline + 1) | ported from `src/baselines/rule_based.py` |
-| **bo_tpe** | 3 configurations, proposed by TPE from the measured ones | 4 (baseline + 3) | Optuna `TPESampler` (Bergstra et al., 2011) |
-| **config_random** | 3 configurations drawn uniformly | 4 (baseline + 3) | random search (Bergstra and Bengio, 2012) |
+| Arm | Source | What its 3 trainings are |
+|---|---|---|
+| **base** | this system (`qwen3.5:4b`) | 3 search steps, each followed by a measured training (plus their short sweeps) |
+| **maestro_llm** | FL-MAESTRO multi-agent LLM (Wu et al., arXiv 2608.20518), on the same `qwen3.5:4b` | 3 configurations chosen by their topology, aggregation and resource agents and coordinator |
+| **maestro_rules** | FL-MAESTRO RuleBasedJoint (their code) | their configuration, then 2 lr × batch tunings (TPE), structure fixed |
+| **bo_tpe** | TPE (Bergstra et al., NeurIPS 2011; Optuna) | 3 model-guided configurations |
+| **config_random** | random search (Bergstra and Bengio, JMLR 2012) | 3 random configurations |
+| **hyperband** | Hyperband (Li et al., JMLR 2017) | 6 configurations at ⌈R/9⌉ rounds → best 2 at ⌈R/3⌉ → best 1 at R |
+| **topo_ring** | Koloskova et al., ICML 2020; Kong et al., ICML 2021 | bidirectional ring with uniform weights, sync; then 2 lr × batch tunings |
+| **topo_complete** | same papers | complete graph (mesh) with uniform weights, sync; then 2 lr × batch tunings |
+| **fedprox** | FedProx (Li et al., MLSys 2020) | baseline structure with μ = 0.01; then 2 TPE tunings of μ ∈ {0.001, 0.01, 0.1, 1} × lr × batch |
 
-All arms keep the shared setup above: datasets, seeds, Dirichlet α = 0.5, rounds × local epochs per dataset,
-installed initial weights, global validation for selection, global test for reporting. Every configuration a
-literature arm trains uses the baseline's rounds × local epochs (`ablation_training`), so each trial is an
-equal-budget measurement like the SLM arm's `measure_step`. Code: `supervisor_policy.py`, `CONFIG_POLICIES`.
+**Configuration space** (bo_tpe, config_random, hyperband, and the tuning trials):
+- topology {directed ring, bidirectional ring, mesh, chain, star};
+- aggregation {FedAvg, uniform, Metropolis, trimmed mean};
+- sync {sync, semi-sync, async};
+- learning-rate factor {0.3, 1, 3};
+- batch size {32, 64}; CIFAR-10 keeps its batch size.
 
-**FL-MAESTRO port** (Wu et al., arXiv 2608.20518; code github.com/denoslab/FL-MAESTRO, MIT). The paper gives
-one line per baseline; the rules come from their code.
-- RuleBasedJoint: hierarchical if a client can aggregate and mean bandwidth < 5 Mbps; ring if < 3 Mbps; else
-  star. Local epochs 2 / 4 / 5 for battery < 0.3 / < 0.6 / otherwise. All clients; data-size weighting.
-- Mapping to this testbed, fixed now:
-  - Jetsons run on mains power, so battery = 1.0 and the run's local epochs are kept. Every Jetson can aggregate.
-  - Their hierarchical topology with one aggregator and all others as its children is a star here.
-  - Their ring averages sequentially along one order, so it maps to the directed ring.
-  - Data-size weighting is FedAvg. Their rounds are synchronous (`sync`).
-  - The learning rate and batch size are the baseline's.
-- ResourceAware (star; epochs = battery × 10; compression = bandwidth / 10) on mains power gives star with the
-  run's epochs (capped to keep the common budget). This testbed has no update compression. If the measured
-  bandwidth is ≥ 10 Mbps, compression is 1.0 and ResourceAware equals RuleBasedJoint's star, so it is not run
-  separately. Below 10 Mbps it cannot be ported, and that is stated.
-- **Bandwidth input:** measured once on the idle cluster before the campaign: mean TCP throughput from each
-  worker to the master (10 s per worker). The value and method are committed with the evidence, and the
-  campaign passes it to every `maestro_rules` run.
-- FL-MAESTRO's LLM method (multi-agent, per-round client selection and per-client epochs and compression) is
-  not run. This system has no per-client resource controls, and their numbers come from a simulator with 30
-  clients and best-over-rounds accuracy. Their results are cited as context only, never in a table with ours.
+These are the values the base SLM's sweeps and HPO grid can reach, except NAS architectures and the learned
+topology.
 
-**TPE and random search:**
-- Space: topology {directed ring, bidirectional ring, mesh, chain, star} × aggregation {FedAvg, uniform,
-  Metropolis, trimmed mean} × sync {sync, semi-sync, async} × learning-rate factor {0.3, 1, 3} × batch size
-  {32, 64}. CIFAR-10 keeps its deployed batch size. These are the values the SLM arm's sweeps and HPO grid can
-  reach, except NAS architectures and the learned topology, which need their own search procedures.
-- The baseline is the first observation. TPE uses `n_startup_trials = 1` and `multivariate = True`, so all 3
-  trials are model-guided. Random search uses `RandomSampler`.
-- Seeds come from sha256(dataset, split, seed, trial). The sampler is rebuilt from the run's history at each
-  decision, so a backend restart repeats the same proposal. A proposal that was already trained is redrawn.
-- Neither arm sees priors from other runs. Like the base SLM, they are **uninformed** arms.
+**Determinism:**
+- Seeds come from sha256(dataset, split, seed, trial). Optuna is rebuilt from the run's history at each
+  decision, so a restart repeats the same proposal.
+- TPE has `n_startup_trials = 1` (the first observation is the baseline, or the method's own configuration)
+  and `multivariate = True`.
+- A proposal that was already trained is redrawn.
 
-## Budget and fairness
-
-- **Equal compute:** bo_tpe and config_random get the same 4 full trainings as a 7-experiment base-SLM run.
-  The SLM arm also runs 3 short sweeps (topology candidates, HPO candidates, NAS search), which give it extra
-  information at extra cost.
-- maestro_rules trains a single configuration, as in its source. Its comparison is at unequal compute.
-- **Wall-clock minutes per run** are reported for every arm next to the gain.
-- **Drift and code version:** the base arm is **re-run interleaved** with the three new arms, on the same
-  backend commit, into `slmcmp-<ds>-dirichlet_a05-base-max7-interleaved-2026-12.*`. The arm order
-  alternates by seed, as in every campaign. The earlier base runs are reported for consistency only.
+**Mappings, stated in the paper:**
+- **FL-MAESTRO rules:**
+  - RuleBasedJoint: hierarchical if a client can aggregate and bandwidth < 5 Mbps; ring if < 3; else star.
+    Epochs 2 / 4 / 5 by battery.
+  - Jetsons are mains-powered, so battery = 1.0 and the run's epochs are kept.
+  - Their one-aggregator hierarchy is a star here. Their ring is the directed ring. Data-size weighting is
+    FedAvg. Rounds are synchronous.
+  - The bandwidth is measured once on the idle cluster with iperf3: the mean of each worker's TCP throughput
+    to the master, 10 s each. It is committed with the evidence.
+  - ResourceAware equals the star on mains power when bandwidth ≥ 10 Mbps, so it is not run separately.
+    Below 10 Mbps it needs update compression, which this testbed lacks, and that is stated.
+- **FL-MAESTRO LLM:**
+  - One decision per trial, not per round. A configuration here is trained for the whole run, and the base
+    SLM also decides between trainings.
+  - The resource agent chooses sync mode, lr factor and batch size, because epochs are fixed by the budget
+    and there is no battery or compression.
+  - Prompts are shortened to fit the 4,096-token context. Their objectives, rules, the debate with
+    D_max = 2 and early stop, and the confidence × expected-gain conflict rule are kept.
+  - A non-LLM validator repairs illegal values to the dimension owner's value, else their safe default
+    (star, data-size weighting).
+  - Every call, repair and latency is logged.
+  - The agents do not see the bandwidth, because the base SLM does not.
+- **FedProx:**
+  - The proximal term μ/2‖w − w_round-start‖² is applied as a decoupled step after every batch,
+    w ← w − lr·μ·(w − anchor), outside the adaptive optimizer, as in decoupled weight decay.
+  - With SGD this equals FedProx. With Adam it is the decoupled variant, and that is stated.
+  - The worker change is tested against TensorFlow 2.15. The Jetsons run 2.15.0.
+- **Literature topologies:** their ring and complete-graph experiments use uniform mixing weights (1/3 on a
+  ring) and synchronous rounds.
 
 ## Campaign (after the running baseline campaign ends)
 
+1. Merge the branch and deploy the master and workers (FedProx needs the new worker code).
+2. Restart the backend.
+3. Measure the bandwidth.
+4. Run:
+
 ```
 python scripts/slm_compare_campaign.py --splits dirichlet_a05 --datasets mnist fashion_mnist femnist \
-    --arms base maestro_rules bo_tpe config_random --max-experiments 7 --tag interleaved-2026-12 \
-    --link-bandwidth-mbps <measured>
+    --arms base maestro_llm maestro_rules bo_tpe config_random hyperband topo_ring topo_complete fedprox \
+    --max-experiments 7 --tag interleaved-2026-12 --link-bandwidth-mbps <measured>
 ```
 
-- 4 arms × 3 datasets × 3 seeds = 36 runs, about 28 h.
-- CIFAR-10 (12 more runs, about 30 h) only if the cluster is free afterwards. It is reported separately and is
-  not part of the test family below.
+- 9 arms × 3 datasets × 3 seeds = **81 runs, about 65–70 h**.
+- MNIST finishes first, then Fashion-MNIST, then FEMNIST. CIFAR-10 is not run this week.
 
 ## Analysis (fixed now)
 
-- **Primary metric:** as above. The gain of the validation-selected model over the run's own baseline, in
-  points of global test accuracy. For the literature arms the candidates are the baseline and their trials.
-- **Family (3):** base vs. maestro_rules, base vs. bo_tpe, base vs. config_random. Each comparison is paired
-  over the 9 (dataset, seed) cells. Test: paired t-test, Holm-corrected over the 3. Wilcoxon signed-rank is a
-  sensitivity check only. Each comparison reports the mean paired difference and a 95% bootstrap CI.
-- **Minimum detectable effect** (n = 9, 80% power, SD 1.70 as above):
+- **Primary metric:** the gain of the validation-selected model over the run's own baseline, in points of
+  global test accuracy.
+- **Family (8):** base vs. each other arm, paired over the 9 (dataset, seed) cells.
+  - Test: paired t-test, Holm-corrected over the 8.
+  - Wilcoxon signed-rank is a sensitivity check.
+  - Each comparison reports the mean paired difference and a 95% bootstrap CI (10,000 resamples).
+- **Minimum detectable effect** (n = 9, 80% power, SD 1.70):
   - about 1.8 points unadjusted;
-  - about 2.2 points at the smallest Holm level (α ≈ 0.017).
-  - Smaller differences are reported as undetectable.
-- **Secondary, descriptive:**
-  - tuned vs. the three arms;
-  - wall-clock;
+  - about 2.6 points at the smallest Holm level (α ≈ 0.006).
+  - Smaller differences are reported as undetectable, not as "equal".
+- **Also reported:**
+  - absolute test accuracy;
+  - wall-clock minutes per run, with the SLM's and agents' decision latency separately;
+  - LLM calls per run for base and maestro_llm;
   - the configurations each arm reached;
-  - the old base runs vs. the interleaved ones.
+  - the earlier base runs vs. the interleaved ones (drift).
 - **Claims:**
-  - "The base SLM beats configuration search" needs a significant Holm-adjusted win over **both** bo_tpe
-    and config_random.
-  - A loss or a non-significant result is reported in the same table.
+  - "The base SLM beats the published methods" needs a significant Holm-adjusted win over each of them.
+  - Otherwise the result is reported arm by arm, losses included, in one table.
+- FL-MAESTRO's own numbers (simulator, 30 clients, CIFAR-10, best-over-rounds accuracy) are cited as context
+  only, never in a table with ours.
 
 ## Limitations
 
-- The FL-MAESTRO rules were written for battery- and bandwidth-limited clients. On mains-powered Jetsons on
-  one Wi-Fi network they reduce to a fixed topology, so they test the authors' rules here, not their testbed.
-- The configuration space excludes NAS architectures, which the SLM can reach. This favours the SLM arm when
-  NAS helps, and it is stated.
-- n = 9 cells, α = 0.5 only, one random draw per cell.
+- **FL-MAESTRO's methods target battery- and bandwidth-limited clients.** On mains-powered Jetsons on one
+  Wi-Fi network their resource rules have little to act on. The ports test their decision logic here, not
+  their setting.
+- **The configuration space excludes NAS architectures,** which the base SLM can reach. This favours the SLM
+  arm when NAS helps, and it is stated.
+- **The base SLM's sweeps are extra compute** on top of its 4 trainings (short topology, HPO and NAS
+  candidate runs). Wall-clock is reported for every arm so this is visible.
+- **Sample size:** n = 9 cells, α = 0.5 only, one draw per cell for the randomized arms.

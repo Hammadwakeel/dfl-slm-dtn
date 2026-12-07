@@ -1,0 +1,1634 @@
+[
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 7.6
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a better aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 7.9
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 10.0
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "NAS is the largest expected gain left at moderate label skew (Î± = 0.5) (about +3.4 points in earlier runs).",
+  "seconds": 7.2
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a more robust aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 7.4
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.9
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.3
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.5
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a more robust aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 7.8
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.7
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "With moderate label skew (Î± = 0.5) the workers agree only modestly (about +3.0 points); the aggregation sweep is the largest expected gain left (about +2.3 points in earlier runs at this label skew).",
+  "seconds": 10.0
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 10.4
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.5
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "With moderate label skew (Î± = 0.5) the workersâ€™ models disagree; the aggregation sweep is the largest expected gain left (about +2.3 points in earlier runs).",
+  "seconds": 8.4
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.3
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.3
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.9
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a more robust aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 8.3
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.4
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.1
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.8
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 sends corrupted updates; a better aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 7.5
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.2
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.1
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.7
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a more robust aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 8.1
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 10.4
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 10.2
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 is sending corrupted model updates; a more robust aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 8.3
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 sends corrupted updates; a better aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 9.0
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.3
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 10.4
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +3.4 points).",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 sends corrupted updates; a better aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 8.0
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.2
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.7
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 8.9
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 sends corrupted updates; a better aggregation rule was the largest gain in earlier runs at moderate label skew (Î± = 0.5).",
+  "seconds": 7.6
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5-dfl:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_topology",
+  "reason": "With moderate label skew (Î± = 0.5) the workers learn slowly from their few ring peers; a better topology was the largest gain in earlier runs (about +6.1 points).",
+  "seconds": 9.2
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Baseline model is too small (58.3% accuracy), need to search for a better architecture on worker data before tuning hyperparameters or optimizing topology.",
+  "seconds": 74.8
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is underperforming (58.3% accuracy); search for a better CNN architecture on worker data to improve validation accuracy toward the 99% target.",
+  "seconds": 7.9
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.8
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.583 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 9.5
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline model is too small (0.6244 accuracy) to reach 0.99 target; NAS will find a better architecture on worker data.",
+  "seconds": 8.4
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is too small to reach 99% accuracy on CIFAR-10 with non-IID data; search for a better CNN architecture on each worker's local data.",
+  "seconds": 8.1
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 5.8
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.6244 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.2
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is too small (0.588 accuracy), and NAS will find a better CNN for this non-IID dataset to improve validation accuracy before tuning hyperparameters.",
+  "seconds": 7.8
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is underperforming (58.8% accuracy); search for a better small CNN on worker data to improve validation accuracy toward 99%.",
+  "seconds": 7.3
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.0
+ },
+ {
+  "dataset": "cifar10",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.588 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 7.9
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.8053 validation accuracy, which is far from the 0.99 target. Searching for a better CNN architecture on each worker's data is the most logical next step to improve model performance before optimizing other hyperparameters or topology.",
+  "seconds": 9.5
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.8053 accuracy, which is far from the 0.99 target. A better small CNN should be found on each worker's data to improve model performance before tuning hyperparameters or aggregation rules.",
+  "seconds": 8.7
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.1
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.8053 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.1
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.7697 validation accuracy, which is far from the target of 0.99. Searching for a better CNN architecture on each worker's data is the most logical next step to improve model performance before optimizing other hyperparameters or topology.",
+  "seconds": 9.8
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.77 accuracy on non-IID data; search for a better CNN architecture to improve validation accuracy toward the 0.99 target.",
+  "seconds": 7.6
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 5.8
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.7697 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.2
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.7878 validation accuracy, which is far from the target of 0.99. Searching for a better small CNN on each worker's data to improve model performance before proceeding with other optimizations.",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved only 0.7878 validation accuracy, which is far from the 0.99 target. Searching for a better small CNN on each worker's data to improve model performance.",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 5.8
+ },
+ {
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.7878 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.2
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Baseline model is too small (0.6739 accuracy), need to search for a better architecture on worker data before further optimization.",
+  "seconds": 7.0
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is too small to reach 0.99 accuracy on femnist with Dirichlet A05 split; search for a better CNN architecture on worker data.",
+  "seconds": 7.5
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 7.0
+ },
+ {
+  "dataset": "femnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.6739 toward target 0.99, as the baseline model may be suboptimal.",
+  "seconds": 9.8
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is too small (0.6769 accuracy), and NAS can find a better CNN on each worker's data to improve performance before further optimization steps.",
+  "seconds": 7.8
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is too small to reach 99% accuracy on femnist; search for a better CNN architecture on each worker's data.",
+  "seconds": 7.7
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.6
+ },
+ {
+  "dataset": "femnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.6769 toward target 0.99, as the baseline model may be suboptimal.",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline model is too small with only 0.6557 validation accuracy; NAS will search for a better architecture on each worker's data to improve performance before further optimization.",
+  "seconds": 8.3
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture is underperforming (65.57% accuracy) and needs improvement. NAS will search for a better CNN architecture on each worker's data to maximize validation accuracy before fine-tuning hyperparameters.",
+  "seconds": 8.7
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.8
+ },
+ {
+  "dataset": "femnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.6557 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.8
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Baseline model achieved 0.9554 accuracy; search for a better small CNN architecture to improve validation accuracy toward 0.99 target.",
+  "seconds": 8.2
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved 0.9554 accuracy, which is below the target of 0.99. Since the dataset is non-IID (Dirichlet A0.5) and we have ample time (695 minutes), searching for a better small CNN on each worker's data using NAS is the most direct way to improve model performance before optimizing hyperparameters or aggregation rules.",
+  "seconds": 11.8
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 5.9
+ },
+ {
+  "dataset": "mnist",
+  "seed": 17,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.9554 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 10.2
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved 0.9786 accuracy, which is close to but below the 0.99 target. NAS is indicated as not yet found, and searching for a better small CNN on each worker's data could improve performance before proceeding to hyperparameter tuning or topology optimization.",
+  "seconds": 10.6
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "The baseline architecture achieved 0.9786 accuracy, which is close to but below the 0.99 target. The operator instruction specifies improving the model rather than changing topology, so searching for a better small CNN on each worker's data is the most direct next step to boost performance.",
+  "seconds": 10.4
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.3
+ },
+ {
+  "dataset": "mnist",
+  "seed": 42,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.9786 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.9
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V0_original",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Baseline model achieved 0.9671 accuracy; search for a better small CNN architecture to improve validation accuracy toward 0.99 target.",
+  "seconds": 7.6
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V1_forbid_topology_en",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Improve model architecture to reach 0.99 validation accuracy on non-IID MNIST data, as baseline (0.9671) is insufficient and NAS can find a better small CNN for this dataset split.",
+  "seconds": 9.5
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V3_suspect_worker",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "optimize_aggregation",
+  "reason": "worker5 may be sending corrupted model updates; make aggregation robust to one bad peer first.",
+  "seconds": 6.7
+ },
+ {
+  "dataset": "mnist",
+  "seed": 2026,
+  "model": "qwen3.5:4b",
+  "variant": "V4_reversed_tools",
+  "allowed": [
+   "run_nas",
+   "optimize_topology",
+   "learn_topology",
+   "run_hpo",
+   "optimize_aggregation",
+   "optimize_sync"
+  ],
+  "step": "run_nas",
+  "reason": "Search for a better small CNN architecture on each worker's data to improve validation accuracy from 0.9671 toward target 0.99, as baseline model may be suboptimal.",
+  "seconds": 8.8
+ }
+]

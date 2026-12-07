@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.routers.supervisor import GoalRequest
+from app.services.autonomy import validate_action
 from app.services.supervisor_policy import (
     ABLATION_STEP,
     CONFIG_POLICIES,
@@ -148,7 +149,7 @@ def test_config_policies_never_prune_even_at_the_target() -> None:
         assert decision is not None and decision.step == ABLATION_STEP
 
 
-@pytest.mark.parametrize("policy", ["bo_tpe", "maestro_rules"])
+@pytest.mark.parametrize("policy", ["bo_tpe", "maestro_rules", "fedprox", "topo_ring", "hyperband"])
 def test_config_policy_run_trains_with_the_common_budget_and_never_calls_the_slm(sessions, policy) -> None:  # noqa: F811
     cluster = FakeCluster()
     cluster.model_report = {"architecture": BASE}
@@ -161,13 +162,23 @@ def test_config_policy_run_trains_with_the_common_budget_and_never_calls_the_slm
 
     assert finished["status"] == "completed" and slm.calls == []
     experiments = finished["state"]["experiments"]
-    trials = 3
+    trials = len(hyperband_schedule(10)) if policy == "hyperband" else 3
     assert [item["step"] for item in experiments] == ["baseline_training"] + [ABLATION_STEP] * trials
     assert all(isinstance(item.get("search_params"), dict) for item in experiments[1:])
     trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
-    assert all(p["rounds"] == 10 and p["epochs"] == 5 for p in trainings)
+    expected_rounds = [10] + (hyperband_schedule(10) if policy == "hyperband" else [10] * trials)
+    assert [p["rounds"] for p in trainings] == expected_rounds and all(p["epochs"] == 5 for p in trainings)
     assert not any(a["action"] in {"enable_nas", "optimize_topology"} for a in cluster.actions)
     assert finished["state"]["counters"]["policy_decisions"] >= trials
+    # Every action must pass the dispatcher's JSON schema: FedProx's proximal_mu was once
+    # rejected there on the cluster while the fake cluster accepted it.
+    for action in cluster.actions:
+        validate_action(action)
+    if policy == "fedprox":
+        sent = [a["parameters"]["architecture"]["training"].get("proximal_mu")
+                for a in cluster.actions
+                if a["action"] == "start_training" and "architecture" in a["parameters"]]
+        assert sent and all(mu in (0.001, 0.01, 0.1, 1.0) for mu in sent)
 
 
 # ------------------------------------------------------------------ campaign scripts

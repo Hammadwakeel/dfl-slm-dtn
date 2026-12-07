@@ -48,7 +48,12 @@
         "optimizer": {"enum": ["adam", "adamw", "sgd", "rmsprop"]},
         "learning_rate": {"type": "number", "minimum": 0.000001, "maximum": 0.1},
         "batch_size": {"type": "integer", "minimum": 8, "maximum": 256},
-        "augmentation": {"enum": ["none", "flip_shift"]}
+        "augmentation": {"enum": ["none", "flip_shift"]},
+        "proximal_mu": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
       },
       "additionalProperties": false
     },

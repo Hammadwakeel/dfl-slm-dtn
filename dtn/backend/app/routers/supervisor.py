@@ -73,6 +73,9 @@ class GoalRequest(BaseModel):
         "slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
         "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox",
     ] = "slm"
+    # 2 = SLM v2 (docs/slm-v2.md): sweeps select by validation accuracy, and the prompt shows the
+    # measured step gains of the earlier pilot runs. Only for decision_policy "slm".
+    slm_version: Literal[1, 2] = 1
     # Mean link bandwidth between the Jetsons, measured before the run; maestro_rules needs it.
     link_bandwidth_mbps: float | None = Field(None, gt=0, le=100_000)
     # Ablation: train these configurations in order after the baseline (no search,

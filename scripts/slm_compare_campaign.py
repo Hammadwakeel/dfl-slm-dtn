@@ -48,7 +48,9 @@ POLICIES = ("fixed", "random", "rules", "greedy")
 # FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
 LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 POLICIES = (*POLICIES, *LITERATURE)
-ARMS = (*MODELS, *POLICIES)
+# SLM v2 (docs/slm-v2.md) on the same base model as the base arm.
+V2_ARMS = ("base_v2",)
+ARMS = (*MODELS, *V2_ARMS, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
     "mnist": {"rounds": 5, "local_epochs": 3, "time_budget": 360},
@@ -135,6 +137,9 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
     if arm in MODELS:
         switch_model(MODELS[arm])
         who = f"{arm} SLM ({MODELS[arm]})"
+    elif arm == "base_v2":
+        switch_model(MODELS["base"])
+        who = f"base SLM v2 ({MODELS['base']})"
     elif arm == "maestro_llm":
         # FL-MAESTRO's agents run on the same on-device base model as the base SLM arm.
         switch_model(MODELS["base"])
@@ -150,6 +155,7 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
         "--max-experiments", str(max_experiments), "--time-budget", str(budget["time_budget"]),
         "--out", str(report_path(dataset, split, arm, max_experiments, tag)),
         *(["--link-bandwidth-mbps", str(link_bandwidth_mbps)] if arm == "maestro_rules" else []),
+        *(["--slm-version", "2"] if arm == "base_v2" else []),
     ])
 
 
@@ -175,7 +181,7 @@ def main(argv: list[str]) -> int:
                     if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
-    if any(arm in MODELS or arm == "maestro_llm" for arm in args.arms):
+    if any(arm in MODELS or arm in V2_ARMS or arm == "maestro_llm" for arm in args.arms):
         switch_model(MODELS["base"])
     log("campaign complete")
     return 0

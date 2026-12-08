@@ -329,7 +329,7 @@ def write_report(path: Path, dataset: str, goal: dict[str, Any], runs: list[dict
         "| Setting | Value |",
         "|---|---|",
     ]
-    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step", "decision_policy", "link_bandwidth_mbps"):
+    for key in ("dataset", "target_accuracy", "max_experiments", "time_budget_minutes", "dataset_split", "rounds", "local_epochs", "measure_each_step", "decision_policy", "link_bandwidth_mbps", "slm_version"):
         if key in goal:
             lines.append(f"| {key} | {goal[key]} |")
     lines += [
@@ -441,6 +441,8 @@ def main(argv: list[str]) -> int:
                              "baseline that trains whole configurations")
     parser.add_argument("--link-bandwidth-mbps", type=float, default=None,
                         help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
+    parser.add_argument("--slm-version", type=int, choices=(1, 2), default=1,
+                        help="2 = SLM v2 (docs/slm-v2.md); only with --decision-policy slm")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=None, help="report path (markdown)")
     args = parser.parse_args(argv)
@@ -482,6 +484,10 @@ def main(argv: list[str]) -> int:
     }
     if args.decision_policy != "slm":
         goal["decision_policy"] = args.decision_policy
+    if args.slm_version == 2:
+        if args.decision_policy != "slm":
+            raise SystemExit("--slm-version 2 is only for --decision-policy slm")
+        goal["slm_version"] = 2
     if args.decision_policy == "maestro_rules":
         if args.link_bandwidth_mbps is None:
             raise SystemExit("maestro_rules needs --link-bandwidth-mbps (measure it before the campaign)")
@@ -502,6 +508,9 @@ def main(argv: list[str]) -> int:
             created = api.call("POST", "/api/supervisor/runs", {**goal, "seed": seed})
             run_id = created["id"]
             policy = goal.get("decision_policy", "slm")
+            if goal.get("slm_version") == 2 and (created.get("goal") or {}).get("slm_version") != 2:
+                api.call("POST", f"/api/supervisor/runs/{run_id}/stop", {"reason": "Backend ignored slm_version."})
+                raise SystemExit("backend ignored slm_version=2; restart it with the new code")
             if (created.get("goal") or {}).get("decision_policy", "slm") != policy:
                 # An older backend drops unknown goal fields and would let the SLM decide.
                 api.call("POST", f"/api/supervisor/runs/{run_id}/stop", {"reason": "Backend ignored decision_policy."})

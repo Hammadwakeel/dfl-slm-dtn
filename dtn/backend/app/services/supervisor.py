@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.db.models import AgentRun, AgentRunEvent, AutonomyExecutionEvent, AutonomyState, Device
 from app.services import maestro_agents
 from app.services.supervisor_policy import (
+    slm_version,
     ABLATION_STEP,
     CONFIG_TRIALS,
     CONTINUATION_MIN_GAIN,
@@ -1115,6 +1116,19 @@ class Supervisor:
             state["nas_architecture"] = summary.pop("selected_architecture")
         else:
             summary.pop("selected_architecture", None)
+        if (
+            slm_version(goal) == 2
+            and step in {"optimize_topology", "optimize_aggregation", "optimize_sync"}
+            and summary.get("most_accurate_candidate")
+        ):
+            # SLM v2: keep the sweep candidate with the highest validation accuracy (the run's
+            # objective), not the reward's choice; the reward's choice stays in the record.
+            key = {"optimize_topology": "selected_topology", "optimize_aggregation": "selected_aggregation",
+                   "optimize_sync": "selected_sync_mode"}[step]
+            summary["reward_selected"] = summary.get(key)
+            summary[key] = summary["most_accurate_candidate"]
+            if step == "optimize_topology":
+                summary["topology"] = summary["most_accurate_candidate"]
         if step == "optimize_topology" and summary.get("selected_topology"):
             state["selected_topology"] = summary["selected_topology"]
         if step == "optimize_aggregation" and summary.get("selected_aggregation"):
@@ -1502,7 +1516,7 @@ class Supervisor:
         messages = decision_messages(
             prompt_state(goal, state, {"workers_ready": cluster["workers_ready"], "min_free_mb": cluster["min_free_mb"]}, minutes_left)
         )
-        tools = tool_definitions(allowed)
+        tools = tool_definitions(allowed, slm_version(goal))
         for attempt in range(2):
             try:
                 message = self._model_call(messages, tools)

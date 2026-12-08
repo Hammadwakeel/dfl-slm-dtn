@@ -424,6 +424,30 @@ def can_prune(state: dict[str, Any]) -> bool:
     return bool(layer_types) and layer_types <= PRUNABLE_LAYERS | PASS_THROUGH_LAYERS
 
 
+# The sweeps (topology, aggregation, sync) select the candidate with the highest mean worker
+# validation accuracy, the run's objective. They used to select by the multi-objective
+# reward, whose bandwidth and waiting terms favour sparse graphs: in 5 of 5 sweeps of the
+# MNIST runs of 2026-12-08 that chose a less accurate candidate (chain 0.980 over mesh 0.987).
+SWEEP_DESCRIPTIONS = {
+    "optimize_topology": (
+        "Measure candidate peer-to-peer topologies (directed_ring, bidirectional_ring, mesh, "
+        "chain, star) and select the one with the highest mean worker validation accuracy. "
+        "Useful when peers learn slowly from each other on non-IID data."
+    ),
+    "optimize_aggregation": (
+        "Measure the model aggregation rules (fedavg, uniform, metropolis, trimmed_mean) "
+        "with the current topology and select the one with the highest mean worker "
+        "validation accuracy. Useful when workers' models disagree on non-IID data."
+    ),
+    "optimize_sync": (
+        "Measure the synchronization modes (sync, semi_sync, async) and select the one with "
+        "the highest mean worker validation accuracy. Useful when workers wait for slow peers."
+    ),
+}
+for _name, _description in SWEEP_DESCRIPTIONS.items():
+    STEP_TOOLS[_name]["description"] = _description
+
+
 def tool_definitions(steps: list[str]) -> list[dict[str, Any]]:
     return [
         {
@@ -1251,6 +1275,12 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
         selected = group.get("selected_configuration")
         dimension = group.get("dimension", "topology")
         summary["dimension"] = dimension
+        # Mean final-round worker validation accuracy per candidate (the sweep
+        # selection; the master's reward choice stays in selected_configuration).
+        by_candidate = sweep_validation_by_candidate(group)
+        if by_candidate:
+            summary["candidate_validation_accuracy"] = by_candidate
+            summary["most_accurate_candidate"] = max(by_candidate, key=lambda key: (by_candidate[key], key))
         if isinstance(selected, dict):
             summary["topology"] = selected.get("topology")
             if dimension == "topology":
@@ -1260,6 +1290,24 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
             else:
                 summary["selected_sync_mode"] = selected.get("sync_mode")
     return summary
+
+
+def sweep_validation_by_candidate(group: dict[str, Any]) -> dict[str, float]:
+    """Mean final-round worker validation accuracy of each completed sweep candidate."""
+    key = {"sync": "sync_mode"}.get(group.get("dimension", "topology"), group.get("dimension", "topology"))
+    values: dict[str, list[float]] = {}
+    for run in group.get("runs") or []:
+        if not isinstance(run, dict) or run.get("status") != "completed" or not run.get("rounds"):
+            continue
+        workers = (run["rounds"][-1] or {}).get("workers") or {}
+        accuracies = [
+            float(item.get("validation_accuracy", item.get("accuracy")))
+            for item in workers.values()
+            if isinstance(item, dict) and isinstance(item.get("validation_accuracy", item.get("accuracy")), (int, float))
+        ]
+        if accuracies and isinstance(run.get(key), str):
+            values.setdefault(run[key], []).append(sum(accuracies) / len(accuracies))
+    return {name: round(sum(items) / len(items), 6) for name, items in values.items()}
 
 
 def group_progress(group: dict[str, Any]) -> float | None:

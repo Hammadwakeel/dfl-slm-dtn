@@ -431,17 +431,17 @@ def can_prune(state: dict[str, Any]) -> bool:
 SWEEP_DESCRIPTIONS = {
     "optimize_topology": (
         "Measure candidate peer-to-peer topologies (directed_ring, bidirectional_ring, mesh, "
-        "chain, star) and select the one with the highest mean worker validation accuracy. "
+        "chain, star) and select the one with the highest accuracy on the shared global validation split. "
         "Useful when peers learn slowly from each other on non-IID data."
     ),
     "optimize_aggregation": (
         "Measure the model aggregation rules (fedavg, uniform, metropolis, trimmed_mean) "
-        "with the current topology and select the one with the highest mean worker "
-        "validation accuracy. Useful when workers' models disagree on non-IID data."
+        "with the current topology and select the one with the highest accuracy on the "
+        "shared global validation split. Useful when workers' models disagree on non-IID data."
     ),
     "optimize_sync": (
         "Measure the synchronization modes (sync, semi_sync, async) and select the one with "
-        "the highest mean worker validation accuracy. Useful when workers wait for slow peers."
+        "the highest accuracy on the shared global validation split. Useful when workers wait for slow peers."
     ),
 }
 for _name, _description in SWEEP_DESCRIPTIONS.items():
@@ -1280,6 +1280,7 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
         by_candidate = sweep_validation_by_candidate(group)
         if by_candidate:
             summary["candidate_validation_accuracy"] = by_candidate
+            summary["candidate_ranking_metric"] = sweep_ranking_metric(group)
             summary["most_accurate_candidate"] = max(by_candidate, key=lambda key: (by_candidate[key], key))
         if isinstance(selected, dict):
             summary["topology"] = selected.get("topology")
@@ -1292,22 +1293,55 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
     return summary
 
 
+def _final_round_accuracy(workers: dict[str, Any], key: str) -> float | None:
+    values = [item.get(key) for item in workers.values() if isinstance(item, dict)]
+    if not values or not all(isinstance(value, (int, float)) for value in values):
+        return None
+    return sum(float(value) for value in values) / len(values)
+
+
 def sweep_validation_by_candidate(group: dict[str, Any]) -> dict[str, float]:
-    """Mean final-round worker validation accuracy of each completed sweep candidate."""
+    """Mean final-round validation accuracy of each completed sweep candidate.
+
+    Every other decision of a run (keep or revert, best model) uses the shared,
+    class-balanced global validation split. A worker's own validation slice is
+    non-IID, and it favours sparse graphs, whose models fit their own slice. So the
+    sweep ranks by the global split whenever every candidate reports it, and only
+    otherwise by the workers' own slices.
+    """
     key = {"sync": "sync_mode"}.get(group.get("dimension", "topology"), group.get("dimension", "topology"))
+    finished = [
+        run
+        for run in group.get("runs") or []
+        if isinstance(run, dict) and run.get("status") == "completed" and run.get("rounds") and isinstance(run.get(key), str)
+    ]
+    workers_of = [((run["rounds"][-1] or {}).get("workers") or {}) for run in finished]
+    metric = (
+        "global_validation_accuracy"
+        if workers_of and all(_final_round_accuracy(w, "global_validation_accuracy") is not None for w in workers_of)
+        else "validation_accuracy"
+    )
     values: dict[str, list[float]] = {}
-    for run in group.get("runs") or []:
-        if not isinstance(run, dict) or run.get("status") != "completed" or not run.get("rounds"):
-            continue
-        workers = (run["rounds"][-1] or {}).get("workers") or {}
-        accuracies = [
-            float(item.get("validation_accuracy", item.get("accuracy")))
-            for item in workers.values()
-            if isinstance(item, dict) and isinstance(item.get("validation_accuracy", item.get("accuracy")), (int, float))
-        ]
-        if accuracies and isinstance(run.get(key), str):
-            values.setdefault(run[key], []).append(sum(accuracies) / len(accuracies))
+    for run, workers in zip(finished, workers_of):
+        accuracy = _final_round_accuracy(workers, metric)
+        if accuracy is None and metric == "validation_accuracy":
+            accuracy = _final_round_accuracy(workers, "accuracy")
+        if accuracy is not None:
+            values.setdefault(run[key], []).append(accuracy)
     return {name: round(sum(items) / len(items), 6) for name, items in values.items()}
+
+
+def sweep_ranking_metric(group: dict[str, Any]) -> str:
+    """Which validation split sweep_validation_by_candidate ranked this sweep by."""
+    key = {"sync": "sync_mode"}.get(group.get("dimension", "topology"), group.get("dimension", "topology"))
+    finished = [
+        ((run["rounds"][-1] or {}).get("workers") or {})
+        for run in group.get("runs") or []
+        if isinstance(run, dict) and run.get("status") == "completed" and run.get("rounds") and isinstance(run.get(key), str)
+    ]
+    if finished and all(_final_round_accuracy(w, "global_validation_accuracy") is not None for w in finished):
+        return "global_validation_accuracy"
+    return "validation_accuracy"
 
 
 def group_progress(group: dict[str, Any]) -> float | None:

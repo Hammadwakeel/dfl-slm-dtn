@@ -632,6 +632,64 @@ class TrainingCoordinator:
             self._settings = updated
         return dict(updated)
 
+    @staticmethod
+    def _selected_architecture(
+        architecture: str | dict[str, Any], dataset_name: str | None
+    ) -> str | dict[str, Any]:
+        """Validate a training architecture against its dataset and return the spec to train."""
+        if isinstance(architecture, dict) and architecture.get("model_type") in {
+            "custom",
+            "pretrained_deit",
+        }:
+            if dataset_name is None:
+                raise ValueError("Custom MNIST architectures require a dataset_name")
+            if architecture.get("dataset_name") != dataset_name:
+                raise ValueError("Model architecture does not match the selected dataset")
+            raw_shape = architecture.get("input_shape")
+            classes = architecture.get("classes")
+            if (
+                not isinstance(raw_shape, list)
+                or len(raw_shape) != 3
+                or any(isinstance(value, bool) or not isinstance(value, int) for value in raw_shape)
+                or not isinstance(classes, list)
+                or len(classes) < 2
+                or any(not isinstance(value, str) or not value for value in classes)
+                or len(set(classes)) != len(classes)
+                or architecture.get("num_classes") != len(classes)
+            ):
+                raise ValueError("Installed model dataset metadata is invalid")
+            try:
+                normalized_design, parameter_count = validate_model_design(
+                    architecture,
+                    tuple(raw_shape),
+                    len(classes),
+                )
+            except ModelDesignError as error:
+                raise ValueError(str(error)) from error
+            if architecture.get("parameter_count") != parameter_count:
+                raise ValueError("Installed model parameter count does not match its architecture")
+            if architecture.get("model_type") == "pretrained_deit":
+                try:
+                    normalized_normalization = validate_normalization(
+                        architecture.get("normalization"),
+                        raw_shape[2],
+                    )
+                except ModelDesignError as error:
+                    raise ValueError(str(error)) from error
+                if architecture.get("normalization") != normalized_normalization:
+                    raise ValueError("Installed model normalization metadata is invalid")
+            return {
+                **architecture,
+                **normalized_design,
+                "dataset_name": dataset_name,
+                "input_shape": raw_shape,
+                "classes": classes,
+                "num_classes": len(classes),
+                "parameter_count": parameter_count,
+            }
+        else:
+            return architecture_spec(architecture)
+
     def start_training(
         self,
         *,
@@ -671,58 +729,7 @@ class TrainingCoordinator:
         with self._lock:
             if self._active_group_id is not None:
                 raise TrainingError(f"Training group {self._active_group_id} is already active")
-            if isinstance(architecture, dict) and architecture.get("model_type") in {
-                "custom",
-                "pretrained_deit",
-            }:
-                if dataset_name is None:
-                    raise ValueError("Custom MNIST architectures require a dataset_name")
-                if architecture.get("dataset_name") != dataset_name:
-                    raise ValueError("Model architecture does not match the selected dataset")
-                raw_shape = architecture.get("input_shape")
-                classes = architecture.get("classes")
-                if (
-                    not isinstance(raw_shape, list)
-                    or len(raw_shape) != 3
-                    or any(isinstance(value, bool) or not isinstance(value, int) for value in raw_shape)
-                    or not isinstance(classes, list)
-                    or len(classes) < 2
-                    or any(not isinstance(value, str) or not value for value in classes)
-                    or len(set(classes)) != len(classes)
-                    or architecture.get("num_classes") != len(classes)
-                ):
-                    raise ValueError("Installed model dataset metadata is invalid")
-                try:
-                    normalized_design, parameter_count = validate_model_design(
-                        architecture,
-                        tuple(raw_shape),
-                        len(classes),
-                    )
-                except ModelDesignError as error:
-                    raise ValueError(str(error)) from error
-                if architecture.get("parameter_count") != parameter_count:
-                    raise ValueError("Installed model parameter count does not match its architecture")
-                if architecture.get("model_type") == "pretrained_deit":
-                    try:
-                        normalized_normalization = validate_normalization(
-                            architecture.get("normalization"),
-                            raw_shape[2],
-                        )
-                    except ModelDesignError as error:
-                        raise ValueError(str(error)) from error
-                    if architecture.get("normalization") != normalized_normalization:
-                        raise ValueError("Installed model normalization metadata is invalid")
-                selected_architecture = {
-                    **architecture,
-                    **normalized_design,
-                    "dataset_name": dataset_name,
-                    "input_shape": raw_shape,
-                    "classes": classes,
-                    "num_classes": len(classes),
-                    "parameter_count": parameter_count,
-                }
-            else:
-                selected_architecture = architecture_spec(architecture)
+            selected_architecture = self._selected_architecture(architecture, dataset_name)
             if senders is not None:
                 if self._settings["topology"] != "learned":
                     raise ValueError("A senders map needs the learned topology")
@@ -1121,6 +1128,12 @@ class TrainingCoordinator:
             measured = aggregate_worker_candidates(searches, worker_count=len(self.config.workers))
             if {row["architecture"]["id"] for row in measured} != {item["id"] for item in candidates}:
                 raise TrainingError("HPO workers did not evaluate the same candidate list")
+            if measured and all(
+                isinstance(row.get("global_validation_accuracy"), (int, float)) for row in measured
+            ):
+                # Rank on the shared split, as every other decision of a run does; the
+                # workers' own non-IID slices are kept as local_validation_accuracy.
+                _rank_by_global_validation(measured)
             best = select_best_hyperparameters(measured)
             selected_architecture = {
                 **best["architecture"],
@@ -1176,6 +1189,7 @@ class TrainingCoordinator:
         aggregation: str = "fedavg",
         sync_mode: str = "sync",
         sync_deadline_seconds: int | None = None,
+        architecture: str | dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if sync_deadline_seconds is not None and not 5 <= sync_deadline_seconds <= 7200:
             raise ValueError("sync_deadline_seconds must be between 5 and 7200")
@@ -1202,7 +1216,13 @@ class TrainingCoordinator:
             raise ValueError(
                 f"Topology optimization supports {sorted(OPTIMIZATION_ARCHITECTURES)}"
             )
-        architecture = OPTIMIZATION_ARCHITECTURES[dataset_name]
+        # A run's sweep trains the run's own model design, so the candidate ranking holds
+        # for the model the run trains next; without one, the fixed sweep CNN.
+        architecture = (
+            OPTIMIZATION_ARCHITECTURES[dataset_name]
+            if architecture is None
+            else self._selected_architecture(architecture, dataset_name)
+        )
         if not 1 <= rounds <= 100 or not 1 <= epochs <= 50:
             raise ValueError("rounds must be 1-100 and epochs must be 1-50")
         with self._lock:
@@ -1259,7 +1279,7 @@ class TrainingCoordinator:
             "dataset_name": dataset_name,
             "architecture_id": architecture_spec(architecture)["id"]
             if isinstance(architecture, str)
-            else architecture["id"],
+            else architecture.get("id", "run-architecture"),
             "reward_config": self.reward_config.as_dict(),
         }
 

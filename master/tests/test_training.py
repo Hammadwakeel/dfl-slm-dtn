@@ -1796,3 +1796,91 @@ def test_optimizer_sweeps_aggregation_and_sync_with_the_other_settings_fixed(tmp
     assert {item[1] for item in seen} == {"metropolis"}
     assert group["selected_configuration"]["sync_mode"] in {"sync", "semi_sync", "async"}
     assert coordinator._settings["sync_mode"] == group["selected_configuration"]["sync_mode"]
+
+
+def test_optimizer_trains_every_candidate_with_the_run_architecture(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    coordinator = TrainingCoordinator(make_config(tmp_path), evaluator=FakeEvaluator())
+    seen: list[dict] = []
+
+    def fake_seed(group_id, group, run):
+        seen.append(group)
+        run["rounds"].append(
+            {
+                "round": 1,
+                "workers": {
+                    worker.node_id: {"validation_accuracy": 0.6}
+                    for worker in coordinator.config.workers
+                },
+            }
+        )
+
+    monkeypatch.setattr(coordinator, "_run_distributed_seed", fake_seed)
+    architecture = {
+        "model_type": "custom",
+        "layers": [
+            {"type": "conv2d", "filters": 8, "kernel_size": 3},
+            {"type": "global_average_pooling2d"},
+            {"type": "dense", "units": 10, "activation": "linear"},
+        ],
+        "training": {"optimizer": "adamw", "learning_rate": 0.0005, "batch_size": 64},
+        "dataset_name": "mnist",
+        "input_shape": [28, 28, 1],
+        "classes": [str(index) for index in range(10)],
+        "num_classes": 10,
+        "parameter_count": 170,
+    }
+
+    coordinator.start_optimization(
+        rounds=1, epochs=1, seeds=(17,), alphas=(0.5,), dataset_name="mnist", architecture=architecture
+    )
+    deadline = time.monotonic() + 3
+    while coordinator.results()["active_group_id"] is not None and time.monotonic() < deadline:
+        time.sleep(0.01)
+
+    assert len(seen) == 5
+    assert all(group["architecture"]["parameter_count"] == 170 for group in seen)
+    assert all(group["fresh_model"] for group in seen)
+    with pytest.raises(ValueError, match="does not match the selected dataset"):
+        coordinator.start_optimization(dataset_name="fashion_mnist", architecture=architecture)
+
+
+def test_hpo_ranks_on_the_global_validation_split_when_workers_report_it(tmp_path: Path) -> None:
+    coordinator = TrainingCoordinator(make_config(tmp_path), evaluator=FakeEvaluator())
+    base = {
+        **initial_population(seed=17, input_shape=(28, 28, 1), num_classes=2)[0],
+        "dataset_name": "cats-and-dogs",
+        "input_shape": [28, 28, 1],
+        "classes": ["cat", "dog"],
+        "num_classes": 2,
+    }
+
+    def fake_post(worker, path, payload, timeout):
+        # Locally lr3e-3 looks best; on the shared split lr1e-3 generalizes better.
+        response = dataset_search_response(worker, payload, best_candidate_id="hpo-adam-lr3e-3-bs64")
+        for candidate in response["candidates"]:
+            best_global = candidate["architecture"]["id"] == "hpo-adam-lr1e-3-bs64"
+            candidate["global_validation_accuracy"] = 0.95 if best_global else 0.6
+            candidate["global_validation_macro_f1"] = 0.95 if best_global else 0.6
+        return response
+
+    def run_workers(operation, *, on_result=None):
+        results = [operation(worker) for worker in coordinator.config.workers]
+        for result in results:
+            if on_result is not None:
+                on_result(result)
+        return results
+
+    coordinator._parallel_workers = run_workers
+    coordinator._post = fake_post
+    accepted = coordinator.start_hpo(dataset_name="cats-and-dogs", architecture=base, search_time_limit_seconds=300)
+    deadline = time.monotonic() + 3
+    while coordinator.results()["active_group_id"] is not None and time.monotonic() < deadline:
+        time.sleep(0.01)
+
+    group = next(item for item in coordinator.results()["groups"] if item["group_id"] == accepted["group_id"])
+    assert group["status"] == "completed", group.get("error")
+    assert group["selected_architecture"]["id"] == "hpo-adam-lr1e-3-bs64"
+    assert all(row["ranking_metric"] == "global_validation_accuracy" for row in group["hpo_results"])

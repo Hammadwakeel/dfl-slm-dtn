@@ -915,6 +915,11 @@ def _execute_action(
                     aggregation=parameters.get("aggregation", "fedavg"),
                     sync_mode=parameters.get("sync_mode", "sync"),
                     sync_deadline_seconds=parameters.get("sync_deadline_seconds"),
+                    **(
+                        {"architecture": parameters["architecture"]}
+                        if "architecture" in parameters
+                        else {}
+                    ),
                 ),
             }
         if name in {"get_results", "suggest_next_action"}:

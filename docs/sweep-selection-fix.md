@@ -1,4 +1,4 @@
-# Fix: sweeps select by validation accuracy (2026-12-08)
+# Fix: sweeps select by validation accuracy, with the run's own model (2026-12-08)
 
 ## Bug
 
@@ -30,6 +30,38 @@ The reward's choice is still recorded, as `reward_selected`, and the sweep tool 
 say how they select. Nothing else changes: the model, the prompt, the budget and the accept or
 revert rule are the same.
 
+## Second fix: the run's model and the global validation split
+
+The first fix still left two mismatches between the sweep and the rest of the run. Both were found by
+comparing each sweep's choice with the next measured training.
+
+1. **Another model.** Every sweep candidate trained the master's fixed sweep CNN
+   (channels 32-64-64), not the run's model (its NAS result or its baseline design). The ranking was
+   then applied to a different model.
+2. **Another validation split.** The sweep ranked candidates by each worker's own validation slice,
+   which is non-IID. Every other decision of a run (keep or revert, best model) uses the shared,
+   class-balanced global validation split. In a sparse graph each worker's model fits its own slice,
+   so the local slice overrates sparse graphs.
+
+Today's base-SLM sweeps (MNIST, after the first fix), mean final-round worker accuracy:
+
+| Run | Sweep | Kept (local slice) | Best on the global split |
+|---|---|---|---|
+| seed 17 | topology | chain: local 0.9812, global 0.9340 | mesh: local 0.9803, global 0.9825 |
+| seed 17 | aggregation | uniform: local 0.9843, global 0.9324 | fedavg: local 0.9775, global 0.9366 |
+| seed 42 | topology | mesh: local 0.9863, global 0.9835 | mesh (same) |
+| seed 42 | aggregation | fedavg: local 0.9855, global 0.9860 | fedavg (same) |
+| seed 2026 | topology | chain: local 0.9828, global 0.9698 | mesh: local 0.9819, global 0.9830 |
+| seed 2026 | aggregation | uniform: local 0.9840, global 0.9676 | uniform (same) |
+
+**Fix:**
+- The sweep trains every candidate with the run's current model design, from fresh weights.
+- It ranks the candidates on the global validation split whenever every worker reports it, and
+  only otherwise on the workers' own slices. The ranking metric is recorded
+  (`candidate_ranking_metric`).
+- HPO, which also ranked by the workers' own slices, now ranks on the global split too. NAS already
+  did.
+
 ## Effect on the literature campaign (`interleaved-2026-12`)
 
 - **Not affected:** the literature baselines never call the sweep tools. Their runs stand.
@@ -38,3 +70,6 @@ revert rule are the same.
   fixed code, in the same campaign.
 - **Kept:** their old records are kept as `*-base-*-sweepbug.json` and are not part of the
   comparison.
+- **After the second fix:** the base SLM runs made between the two fixes (MNIST seeds 17, 42 and
+  2026; the stopped Fashion-MNIST seed 17) are kept as `*-base-*-sweeplocal.json`, not compared, and
+  re-run with the final code.

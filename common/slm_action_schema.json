@@ -424,7 +424,8 @@
                 "topology": {"enum": ["directed_ring", "bidirectional_ring", "mesh", "chain", "star"]},
                 "aggregation": {"enum": ["fedavg", "uniform", "metropolis", "trimmed_mean"]},
                 "sync_mode": {"enum": ["sync", "semi_sync", "async"]},
-                "sync_deadline_seconds": {"type": "integer", "minimum": 5, "maximum": 7200}
+                "sync_deadline_seconds": {"type": "integer", "minimum": 5, "maximum": 7200},
+                "architecture": {"$ref": "#/$defs/modelArchitecture", "description": "Train every candidate with this model design instead of the fixed sweep CNN."}
               },
               "additionalProperties": false
             }

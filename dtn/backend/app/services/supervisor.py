@@ -903,6 +903,12 @@ class Supervisor:
             }
             if goal.get("sync_deadline_seconds"):
                 parameters["sync_deadline_seconds"] = int(goal["sync_deadline_seconds"])
+            # Rank the candidates with the model this run trains next (its NAS result or
+            # its baseline design), not the master's fixed sweep CNN: a ranking measured on
+            # another model need not hold for this one.
+            architecture = state.get("nas_architecture") or state.get("baseline_architecture")
+            if isinstance(architecture, dict):
+                parameters["architecture"] = architecture
             action = {"action": "optimize_topology", "parameters": parameters}
             data = _unwrap_result(self._dispatch(action, reason, run_id)).get("data") or {}
             return _group_id(data), {"dimension": dimension, "topology": topology}

@@ -73,3 +73,19 @@ Today's base-SLM sweeps (MNIST, after the first fix), mean final-round worker ac
 - **After the second fix:** the base SLM runs made between the two fixes (MNIST seeds 17, 42 and
   2026; the stopped Fashion-MNIST seed 17) are kept as `*-base-*-sweeplocal.json`, not compared, and
   re-run with the final code.
+
+## Third fix: a tie keeps the current setting (commit a6ea68f)
+
+**Bug:** the sweep broke ties by candidate name. In MNIST seed 42 the aggregation sweep scored
+fedavg and trimmed_mean at exactly 0.9825 global validation, and the name order switched the run
+to trimmed_mean. Its measurement (0.9848) was slightly below the previous step (0.9865). On a mesh
+every worker ends with the same model, so exact ties on the shared validation split are common.
+
+**Fix:** a sweep now changes the run's setting only for a candidate that is strictly more accurate
+than the current one. On a tie the current setting stays.
+
+**Effect on results:** none for the MNIST runs. The best model is chosen by measured global
+validation, so MNIST seed 42 still reports mesh with fedavg (98.79% test). MNIST seeds 17 and 2026
+had no ties. The MNIST runs (code 203102c) are kept. Every Fashion-MNIST and FEMNIST base SLM run uses
+a6ea68f. Fashion-MNIST seed 17 was stopped at preflight (run 6ed28229, before any training) and
+started again with the fixed code.

@@ -1115,6 +1115,17 @@ class Supervisor:
             state["nas_architecture"] = summary.pop("selected_architecture")
         else:
             summary.pop("selected_architecture", None)
+        if step in {"optimize_topology", "optimize_aggregation", "optimize_sync"} and summary.get(
+            "most_accurate_candidate"
+        ):
+            # Keep the sweep candidate with the highest validation accuracy (the run's
+            # objective), not the reward's choice; the reward's choice stays in the record.
+            key = {"optimize_topology": "selected_topology", "optimize_aggregation": "selected_aggregation",
+                   "optimize_sync": "selected_sync_mode"}[step]
+            summary["reward_selected"] = summary.get(key)
+            summary[key] = summary["most_accurate_candidate"]
+            if step == "optimize_topology":
+                summary["topology"] = summary["most_accurate_candidate"]
         if step == "optimize_topology" and summary.get("selected_topology"):
             state["selected_topology"] = summary["selected_topology"]
         if step == "optimize_aggregation" and summary.get("selected_aggregation"):

@@ -95,6 +95,32 @@ def test_the_sweep_keeps_the_most_accurate_candidate_not_the_reward_choice(sessi
     assert topologies[-1] == "mesh"
 
 
+class TiedAggregationCluster(FakeCluster):
+    """An aggregation sweep where trimmed_mean only ties the current rule, fedavg."""
+
+    def results(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        result = super().results(*args, **kwargs)
+        for group in result["groups"]:
+            if group.get("kind") == "topology_optimization" and group.get("dimension") == "aggregation":
+                group["selected_configuration"] = {"aggregation": "uniform"}
+                group["runs"] = sweep_runs(
+                    "aggregation", {"fedavg": 0.9825, "uniform": 0.9795, "metropolis": 0.9805, "trimmed_mean": 0.9825}
+                )
+        return result
+
+
+def test_a_tied_sweep_keeps_the_current_setting(sessions) -> None:  # noqa: F811
+    cluster = TiedAggregationCluster()
+    slm = FakeSLM([
+        tool_call("optimize_aggregation", {}, "Compare aggregation rules."),
+        tool_call("finish_workflow", {"outcome": "no_worthwhile_action", "summary": "Done."}, "Done."),
+    ])
+    supervisor = make_supervisor(sessions, cluster, slm)
+    run = supervisor.create_run(default_goal(**FAIR, target_accuracy=0.999, aggregation="fedavg"))
+    finished = run_until_done(supervisor, run["id"], ticks=120)
+    sweep = next(item for item in finished["state"]["experiments"] if item["step"] == "optimize_aggregation")
+    assert sweep["selected_aggregation"] == "fedavg" and sweep["most_accurate_candidate"] == "fedavg"
+
 
 BASELINE_ARCHITECTURE = {"id": "seed-baseline", "model_type": "custom", "dataset_name": "mnist", "parameter_count": 9000}
 

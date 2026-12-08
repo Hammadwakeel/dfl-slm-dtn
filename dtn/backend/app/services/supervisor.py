@@ -1129,6 +1129,16 @@ class Supervisor:
             key = {"optimize_topology": "selected_topology", "optimize_aggregation": "selected_aggregation",
                    "optimize_sync": "selected_sync_mode"}[step]
             summary["reward_selected"] = summary.get(key)
+            by_candidate = summary.get("candidate_validation_accuracy") or {}
+            incumbent = {
+                "optimize_topology": state.get("selected_topology") or goal["topology"],
+                "optimize_aggregation": _sync_settings(goal, state)["aggregation"],
+                "optimize_sync": state.get("selected_sync_mode") or goal.get("sync_mode", "sync"),
+            }[step]
+            if incumbent in by_candidate and by_candidate[incumbent] >= max(by_candidate.values()):
+                # A tie keeps the current setting: the sweep changes it only for a candidate
+                # that is strictly more accurate on validation.
+                summary["most_accurate_candidate"] = incumbent
             summary[key] = summary["most_accurate_candidate"]
             if step == "optimize_topology":
                 summary["topology"] = summary["most_accurate_candidate"]

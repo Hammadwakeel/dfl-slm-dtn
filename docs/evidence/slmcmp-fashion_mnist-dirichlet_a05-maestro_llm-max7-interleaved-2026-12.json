@@ -367,11 +367,199 @@
       "fallback_decisions": 0,
       "policy_decisions": 4,
       "errors": []
+    },
+    {
+      "seed": 2026,
+      "code_version": {
+        "commit": "a6ea68f88ebde61ed813106f60a0a7ae67552c0b",
+        "dirty": false
+      },
+      "decision_policy": "maestro_llm",
+      "run_id": "3113d417-d6fc-4052-ad6b-13324da6fc5f",
+      "status": "completed",
+      "outcome": "no_worthwhile_action",
+      "error": null,
+      "created_at": "2026-12-08T15:23:46.265641+00:00",
+      "finished_at": "2026-12-08T15:49:58.281634+00:00",
+      "steps": [
+        {
+          "step": "baseline_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.803417,
+          "validation_min": 0.760667,
+          "macro_f1": 0.792747,
+          "local_validation_accuracy": 0.869972,
+          "test_accuracy": 0.802525,
+          "test_std": 0.026815,
+          "test_min": 0.7639,
+          "test_macro_f1": 0.791333,
+          "measures": null,
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": null
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "mesh",
+          "architecture": "baseline-lr1x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.879667,
+          "validation_min": 0.879667,
+          "macro_f1": 0.877434,
+          "local_validation_accuracy": 0.885725,
+          "test_accuracy": 0.8818,
+          "test_std": 0.0,
+          "test_min": 0.8818,
+          "test_macro_f1": 0.879657,
+          "measures": "maestro_llm 1",
+          "accepted": null,
+          "aggregation": "trimmed_mean",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "mesh",
+            "aggregation": "trimmed_mean",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 64
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "mesh",
+          "architecture": "baseline-lr3x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.892,
+          "validation_min": 0.892,
+          "macro_f1": 0.889891,
+          "local_validation_accuracy": 0.890335,
+          "test_accuracy": 0.8867,
+          "test_std": 0.0,
+          "test_min": 0.8867,
+          "test_macro_f1": 0.884189,
+          "measures": "maestro_llm 2",
+          "accepted": null,
+          "aggregation": "trimmed_mean",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "mesh",
+            "aggregation": "trimmed_mean",
+            "sync_mode": "semi_sync",
+            "lr_factor": 3.0,
+            "batch_size": 64
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "mesh",
+          "architecture": "baseline-lr3x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.891167,
+          "validation_min": 0.891167,
+          "macro_f1": 0.889826,
+          "local_validation_accuracy": 0.893095,
+          "test_accuracy": 0.8887,
+          "test_std": 0.0,
+          "test_min": 0.8887,
+          "test_macro_f1": 0.887282,
+          "measures": "maestro_llm 3",
+          "accepted": null,
+          "aggregation": "trimmed_mean",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "mesh",
+            "aggregation": "trimmed_mean",
+            "sync_mode": "semi_sync",
+            "lr_factor": 3.0,
+            "batch_size": 64
+          }
+        }
+      ],
+      "baseline_test_accuracy": 0.802525,
+      "baseline_validation_accuracy": 0.803417,
+      "best_step": "ablation_training",
+      "best_topology": "mesh",
+      "best_architecture": "baseline-lr3x-bs64",
+      "best_validation_accuracy": 0.892,
+      "best_test_accuracy": 0.8867,
+      "best_test_std": 0.0,
+      "best_parameter_count": 28810,
+      "pruning_accepted": null,
+      "pruning_attempts": [],
+      "pruned_test_accuracy": null,
+      "pruned_parameter_count": null,
+      "warm_start": false,
+      "continuations": [],
+      "deployed_model": {
+        "group_id": "mesh-1796744453-3eea5a",
+        "step": "ablation_training",
+        "source_worker": "worker1",
+        "validation_accuracy": 0.892,
+        "test_accuracy": 0.8867,
+        "architecture_id": "baseline-lr3x-bs64",
+        "parameter_count": 28810,
+        "topology": "mesh",
+        "installed": true
+      },
+      "deployed_test_accuracy": 0.8867,
+      "decisions": [
+        {
+          "message": "ablation_training chosen by policy_maestro_llm: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent's 'mesh' recommendation is selected as it offers the fastest convergence rate for non-IID data (Dirichlet alpha=0.05), which is critical to prevent local minima traps; this overrides the"
+        },
+        {
+          "message": "ablation_training chosen by policy_maestro_llm: FL-MAESTRO agents (4 calls, 1 debate round(s)): Topology: Selected 'mesh' per TopologyAgent recommendation (Rule 1), supported by Trial 1's superior accuracy (0.8797 vs baseline 0.8034) and high confidence (0.95). Resources: Adopted ResourceAgent's syn"
+        },
+        {
+          "message": "ablation_training chosen by policy_maestro_llm: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent and AggregationAgent both strongly recommend 'mesh' and 'trimmed_mean' respectively, citing Trial 2's superior performance (0.8920) over the baseline and Trial 1. The ResourceAgent propo"
+        },
+        {
+          "message": "finish_workflow chosen by policy_maestro_llm: 3 of 3 configurations trained (maestro_llm)."
+        }
+      ],
+      "slm_decisions": 0,
+      "rule_decisions": 0,
+      "fallback_decisions": 0,
+      "policy_decisions": 4,
+      "errors": []
     }
   ],
   "code_versions": [
     {
       "commit": "8ee05e4482c5bafefd5fffa108e2103678347c8c",
+      "dirty": false
+    },
+    {
+      "commit": "d12813dc4e43d619e9c27a541c1310f2081235b9",
       "dirty": false
     }
   ],
@@ -389,7 +577,7 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "sync_deadline_seconds": 300,
-    "seed": 42,
+    "seed": 2026,
     "augmentation": null,
     "nas_version": "v2",
     "measure_each_step": true,

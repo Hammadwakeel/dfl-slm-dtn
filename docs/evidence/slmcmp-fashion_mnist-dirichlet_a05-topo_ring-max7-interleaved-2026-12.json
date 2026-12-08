@@ -367,11 +367,199 @@
       "fallback_decisions": 0,
       "policy_decisions": 4,
       "errors": []
+    },
+    {
+      "seed": 2026,
+      "code_version": {
+        "commit": "a6ea68f88ebde61ed813106f60a0a7ae67552c0b",
+        "dirty": false
+      },
+      "decision_policy": "topo_ring",
+      "run_id": "15e321c7-74ed-49b3-ad54-94cd6a79f40f",
+      "status": "completed",
+      "outcome": "no_worthwhile_action",
+      "error": null,
+      "created_at": "2026-12-08T17:21:50.753538+00:00",
+      "finished_at": "2026-12-08T17:43:15.778072+00:00",
+      "steps": [
+        {
+          "step": "baseline_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.8065,
+          "validation_min": 0.773333,
+          "macro_f1": 0.795283,
+          "local_validation_accuracy": 0.869719,
+          "test_accuracy": 0.80525,
+          "test_std": 0.021471,
+          "test_min": 0.7717,
+          "test_macro_f1": 0.793953,
+          "measures": null,
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": null
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "bidirectional_ring",
+          "architecture": "baseline-lr1x-bs32",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.810292,
+          "validation_min": 0.752333,
+          "macro_f1": 0.797698,
+          "local_validation_accuracy": 0.868233,
+          "test_accuracy": 0.807262,
+          "test_std": 0.027774,
+          "test_min": 0.748,
+          "test_macro_f1": 0.794818,
+          "measures": "topo_ring 1",
+          "accepted": null,
+          "aggregation": "uniform",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "bidirectional_ring",
+            "aggregation": "uniform",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 32
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "bidirectional_ring",
+          "architecture": "baseline-lr1x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.823792,
+          "validation_min": 0.800667,
+          "macro_f1": 0.814203,
+          "local_validation_accuracy": 0.886615,
+          "test_accuracy": 0.822963,
+          "test_std": 0.016725,
+          "test_min": 0.8035,
+          "test_macro_f1": 0.812379,
+          "measures": "topo_ring 2",
+          "accepted": null,
+          "aggregation": "uniform",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "bidirectional_ring",
+            "aggregation": "uniform",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 64
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "bidirectional_ring",
+          "architecture": "baseline-lr3x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.805292,
+          "validation_min": 0.775833,
+          "macro_f1": 0.79229,
+          "local_validation_accuracy": 0.864429,
+          "test_accuracy": 0.801225,
+          "test_std": 0.022162,
+          "test_min": 0.7787,
+          "test_macro_f1": 0.788408,
+          "measures": "topo_ring 3",
+          "accepted": null,
+          "aggregation": "uniform",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "bidirectional_ring",
+            "aggregation": "uniform",
+            "sync_mode": "sync",
+            "lr_factor": 3.0,
+            "batch_size": 64
+          }
+        }
+      ],
+      "baseline_test_accuracy": 0.80525,
+      "baseline_validation_accuracy": 0.8065,
+      "best_step": "ablation_training",
+      "best_topology": "bidirectional_ring",
+      "best_architecture": "baseline-lr1x-bs64",
+      "best_validation_accuracy": 0.823792,
+      "best_test_accuracy": 0.822963,
+      "best_test_std": 0.016725,
+      "best_parameter_count": 28810,
+      "pruning_accepted": null,
+      "pruning_attempts": [],
+      "pruned_test_accuracy": null,
+      "pruned_parameter_count": null,
+      "warm_start": false,
+      "continuations": [],
+      "deployed_model": {
+        "group_id": "bidirectional_ring-1796751381-413377",
+        "step": "ablation_training",
+        "source_worker": "worker6",
+        "validation_accuracy": 0.849667,
+        "test_accuracy": 0.8528,
+        "architecture_id": "baseline-lr1x-bs64",
+        "parameter_count": 28810,
+        "topology": "bidirectional_ring",
+        "installed": true
+      },
+      "deployed_test_accuracy": 0.8528,
+      "decisions": [
+        {
+          "message": "ablation_training chosen by policy_topo_ring: Fixed literature topology (Koloskova et al. 2020; Kong et al. 2021: ring, uniform 1/3 mixing): bidirectional_ring, uniform weights, sync. Trial 1: the method's own configuration."
+        },
+        {
+          "message": "ablation_training chosen by policy_topo_ring: Fixed literature topology (Koloskova et al. 2020; Kong et al. 2021: ring, uniform 1/3 mixing): bidirectional_ring, uniform weights, sync. Trial 2: TPE, structure fixed: lr x1, batch 64."
+        },
+        {
+          "message": "ablation_training chosen by policy_topo_ring: Fixed literature topology (Koloskova et al. 2020; Kong et al. 2021: ring, uniform 1/3 mixing): bidirectional_ring, uniform weights, sync. Trial 3: TPE, structure fixed: lr x3, batch 64."
+        },
+        {
+          "message": "finish_workflow chosen by policy_topo_ring: 3 of 3 configurations trained (topo_ring)."
+        }
+      ],
+      "slm_decisions": 0,
+      "rule_decisions": 0,
+      "fallback_decisions": 0,
+      "policy_decisions": 4,
+      "errors": []
     }
   ],
   "code_versions": [
     {
       "commit": "8ee05e4482c5bafefd5fffa108e2103678347c8c",
+      "dirty": false
+    },
+    {
+      "commit": "d12813dc4e43d619e9c27a541c1310f2081235b9",
       "dirty": false
     }
   ],
@@ -389,7 +577,7 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "sync_deadline_seconds": 300,
-    "seed": 42,
+    "seed": 2026,
     "augmentation": null,
     "nas_version": "v2",
     "measure_each_step": true,

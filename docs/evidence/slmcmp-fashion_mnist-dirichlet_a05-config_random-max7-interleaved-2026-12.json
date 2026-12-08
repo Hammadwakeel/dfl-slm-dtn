@@ -367,11 +367,199 @@
       "fallback_decisions": 0,
       "policy_decisions": 4,
       "errors": []
+    },
+    {
+      "seed": 2026,
+      "code_version": {
+        "commit": "a6ea68f88ebde61ed813106f60a0a7ae67552c0b",
+        "dirty": false
+      },
+      "decision_policy": "config_random",
+      "run_id": "29db20df-15ab-4a1f-88db-361a3491480e",
+      "status": "completed",
+      "outcome": "no_worthwhile_action",
+      "error": null,
+      "created_at": "2026-12-08T16:32:48.892046+00:00",
+      "finished_at": "2026-12-08T16:55:52.217741+00:00",
+      "steps": [
+        {
+          "step": "baseline_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.800729,
+          "validation_min": 0.774833,
+          "macro_f1": 0.789928,
+          "local_validation_accuracy": 0.875843,
+          "test_accuracy": 0.7978,
+          "test_std": 0.017888,
+          "test_min": 0.7711,
+          "test_macro_f1": 0.786738,
+          "measures": null,
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": null
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "mesh",
+          "architecture": "baseline-lr1x-bs32",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.8845,
+          "validation_min": 0.8845,
+          "macro_f1": 0.883028,
+          "local_validation_accuracy": 0.886929,
+          "test_accuracy": 0.882,
+          "test_std": 0.0,
+          "test_min": 0.882,
+          "test_macro_f1": 0.879992,
+          "measures": "config_random 1",
+          "accepted": null,
+          "aggregation": "trimmed_mean",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "mesh",
+            "aggregation": "trimmed_mean",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 32
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "mesh",
+          "architecture": "baseline-lr3x-bs32",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.816396,
+          "validation_min": 0.715833,
+          "macro_f1": 0.806874,
+          "local_validation_accuracy": 0.834555,
+          "test_accuracy": 0.811562,
+          "test_std": 0.046476,
+          "test_min": 0.7163,
+          "test_macro_f1": 0.801357,
+          "measures": "config_random 2",
+          "accepted": null,
+          "aggregation": "uniform",
+          "sync_mode": "async",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "mesh",
+            "aggregation": "uniform",
+            "sync_mode": "async",
+            "lr_factor": 3.0,
+            "batch_size": 32
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "bidirectional_ring",
+          "architecture": "baseline-lr0.3x-bs32",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.7555,
+          "validation_min": 0.5335,
+          "macro_f1": 0.727135,
+          "local_validation_accuracy": 0.854327,
+          "test_accuracy": 0.752363,
+          "test_std": 0.09131,
+          "test_min": 0.5295,
+          "test_macro_f1": 0.723608,
+          "measures": "config_random 3",
+          "accepted": null,
+          "aggregation": "uniform",
+          "sync_mode": "async",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "bidirectional_ring",
+            "aggregation": "uniform",
+            "sync_mode": "async",
+            "lr_factor": 0.3,
+            "batch_size": 32
+          }
+        }
+      ],
+      "baseline_test_accuracy": 0.7978,
+      "baseline_validation_accuracy": 0.800729,
+      "best_step": "ablation_training",
+      "best_topology": "mesh",
+      "best_architecture": "baseline-lr1x-bs32",
+      "best_validation_accuracy": 0.8845,
+      "best_test_accuracy": 0.882,
+      "best_test_std": 0.0,
+      "best_parameter_count": 28810,
+      "pruning_accepted": null,
+      "pruning_attempts": [],
+      "pruned_test_accuracy": null,
+      "pruned_parameter_count": null,
+      "warm_start": false,
+      "continuations": [],
+      "deployed_model": {
+        "group_id": "mesh-1796748002-0883da",
+        "step": "ablation_training",
+        "source_worker": "worker1",
+        "validation_accuracy": 0.8845,
+        "test_accuracy": 0.882,
+        "architecture_id": "baseline-lr1x-bs32",
+        "parameter_count": 28810,
+        "topology": "mesh",
+        "installed": true
+      },
+      "deployed_test_accuracy": 0.882,
+      "decisions": [
+        {
+          "message": "ablation_training chosen by policy_config_random: Random configuration trial 1/3: topology=mesh, aggregation=trimmed_mean, sync_mode=sync, lr_factor=1.0, batch_size=32."
+        },
+        {
+          "message": "ablation_training chosen by policy_config_random: Random configuration trial 2/3: topology=mesh, aggregation=uniform, sync_mode=async, lr_factor=3.0, batch_size=32."
+        },
+        {
+          "message": "ablation_training chosen by policy_config_random: Random configuration trial 3/3: topology=bidirectional_ring, aggregation=uniform, sync_mode=async, lr_factor=0.3, batch_size=32."
+        },
+        {
+          "message": "finish_workflow chosen by policy_config_random: 3 of 3 configurations trained (config_random)."
+        }
+      ],
+      "slm_decisions": 0,
+      "rule_decisions": 0,
+      "fallback_decisions": 0,
+      "policy_decisions": 4,
+      "errors": []
     }
   ],
   "code_versions": [
     {
       "commit": "8ee05e4482c5bafefd5fffa108e2103678347c8c",
+      "dirty": false
+    },
+    {
+      "commit": "d12813dc4e43d619e9c27a541c1310f2081235b9",
       "dirty": false
     }
   ],
@@ -389,7 +577,7 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "sync_deadline_seconds": 300,
-    "seed": 42,
+    "seed": 2026,
     "augmentation": null,
     "nas_version": "v2",
     "measure_each_step": true,

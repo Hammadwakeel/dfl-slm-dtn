@@ -367,11 +367,199 @@
       "fallback_decisions": 0,
       "policy_decisions": 4,
       "errors": []
+    },
+    {
+      "seed": 2026,
+      "code_version": {
+        "commit": "a6ea68f88ebde61ed813106f60a0a7ae67552c0b",
+        "dirty": false
+      },
+      "decision_policy": "maestro_rules",
+      "run_id": "a8d00c92-a21d-49ae-ae55-c34afa1e5b18",
+      "status": "completed",
+      "outcome": "no_worthwhile_action",
+      "error": null,
+      "created_at": "2026-12-08T15:50:47.290678+00:00",
+      "finished_at": "2026-12-08T16:09:05.205359+00:00",
+      "steps": [
+        {
+          "step": "baseline_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.806833,
+          "validation_min": 0.767333,
+          "macro_f1": 0.79183,
+          "local_validation_accuracy": 0.886746,
+          "test_accuracy": 0.8061,
+          "test_std": 0.022111,
+          "test_min": 0.7727,
+          "test_macro_f1": 0.790999,
+          "measures": null,
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": null
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "star",
+          "architecture": "baseline-lr1x-bs32",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.787083,
+          "validation_min": 0.7425,
+          "macro_f1": 0.770937,
+          "local_validation_accuracy": 0.876555,
+          "test_accuracy": 0.786637,
+          "test_std": 0.022815,
+          "test_min": 0.7424,
+          "test_macro_f1": 0.770468,
+          "measures": "maestro_rules 1",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "star",
+            "aggregation": "fedavg",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 32
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "star",
+          "architecture": "baseline-lr1x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.794292,
+          "validation_min": 0.773,
+          "macro_f1": 0.784579,
+          "local_validation_accuracy": 0.878375,
+          "test_accuracy": 0.795787,
+          "test_std": 0.022715,
+          "test_min": 0.7676,
+          "test_macro_f1": 0.786192,
+          "measures": "maestro_rules 2",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "star",
+            "aggregation": "fedavg",
+            "sync_mode": "sync",
+            "lr_factor": 1.0,
+            "batch_size": 64
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "star",
+          "architecture": "baseline-lr3x-bs64",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.747292,
+          "validation_min": 0.638167,
+          "macro_f1": 0.729495,
+          "local_validation_accuracy": 0.808857,
+          "test_accuracy": 0.74435,
+          "test_std": 0.052355,
+          "test_min": 0.6345,
+          "test_macro_f1": 0.727788,
+          "measures": "maestro_rules 3",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "star",
+            "aggregation": "fedavg",
+            "sync_mode": "sync",
+            "lr_factor": 3.0,
+            "batch_size": 64
+          }
+        }
+      ],
+      "baseline_test_accuracy": 0.8061,
+      "baseline_validation_accuracy": 0.806833,
+      "best_step": "baseline_training",
+      "best_topology": "directed_ring",
+      "best_architecture": "baseline",
+      "best_validation_accuracy": 0.806833,
+      "best_test_accuracy": 0.8061,
+      "best_test_std": 0.022111,
+      "best_parameter_count": 28810,
+      "pruning_accepted": null,
+      "pruning_attempts": [],
+      "pruned_test_accuracy": null,
+      "pruned_parameter_count": null,
+      "warm_start": false,
+      "continuations": [],
+      "deployed_model": {
+        "group_id": "directed_ring-1796745122-26f5aa",
+        "step": "baseline_training",
+        "source_worker": "worker7",
+        "validation_accuracy": 0.841167,
+        "test_accuracy": 0.836,
+        "architecture_id": "baseline",
+        "parameter_count": 28810,
+        "topology": "directed_ring",
+        "installed": true
+      },
+      "deployed_test_accuracy": 0.836,
+      "decisions": [
+        {
+          "message": "ablation_training chosen by policy_maestro_rules: FL-MAESTRO RuleBasedJoint: mean link bandwidth 38.1 Mbps -> star (star here); battery 1.0 -> 5 local epochs; data-size weighting; sync. Trial 1: the method's own configuration."
+        },
+        {
+          "message": "ablation_training chosen by policy_maestro_rules: FL-MAESTRO RuleBasedJoint: mean link bandwidth 38.1 Mbps -> star (star here); battery 1.0 -> 5 local epochs; data-size weighting; sync. Trial 2: TPE, structure fixed: lr x1, batch 64."
+        },
+        {
+          "message": "ablation_training chosen by policy_maestro_rules: FL-MAESTRO RuleBasedJoint: mean link bandwidth 38.1 Mbps -> star (star here); battery 1.0 -> 5 local epochs; data-size weighting; sync. Trial 3: TPE, structure fixed: lr x3, batch 64."
+        },
+        {
+          "message": "finish_workflow chosen by policy_maestro_rules: 3 of 3 configurations trained (maestro_rules)."
+        }
+      ],
+      "slm_decisions": 0,
+      "rule_decisions": 0,
+      "fallback_decisions": 0,
+      "policy_decisions": 4,
+      "errors": []
     }
   ],
   "code_versions": [
     {
       "commit": "8ee05e4482c5bafefd5fffa108e2103678347c8c",
+      "dirty": false
+    },
+    {
+      "commit": "d12813dc4e43d619e9c27a541c1310f2081235b9",
       "dirty": false
     }
   ],
@@ -389,7 +577,7 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "sync_deadline_seconds": 300,
-    "seed": 42,
+    "seed": 2026,
     "augmentation": null,
     "nas_version": "v2",
     "measure_each_step": true,

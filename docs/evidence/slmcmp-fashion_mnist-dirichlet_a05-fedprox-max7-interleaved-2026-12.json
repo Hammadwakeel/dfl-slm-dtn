@@ -373,11 +373,202 @@
       "fallback_decisions": 0,
       "policy_decisions": 4,
       "errors": []
+    },
+    {
+      "seed": 2026,
+      "code_version": {
+        "commit": "a6ea68f88ebde61ed813106f60a0a7ae67552c0b",
+        "dirty": false
+      },
+      "decision_policy": "fedprox",
+      "run_id": "4f89bba6-f5ce-438b-ba71-de028fc19e20",
+      "status": "completed",
+      "outcome": "no_worthwhile_action",
+      "error": null,
+      "created_at": "2026-12-08T18:05:52.359570+00:00",
+      "finished_at": "2026-12-08T18:35:53.931150+00:00",
+      "steps": [
+        {
+          "step": "baseline_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.796479,
+          "validation_min": 0.749333,
+          "macro_f1": 0.78288,
+          "local_validation_accuracy": 0.856546,
+          "test_accuracy": 0.794475,
+          "test_std": 0.023181,
+          "test_min": 0.7494,
+          "test_macro_f1": 0.780429,
+          "measures": null,
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": null
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline-lr1x-bs32-prox0.01",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.799208,
+          "validation_min": 0.753833,
+          "macro_f1": 0.786092,
+          "local_validation_accuracy": 0.860595,
+          "test_accuracy": 0.796088,
+          "test_std": 0.027314,
+          "test_min": 0.7541,
+          "test_macro_f1": 0.782507,
+          "measures": "fedprox 1",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "directed_ring",
+            "aggregation": "fedavg",
+            "sync_mode": "semi_sync",
+            "lr_factor": 1.0,
+            "batch_size": 32,
+            "proximal_mu": 0.01
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline-lr0.3x-bs64-prox0.001",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.806083,
+          "validation_min": 0.786167,
+          "macro_f1": 0.794764,
+          "local_validation_accuracy": 0.86429,
+          "test_accuracy": 0.803875,
+          "test_std": 0.012998,
+          "test_min": 0.7858,
+          "test_macro_f1": 0.792496,
+          "measures": "fedprox 2",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "directed_ring",
+            "aggregation": "fedavg",
+            "sync_mode": "semi_sync",
+            "lr_factor": 0.3,
+            "batch_size": 64,
+            "proximal_mu": 0.001
+          }
+        },
+        {
+          "step": "ablation_training",
+          "status": "completed",
+          "topology": "directed_ring",
+          "architecture": "baseline-lr3x-bs64-prox0.1",
+          "parameter_count": 28810,
+          "validation_accuracy": 0.775854,
+          "validation_min": 0.685167,
+          "macro_f1": 0.75915,
+          "local_validation_accuracy": 0.848784,
+          "test_accuracy": 0.775663,
+          "test_std": 0.037452,
+          "test_min": 0.6894,
+          "test_macro_f1": 0.759139,
+          "measures": "fedprox 3",
+          "accepted": null,
+          "aggregation": "fedavg",
+          "sync_mode": "semi_sync",
+          "rounds_completed": 10,
+          "search_validation_accuracy": null,
+          "selected_topology": null,
+          "selected_aggregation": null,
+          "selected_sync_mode": null,
+          "hyperparameters": null,
+          "search_params": {
+            "topology": "directed_ring",
+            "aggregation": "fedavg",
+            "sync_mode": "semi_sync",
+            "lr_factor": 3.0,
+            "batch_size": 64,
+            "proximal_mu": 0.1
+          }
+        }
+      ],
+      "baseline_test_accuracy": 0.794475,
+      "baseline_validation_accuracy": 0.796479,
+      "best_step": "ablation_training",
+      "best_topology": "directed_ring",
+      "best_architecture": "baseline-lr0.3x-bs64-prox0.001",
+      "best_validation_accuracy": 0.806083,
+      "best_test_accuracy": 0.803875,
+      "best_test_std": 0.012998,
+      "best_parameter_count": 28810,
+      "pruning_accepted": null,
+      "pruning_attempts": [],
+      "pruned_test_accuracy": null,
+      "pruned_parameter_count": null,
+      "warm_start": false,
+      "continuations": [],
+      "deployed_model": {
+        "group_id": "directed_ring-1796754236-e7e80a",
+        "step": "ablation_training",
+        "source_worker": "worker7",
+        "validation_accuracy": 0.829667,
+        "test_accuracy": 0.8263,
+        "architecture_id": "baseline-lr0.3x-bs64-prox0.001",
+        "parameter_count": 28810,
+        "topology": "directed_ring",
+        "installed": true
+      },
+      "deployed_test_accuracy": 0.8263,
+      "decisions": [
+        {
+          "message": "ablation_training chosen by policy_fedprox: FedProx (Li et al., MLSys 2020) on the baseline's topology, aggregation and sync. Trial 1: the method's own configuration."
+        },
+        {
+          "message": "ablation_training chosen by policy_fedprox: FedProx (Li et al., MLSys 2020) on the baseline's topology, aggregation and sync. Trial 2: TPE, structure fixed: lr x0.3, batch 64, mu 0.001."
+        },
+        {
+          "message": "ablation_training chosen by policy_fedprox: FedProx (Li et al., MLSys 2020) on the baseline's topology, aggregation and sync. Trial 3: TPE, structure fixed: lr x3, batch 64, mu 0.1."
+        },
+        {
+          "message": "finish_workflow chosen by policy_fedprox: 3 of 3 configurations trained (fedprox)."
+        }
+      ],
+      "slm_decisions": 0,
+      "rule_decisions": 0,
+      "fallback_decisions": 0,
+      "policy_decisions": 4,
+      "errors": []
     }
   ],
   "code_versions": [
     {
       "commit": "8ee05e4482c5bafefd5fffa108e2103678347c8c",
+      "dirty": false
+    },
+    {
+      "commit": "d12813dc4e43d619e9c27a541c1310f2081235b9",
       "dirty": false
     }
   ],
@@ -395,7 +586,7 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "sync_deadline_seconds": 300,
-    "seed": 42,
+    "seed": 2026,
     "augmentation": null,
     "nas_version": "v2",
     "measure_each_step": true,

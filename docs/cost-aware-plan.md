@@ -163,6 +163,25 @@ inspected.
 - **Planned control run:** the complete graph with int8 (FEMNIST seed 17), as a check of how much int8
   alone gives a baseline.
 
+**Iteration 3** (commit b9f49a0, fix 3) ran seed 17 of all three datasets. These are the final code's
+runs: they are kept in the main evidence files and pooled with seeds 42 and 2026. Only validation and
+cost were inspected.
+
+| Cell (seed 17) | Data sent | Wall-clock | Peer waiting | Best validation |
+|---|---:|---:|---:|---:|
+| MNIST: variant / SLM agent / complete graph | 0.141 / 1.250 / 0.114 GB | 39.9 / 47.3 / 20.1 min | 32.4 / 67.9 / — | 0.9895 / 0.9908 / 0.9848 |
+| Fashion-MNIST | 0.216 / 1.538 / 0.194 GB | 39.1 / 50.2 / 16.9 min | 26.4 / 45.3 / — | 0.9163 / 0.9163 / 0.8950 |
+| FEMNIST | 0.295 / 1.890 / 0.356 GB | 52.5 / 63.1 / 26.4 min | 52.3 / 75.0 / — | 0.8317 / 0.8356 / 0.8138 |
+
+- **Steps, all three cells:** NAS, topology sweep (mesh), HPO; all kept.
+- **The exponential graph** was measured in every topology sweep and lost to the mesh by about 3 points
+  of 2-round validation accuracy (MNIST 0.955 vs 0.985, FEMNIST 0.464 vs 0.495), so the near-tie rule did
+  not apply.
+- **Communication target:** met on validation evidence. Data sent is 86–89% below the SLM agent and
+  within 0.03 GB of the complete graph (below it on FEMNIST).
+- **Wall-clock:** still about 2× the complete graph. No further fix is made: the plan allows none, and
+  the gap comes from the NAS and sweep steps themselves, not from a low-value step.
+
 ## Analysis (fixed now)
 
 The comparison set is unchanged:

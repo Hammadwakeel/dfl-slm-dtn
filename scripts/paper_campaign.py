@@ -444,6 +444,8 @@ def main(argv: list[str]) -> int:
                         help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
     parser.add_argument("--cost-aware", action="store_true",
                         help="cost-aware SLM agent (docs/cost-aware-plan.md); needs --decision-policy slm")
+    parser.add_argument("--compression", default="none", choices=("none", "int8"),
+                        help="peer-exchange encoding of every training after the baseline (control runs)")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=None, help="report path (markdown)")
     args = parser.parse_args(argv)
@@ -477,6 +479,8 @@ def main(argv: list[str]) -> int:
         raise SystemExit("--cost-aware is a variant of the SLM agent; use --decision-policy slm")
     if progress.get("runs") and bool((progress.get("goal") or {}).get("cost_aware")) != bool(args.cost_aware):
         raise SystemExit(f"{progress_path.name} holds runs with another cost_aware setting; use another --out")
+    if progress.get("runs") and (progress.get("goal") or {}).get("compression", "none") != args.compression:
+        raise SystemExit(f"{progress_path.name} holds runs with another compression; use another --out")
     goal = {
         "dataset": args.dataset,
         "target_accuracy": args.target,
@@ -491,6 +495,8 @@ def main(argv: list[str]) -> int:
         goal["decision_policy"] = args.decision_policy
     if args.cost_aware:
         goal["cost_aware"] = True
+    if args.compression != "none":
+        goal["compression"] = args.compression
     if args.decision_policy == "maestro_rules":
         if args.link_bandwidth_mbps is None:
             raise SystemExit("maestro_rules needs --link-bandwidth-mbps (measure it before the campaign)")
@@ -513,7 +519,7 @@ def main(argv: list[str]) -> int:
             policy = goal.get("decision_policy", "slm")
             if (created.get("goal") or {}).get("decision_policy", "slm") != policy or bool(
                 (created.get("goal") or {}).get("cost_aware")
-            ) != bool(args.cost_aware):
+            ) != bool(args.cost_aware) or (created.get("goal") or {}).get("compression", "none") != args.compression:
                 # An older backend drops unknown goal fields and would let the SLM decide.
                 api.call("POST", f"/api/supervisor/runs/{run_id}/stop", {"reason": "Backend ignored decision_policy."})
                 raise SystemExit(f"backend ignored decision_policy={policy}; restart it with the new code")

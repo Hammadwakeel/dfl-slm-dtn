@@ -132,7 +132,7 @@ def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_E
 
 
 def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "",
-            link_bandwidth_mbps: float | None = None) -> int:
+            link_bandwidth_mbps: float | None = None, compression: str = "none") -> int:
     budget = BUDGETS[dataset]
     if arm in MODELS:
         switch_model(MODELS[arm])
@@ -156,6 +156,7 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
         "--out", str(report_path(dataset, split, arm, max_experiments, tag)),
         *(["--link-bandwidth-mbps", str(link_bandwidth_mbps)] if arm == "maestro_rules" else []),
         *(["--cost-aware"] if arm in COST_AWARE else []),
+        *(["--compression", compression] if compression != "none" else []),
     ])
 
 
@@ -169,6 +170,8 @@ def main(argv: list[str]) -> int:
                         help=f"experiment cap per run (default {MAX_EXPERIMENTS}; any other value adds -max<N> to the report names)")
     parser.add_argument("--link-bandwidth-mbps", type=float, default=None,
                         help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
+    parser.add_argument("--compression", default="none", choices=("none", "int8"),
+                        help="int8 peer exchange for a control run (use with its own --tag)")
     parser.add_argument("--tag", default="", help="suffix for a repeat (e.g. drift-2026-12-07), so it never reuses the original report")
     args = parser.parse_args(argv)
     if "maestro_rules" in args.arms and args.link_bandwidth_mbps is None:
@@ -178,7 +181,8 @@ def main(argv: list[str]) -> int:
             for index, seed in enumerate(args.seeds):
                 arms = list(args.arms) if index % 2 == 0 else list(reversed(args.arms))
                 for arm in arms:
-                    if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps) != 0:
+                    if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps,
+                               args.compression) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
     if any(arm in MODELS or arm in COST_AWARE or arm == "maestro_llm" for arm in args.arms):

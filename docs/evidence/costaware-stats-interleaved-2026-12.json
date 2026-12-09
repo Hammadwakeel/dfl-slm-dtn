@@ -1,0 +1,630 @@
+{
+  "tag": "interleaved-2026-12",
+  "cells": 9,
+  "summary": {
+    "costaware": {
+      "gain": 9.479333333333333,
+      "acc": 90.12633333333332,
+      "f1": 84.26826666666666,
+      "worst_worker": 90.1005,
+      "comm_gb": 0.14518081588888887,
+      "wall_min": 50.03810013703704,
+      "wait_worker_min": 51.32516851851852,
+      "sel_mb": 0.5180071652777778,
+      "experiments": 7.0
+    },
+    "base": {
+      "gain": 9.8949,
+      "acc": 90.23053333333333,
+      "f1": 84.66278888888888,
+      "worst_worker": 90.23053333333333,
+      "comm_gb": 0.9662427624444445,
+      "wall_min": 60.81751432962963,
+      "wait_worker_min": 79.17650740740741,
+      "sel_mb": 2.008579050462963,
+      "experiments": 7.0
+    },
+    "topo_complete": {
+      "gain": 9.275311111111114,
+      "acc": 89.57273333333335,
+      "f1": 83.47141111111111,
+      "worst_worker": 89.57273333333335,
+      "comm_gb": 0.22133455555555556,
+      "wall_min": 22.63431102037037,
+      "wait_worker_min": 34.21536296296296,
+      "sel_mb": 0.8752950435185185,
+      "experiments": 4.0
+    },
+    "maestro_llm": {
+      "gain": 8.212755555555555,
+      "acc": 89.13838888888888,
+      "f1": 82.99637777777778,
+      "worst_worker": 89.0449,
+      "comm_gb": 0.22158328977777778,
+      "wall_min": 27.607385405555554,
+      "wait_worker_min": 27.782281481481483,
+      "sel_mb": 0.8757476486111111,
+      "experiments": 4.0
+    },
+    "hyperband": {
+      "gain": 6.960644444444445,
+      "acc": 87.04183333333333,
+      "f1": 80.63075555555557,
+      "worst_worker": 86.1447,
+      "comm_gb": 0.12896088733333333,
+      "wall_min": 28.761777799999997,
+      "wait_worker_min": 25.622307407407405,
+      "sel_mb": 0.7126802532407407,
+      "experiments": 10.0
+    },
+    "config_random": {
+      "gain": 3.3278111111111133,
+      "acc": 83.74315555555556,
+      "f1": 76.32393333333333,
+      "worst_worker": 81.71554444444445,
+      "comm_gb": 0.08096257488888889,
+      "wall_min": 21.59633934814815,
+      "wait_worker_min": 21.134735185185185,
+      "sel_mb": 0.40141867870370374,
+      "experiments": 4.0
+    },
+    "topo_ring": {
+      "gain": 2.539666666666667,
+      "acc": 83.01514444444445,
+      "f1": 75.75077777777777,
+      "worst_worker": 79.50444444444445,
+      "comm_gb": 0.07044896555555555,
+      "wall_min": 23.050076714814814,
+      "wait_worker_min": 31.174174074074074,
+      "sel_mb": 0.24991031851851853,
+      "experiments": 4.0
+    },
+    "bo_tpe": {
+      "gain": 3.502844444444444,
+      "acc": 83.96083333333334,
+      "f1": 76.63057777777777,
+      "worst_worker": 80.66914444444444,
+      "comm_gb": 0.08713996322222223,
+      "wall_min": 22.949241131481482,
+      "wait_worker_min": 29.495446296296297,
+      "sel_mb": 0.37186183055555555,
+      "experiments": 4.0
+    },
+    "maestro_rules": {
+      "gain": 1.870077777777775,
+      "acc": 82.71376666666667,
+      "f1": 75.71426666666667,
+      "worst_worker": 79.09783333333333,
+      "comm_gb": 0.06290250877777777,
+      "wall_min": 21.947473183333333,
+      "wait_worker_min": 31.088640740740743,
+      "sel_mb": 0.18758023518518518,
+      "experiments": 4.0
+    },
+    "fedprox": {
+      "gain": 0.6498999999999984,
+      "acc": 81.29634444444444,
+      "f1": 73.82153333333333,
+      "worst_worker": 76.68990000000001,
+      "comm_gb": 0.04026321577777778,
+      "wall_min": 32.32291952777778,
+      "wait_worker_min": 43.991438888888894,
+      "sel_mb": 0.1250038375,
+      "experiments": 4.0
+    }
+  },
+  "cost_vs_slm_agent": {
+    "comm_gb": {
+      "mean_new": 0.14518081588888887,
+      "mean_ref": 0.9662427624444445,
+      "mean_diff": -0.8210619465555555,
+      "ratio_of_means": 0.1502529400806107,
+      "t": -4.437282598975409,
+      "p_t": 0.0021758019166190153,
+      "p_wilcoxon": 0.00390625,
+      "lower_in": 9,
+      "n": 9
+    },
+    "wall_min": {
+      "mean_new": 50.03810013703704,
+      "mean_ref": 60.81751432962963,
+      "mean_diff": -10.779414192592592,
+      "ratio_of_means": 0.8227580605453818,
+      "t": -4.46567258136456,
+      "p_t": 0.002095226280544364,
+      "p_wilcoxon": 0.00390625,
+      "lower_in": 9,
+      "n": 9
+    },
+    "wait_worker_min": {
+      "mean_new": 51.32516851851852,
+      "mean_ref": 79.1765074074074,
+      "mean_diff": -27.851338888888893,
+      "ratio_of_means": 0.6482373395737429,
+      "t": -3.2181746715039092,
+      "p_t": 0.012272765037548247,
+      "p_wilcoxon": 0.00390625,
+      "lower_in": 9,
+      "n": 9
+    }
+  },
+  "gain_family": [
+    {
+      "arm": "topo_complete",
+      "name": "Complete graph",
+      "mean_diff": 0.20402222222221975,
+      "sd_diff": 1.2411291560286732,
+      "ci95": [
+        -0.5342111111111111,
+        0.983846111111112
+      ],
+      "t": 0.49315308055861906,
+      "p_t": 0.6351552908567271,
+      "p_wilcoxon": 0.5703125,
+      "base_ahead": 4,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 2.211,
+        "fashion_mnist/42": -0.619,
+        "fashion_mnist/2026": -1.466,
+        "femnist/17": 1.604,
+        "femnist/42": -0.625,
+        "femnist/2026": 0.722,
+        "mnist/17": 1.095,
+        "mnist/42": -0.524,
+        "mnist/2026": -0.562
+      },
+      "p_holm": 0.6351552908567271,
+      "significant": false
+    },
+    {
+      "arm": "maestro_llm",
+      "name": "FL-MAESTRO LLM agents",
+      "mean_diff": 1.2665777777777767,
+      "sd_diff": 1.0482168081768393,
+      "ci95": [
+        0.6741241666666665,
+        1.9605508333333306
+      ],
+      "t": 3.6249498230639863,
+      "p_t": 0.006734115610394683,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 2.614,
+        "fashion_mnist/42": 0.926,
+        "fashion_mnist/2026": 0.652,
+        "femnist/17": 2.492,
+        "femnist/42": 0.496,
+        "femnist/2026": 2.816,
+        "mnist/17": 0.567,
+        "mnist/42": 0.251,
+        "mnist/2026": 0.584
+      },
+      "p_holm": 0.026936462441578733,
+      "significant": true
+    },
+    {
+      "arm": "hyperband",
+      "name": "Hyperband",
+      "mean_diff": 2.518688888888887,
+      "sd_diff": 3.9709072160667693,
+      "ci95": [
+        0.9005999999999984,
+        5.2506111111111125
+      ],
+      "t": 1.902856515028582,
+      "p_t": 0.09355533738954816,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 1.996,
+        "fashion_mnist/42": 0.004,
+        "fashion_mnist/2026": 1.03,
+        "femnist/17": 12.955,
+        "femnist/42": 1.348,
+        "femnist/2026": 2.198,
+        "mnist/17": 0.767,
+        "mnist/42": 1.581,
+        "mnist/2026": 0.789
+      },
+      "p_holm": 0.18711067477909632,
+      "significant": false
+    },
+    {
+      "arm": "config_random",
+      "name": "Random search",
+      "mean_diff": 6.151522222222219,
+      "sd_diff": 5.3214293636150485,
+      "ci95": [
+        2.9580469444444377,
+        9.436231944444442
+      ],
+      "t": 3.467971743240386,
+      "p_t": 0.008467947580210433,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 7.624,
+        "fashion_mnist/42": 0.494,
+        "fashion_mnist/2026": 0.65,
+        "femnist/17": 11.965,
+        "femnist/42": 10.39,
+        "femnist/2026": 13.855,
+        "mnist/17": 7.698,
+        "mnist/42": 2.436,
+        "mnist/2026": 0.253
+      },
+      "p_holm": 0.026936462441578733,
+      "significant": true
+    },
+    {
+      "arm": "topo_ring",
+      "name": "Ring",
+      "mean_diff": 6.939666666666664,
+      "sd_diff": 3.5319612688986264,
+      "ci95": [
+        4.820375555555553,
+        9.141868333333328
+      ],
+      "t": 5.894458748267076,
+      "p_t": 0.00036401248984271574,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 5.931,
+        "fashion_mnist/42": 5.666,
+        "fashion_mnist/2026": 7.299,
+        "femnist/17": 10.29,
+        "femnist/42": 11.444,
+        "femnist/2026": 11.812,
+        "mnist/17": 4.493,
+        "mnist/42": 3.421,
+        "mnist/2026": 2.101
+      },
+      "p_holm": 0.0021840749390562944,
+      "significant": true
+    },
+    {
+      "arm": "bo_tpe",
+      "name": "TPE",
+      "mean_diff": 5.976488888888888,
+      "sd_diff": 4.0049080777355055,
+      "ci95": [
+        3.666511111111109,
+        8.547399999999998
+      ],
+      "t": 4.47687345593323,
+      "p_t": 0.002064330971152352,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 5.985,
+        "fashion_mnist/42": 8.595,
+        "fashion_mnist/2026": 8.535,
+        "femnist/17": 4.942,
+        "femnist/42": 1.803,
+        "femnist/2026": 14.051,
+        "mnist/17": 5.605,
+        "mnist/42": 3.026,
+        "mnist/2026": 1.246
+      },
+      "p_holm": 0.010321654855761761,
+      "significant": true
+    },
+    {
+      "arm": "maestro_rules",
+      "name": "FL-MAESTRO rules",
+      "mean_diff": 7.609255555555557,
+      "sd_diff": 3.56456547250542,
+      "ci95": [
+        5.363737500000001,
+        9.766761388888886
+      ],
+      "t": 6.404081182613757,
+      "p_t": 0.00020822537124761913,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 8.591,
+        "fashion_mnist/42": 6.672,
+        "fashion_mnist/2026": 9.07,
+        "femnist/17": 12.955,
+        "femnist/42": 7.772,
+        "femnist/2026": 11.049,
+        "mnist/17": 7.698,
+        "mnist/42": 3.25,
+        "mnist/2026": 1.426
+      },
+      "p_holm": 0.001457577598733334,
+      "significant": true
+    },
+    {
+      "arm": "fedprox",
+      "name": "FedProx",
+      "mean_diff": 8.829433333333334,
+      "sd_diff": 3.5314724825488857,
+      "ci95": [
+        6.506260277777778,
+        10.848836944444445
+      ],
+      "t": 7.500638934862018,
+      "p_t": 6.923555224674175e-05,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 10.809,
+        "fashion_mnist/42": 10.721,
+        "fashion_mnist/2026": 8.13,
+        "femnist/17": 11.557,
+        "femnist/42": 12.545,
+        "femnist/2026": 11.511,
+        "mnist/17": 7.607,
+        "mnist/42": 3.804,
+        "mnist/2026": 2.78
+      },
+      "p_holm": 0.000553884417973934,
+      "significant": true
+    }
+  ],
+  "accuracy_family": [
+    {
+      "arm": "topo_complete",
+      "name": "Complete graph",
+      "mean_diff": 0.5535999999999982,
+      "sd_diff": 1.3118421627619672,
+      "ci95": [
+        -0.3014888888888881,
+        1.2933513888888846
+      ],
+      "t": 1.2660059625643743,
+      "p_t": 0.24113142638456497,
+      "p_wilcoxon": 0.09765625,
+      "base_ahead": 8,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 2.455,
+        "fashion_mnist/42": 0.541,
+        "fashion_mnist/2026": 0.993,
+        "femnist/17": 1.064,
+        "femnist/42": -2.345,
+        "femnist/2026": 1.546,
+        "mnist/17": 0.346,
+        "mnist/42": 0.236,
+        "mnist/2026": 0.146
+      },
+      "p_holm": 0.24113142638456497,
+      "significant": false
+    },
+    {
+      "arm": "maestro_llm",
+      "name": "FL-MAESTRO LLM agents",
+      "mean_diff": 0.9879444444444453,
+      "sd_diff": 1.18828165233575,
+      "ci95": [
+        0.2653647222222215,
+        1.7347813888888903
+      ],
+      "t": 2.494217871249183,
+      "p_t": 0.0372763964546968,
+      "p_wilcoxon": 0.0390625,
+      "base_ahead": 8,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 2.465,
+        "fashion_mnist/42": 1.031,
+        "fashion_mnist/2026": 0.853,
+        "femnist/17": 1.855,
+        "femnist/42": -1.015,
+        "femnist/2026": 2.724,
+        "mnist/17": 0.346,
+        "mnist/42": 0.286,
+        "mnist/2026": 0.346
+      },
+      "p_holm": 0.11182918936409039,
+      "significant": false
+    },
+    {
+      "arm": "hyperband",
+      "name": "Hyperband",
+      "mean_diff": 3.0845000000000007,
+      "sd_diff": 3.9701163348823942,
+      "ci95": [
+        1.026999999999998,
+        5.810888888888891
+      ],
+      "t": 2.330788122931444,
+      "p_t": 0.048102470767294785,
+      "p_wilcoxon": 0.01171875,
+      "base_ahead": 8,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 4.155,
+        "fashion_mnist/42": 2.131,
+        "fashion_mnist/2026": 0.803,
+        "femnist/17": 12.574,
+        "femnist/42": -0.596,
+        "femnist/2026": 4.837,
+        "mnist/17": 0.416,
+        "mnist/42": 0.906,
+        "mnist/2026": 2.535
+      },
+      "p_holm": 0.11182918936409039,
+      "significant": false
+    },
+    {
+      "arm": "config_random",
+      "name": "Random search",
+      "mean_diff": 6.383177777777776,
+      "sd_diff": 5.280165286896275,
+      "ci95": [
+        3.247844444444444,
+        9.687824166666664
+      ],
+      "t": 3.6266920243683476,
+      "p_t": 0.006717139972801055,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 7.324,
+        "fashion_mnist/42": 1.681,
+        "fashion_mnist/2026": 1.323,
+        "femnist/17": 12.276,
+        "femnist/42": 9.481,
+        "femnist/2026": 15.323,
+        "mnist/17": 6.871,
+        "mnist/42": 2.984,
+        "mnist/2026": 0.186
+      },
+      "p_holm": 0.02686855989120422,
+      "significant": true
+    },
+    {
+      "arm": "topo_ring",
+      "name": "Ring",
+      "mean_diff": 7.111188888888888,
+      "sd_diff": 3.6675916793055245,
+      "ci95": [
+        4.9132,
+        9.414
+      ],
+      "t": 5.81677802004019,
+      "p_t": 0.0003974948329901011,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 6.688,
+        "fashion_mnist/42": 7.059,
+        "fashion_mnist/2026": 7.226,
+        "femnist/17": 9.749,
+        "femnist/42": 9.873,
+        "femnist/2026": 13.711,
+        "mnist/17": 4.593,
+        "mnist/42": 3.369,
+        "mnist/2026": 1.734
+      },
+      "p_holm": 0.0023849689979406064,
+      "significant": true
+    },
+    {
+      "arm": "bo_tpe",
+      "name": "TPE",
+      "mean_diff": 6.165500000000001,
+      "sd_diff": 4.099460004073709,
+      "ci95": [
+        3.8199777777777784,
+        8.78580527777778
+      ],
+      "t": 4.511935713879313,
+      "p_t": 0.0019707691995915935,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 6.996,
+        "fashion_mnist/42": 7.716,
+        "fashion_mnist/2026": 9.812,
+        "femnist/17": 4.324,
+        "femnist/42": 1.575,
+        "femnist/2026": 14.334,
+        "mnist/17": 5.511,
+        "mnist/42": 3.369,
+        "mnist/2026": 1.851
+      },
+      "p_holm": 0.009853845997957968,
+      "significant": true
+    },
+    {
+      "arm": "maestro_rules",
+      "name": "FL-MAESTRO rules",
+      "mean_diff": 7.412566666666668,
+      "sd_diff": 3.644692584430134,
+      "ci95": [
+        5.126722222222222,
+        9.656114722222219
+      ],
+      "t": 6.101392500151554,
+      "p_t": 0.00028902717632640527,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 8.479,
+        "fashion_mnist/42": 7.179,
+        "fashion_mnist/2026": 8.913,
+        "femnist/17": 11.86,
+        "femnist/42": 6.612,
+        "femnist/2026": 12.461,
+        "mnist/17": 6.971,
+        "mnist/42": 2.706,
+        "mnist/2026": 1.533
+      },
+      "p_holm": 0.002023190234284837,
+      "significant": true
+    },
+    {
+      "arm": "fedprox",
+      "name": "FedProx",
+      "mean_diff": 8.82998888888889,
+      "sd_diff": 3.8332481733656514,
+      "ci95": [
+        6.33411111111111,
+        11.110170555555554
+      ],
+      "t": 6.910579609931195,
+      "p_t": 0.00012320704986305839,
+      "p_wilcoxon": 0.00390625,
+      "base_ahead": 9,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 9.921,
+        "fashion_mnist/42": 10.108,
+        "fashion_mnist/2026": 9.135,
+        "femnist/17": 12.18,
+        "femnist/42": 10.801,
+        "femnist/2026": 14.296,
+        "mnist/17": 6.786,
+        "mnist/42": 3.501,
+        "mnist/2026": 2.741
+      },
+      "p_holm": 0.000985656398904467,
+      "significant": true
+    }
+  ],
+  "gain_vs_slm_agent": {
+    "mean_diff": -0.4155666666666679,
+    "sd_diff": 0.7269259040645065,
+    "ci95": [
+      -0.829502777777779,
+      0.05903277777777595
+    ],
+    "t": -1.7150303669593443,
+    "p_t": 0.12468163682369343,
+    "p_wilcoxon": 0.12890625,
+    "base_ahead": 2,
+    "n": 9,
+    "diffs": {
+      "fashion_mnist/17": 0.846,
+      "fashion_mnist/42": -0.433,
+      "fashion_mnist/2026": -0.975,
+      "femnist/17": -0.149,
+      "femnist/42": -0.743,
+      "femnist/2026": -1.161,
+      "mnist/17": 0.65,
+      "mnist/42": -0.836,
+      "mnist/2026": -0.94
+    }
+  },
+  "holm_significant_gain_wins": 6,
+  "cost_effective": false,
+  "pareto_dominated_by": []
+}

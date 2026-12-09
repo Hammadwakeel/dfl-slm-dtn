@@ -61,6 +61,9 @@ class GoalRequest(BaseModel):
     # Fair evaluation: every training uses rounds x local_epochs from the same initial
     # weights, and each search step is followed by a measurement of its effect.
     measure_each_step: bool = False
+    # Cost-aware SLM agent (docs/cost-aware-plan.md): communication- and time-aware objective,
+    # per-step cost estimates, early finish, cheaper screening, cost-aware ties and keep rule.
+    cost_aware: bool = False
     # Fair mode keeps a step's change when its measurement is at least the best
     # accuracy minus this tolerance. Set it from measured run-to-run noise; a negative
     # value keeps a change only when it gains at least that much.

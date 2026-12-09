@@ -1,0 +1,128 @@
+# Cost-aware SLM agent: design and analysis plan
+
+Written 2026-12-09, before any run of the variant below. The analysis is fixed now. Every cell is reported,
+including cells where the variant loses.
+
+## Why
+
+The SLM agent (base Qwen3.5 4B, evidence key `base`) has the highest accuracy of the 9 arms
+(`docs/evidence/literature-stats-interleaved-2026-12.md`). It is also the most expensive
+(`docs/evidence/literature-cost-interleaved-2026-12.md`):
+
+| Arm | Data sent per run | Wall-clock per run |
+|---|---:|---:|
+| SLM agent | 0.97 GB | 61 min |
+| Complete graph | 0.22 GB | 23 min |
+
+### Where the SLM agent's 8.7 GB went (9 runs)
+
+| Step | Share of data sent |
+|---|---:|
+| Measured trainings on the mesh | 36% |
+| Aggregation sweeps | 26% |
+| NAS federated finalist checks | 21% |
+| Topology sweeps | 13% |
+| Ring trainings and sync sweep | 4% |
+
+### Wall-clock per run
+
+| Step | Minutes |
+|---|---:|
+| NAS | 11.8 |
+| Topology sweep | 10.4 |
+| Aggregation sweep | 8.1 |
+| 3 measurements | 15.6 |
+| Baseline | 5.2 |
+| Overhead | 9.7 |
+
+### What the agent chose
+
+- It ran NAS, then the topology sweep, in all 9 runs.
+- Its third step was the aggregation sweep in 8 runs and the sync sweep in 1.
+- The aggregation sweep changed validation accuracy by at most +0.4 points, and it was reverted once.
+- It never chose HPO, although HPO exchanges no models.
+
+## The variant
+
+The variant is the same SLM, the same tools, the same 7-experiment fair budget and the same training budget
+per dataset. The goal flag `cost_aware: true` switches on six changes:
+
+1. **Objective.** The system prompt asks for the highest validation accuracy at the lowest communication and
+   time: prefer a large expected gain per MB and per minute, and finish when the remaining steps are unlikely
+   to repay their cost.
+2. **Cost evidence.** The state shows the run's spent communication (MB) and minutes. It also shows an
+   estimate for each allowed step, including that step's measurement.
+   - Traffic = rounds × workers × mean out-degree × model size. The model is the run's current one.
+   - Minutes come from the run's measured seconds per round.
+3. **Early finish.** The run may finish before all 3 measured steps are used. In plain fair mode,
+   `finish_workflow` is withheld while a search step is still available.
+4. **Cheaper screening.** Sweep candidates train for 2 rounds instead of min(4, R). The NAS federated
+   finalist check trains for 2 rounds instead of 5. Local epochs are unchanged in both.
+5. **Cost-aware tie.** In the topology sweep, the candidates within the accept tolerance (0.005) of the most
+   accurate one are treated as tied. The tie goes to the graph that sends the fewest models per round; on an
+   exact cost tie, the current graph is kept.
+6. **Cost-aware keep rule.** A measured change that sends more than 5% more data per round than the run's
+   best must gain at least the tolerance (≥ best + 0.005). Any other change keeps the usual rule
+   (≥ best − 0.005). A reverted change is never the run's result.
+
+The model selection rules are the same as before:
+- Every selection uses the global validation split.
+- Test accuracy is reported only for the validation-best model.
+
+## Runs
+
+- **Cells:** 3 datasets (MNIST, Fashion-MNIST, FEMNIST) × seeds 17, 42 and 2026, Dirichlet α = 0.5.
+- **Command:** `slm_compare_campaign.py --arms costaware --max-experiments 7 --tag interleaved-2026-12`.
+- **Output:** `docs/evidence/slmcmp-<dataset>-dirichlet_a05-costaware-max7-interleaved-2026-12.*`.
+- **Order:** seed 17 of FEMNIST, Fashion-MNIST and MNIST first, then seeds 42 and 2026.
+
+### Development check
+
+The first 3 runs (seed 17) serve as a development check.
+
+- **What is inspected:** only their decisions, validation accuracy and cost. Test accuracy is not inspected
+  before all 9 runs are done.
+- **If the variant misses its cost target on validation evidence** (e.g. the agent still spends most of the
+  traffic on low-value sweeps), one further fix may be made:
+  - the fix is written into this file first, with the reason;
+  - the 3 runs are re-run on the final code.
+- **The runs of a discarded iteration** are kept under a `-dev<N>` tag and listed in the report. They are
+  never pooled with the final variant.
+
+## Analysis (fixed now)
+
+The comparison set is unchanged:
+- the existing SLM agent runs;
+- the 8 literature arms on the same 9 cells.
+
+### Statistical tests
+
+1. **Cost, against the SLM agent.** Paired over 9 cells, for each metric:
+   - **Metrics:** communication (GB per run), wall-clock (minutes per run) and peer waiting (worker-minutes
+     per run).
+   - **Tests:** paired t-test and Wilcoxon signed-rank on the per-cell difference.
+   - **Also reported:** the ratio of means.
+2. **Accuracy, against each literature arm.**
+   - **Metric:** gain over the run's own initial model, in test-accuracy points.
+   - **Tests:** paired t-test with Holm over the 8 arms, Wilcoxon, and a 95% bootstrap CI (10,000
+     resamples). This is the same family and method as `scripts/literature_stats.py`.
+   - **Secondary metrics:** best test accuracy, macro-F1, worst class and worst worker.
+3. **Accuracy, against the SLM agent.** Paired difference in gain, with 95% CI. This is descriptive: does
+   the cost saving lose accuracy?
+
+### Claims and what each needs
+
+- **"Cost-effective":** the variant's mean communication and wall-clock are ≤ those of the complete graph
+  and the FL-MAESTRO LLM agents (the two arms closest in accuracy), **and** its mean gain is ≥ every arm's
+  mean gain.
+- **"Better than arm X":** needs Holm significance against X.
+- **Pareto front:** a figure of accuracy against communication per run, one point per arm (mean, with
+  SD bars). The variant is called Pareto-optimal only if no arm has both higher mean accuracy and lower mean
+  communication.
+
+### Limitation
+
+The variant's runs come one to two days after the literature arms, so the two are not interleaved.
+
+- **Drift check:** one complete-graph run, FEMNIST seed 17, is repeated on the same day as the variant.
+- **Reported:** its difference from the original run, as drift.

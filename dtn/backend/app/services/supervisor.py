@@ -39,6 +39,7 @@ from app.services.supervisor_policy import (
     PRUNE_MIN_FINE_TUNE_ROUNDS,
     PRUNE_RATIO,
     PRUNE_RETRY_RATIO,
+    COST_AWARE_SWEEP_ROUNDS,
     TOPOLOGY_SWEEP_ROUNDS,
     Decision,
     DecisionError,
@@ -54,6 +55,7 @@ from app.services.supervisor_policy import (
     group_progress,
     is_custom_architecture,
     is_transient_failure,
+    mean_out_degree,
     new_state,
     parse_decision,
     policy_decision,
@@ -889,7 +891,10 @@ class Supervisor:
             if topology not in SWEEPABLE_TOPOLOGIES:
                 topology = goal["topology"]
             parameters = {
-                "rounds": min(TOPOLOGY_SWEEP_ROUNDS, int(goal["rounds"])),
+                # The cost-aware agent screens candidates with fewer rounds.
+                "rounds": min(
+                    COST_AWARE_SWEEP_ROUNDS if goal.get("cost_aware") else TOPOLOGY_SWEEP_ROUNDS, int(goal["rounds"])
+                ),
                 "epochs": int(goal["local_epochs"]),
                 "seeds": [int(goal["seed"])],
                 # Sweep on the run's own dataset and Dirichlet split.
@@ -1088,6 +1093,8 @@ class Supervisor:
                 summary["architecture"] = deployed.get("id") or "baseline"
                 summary["parameter_count"] = deployed.get("parameter_count")
         summary["completed_at"] = self._clock().isoformat()
+        if active.get("started_at"):
+            summary["started_at"] = active["started_at"]
         if status == "completed" and summary.get("kind") == "decentralized":
             self._apply_global_evaluation(run_id, goal, state, summary)
         if status != "completed":
@@ -1139,6 +1146,15 @@ class Supervisor:
                 # A tie keeps the current setting: the sweep changes it only for a candidate
                 # that is strictly more accurate on validation.
                 summary["most_accurate_candidate"] = incumbent
+            if goal.get("cost_aware") and step == "optimize_topology" and by_candidate:
+                # Cost-aware: within the accept tolerance of the most accurate candidate, the
+                # graph that sends the fewest models per round wins (the incumbent on a tie).
+                tolerance = float(goal.get("accept_tolerance", STEP_ACCEPT_TOLERANCE))
+                top = max(by_candidate.values())
+                near = [name for name, value in by_candidate.items() if value >= top - tolerance]
+                summary["most_accurate_candidate"] = min(
+                    near, key=lambda name: (mean_out_degree(name), name != incumbent, -by_candidate[name], name)
+                )
             summary[key] = summary["most_accurate_candidate"]
             if step == "optimize_topology":
                 summary["topology"] = summary["most_accurate_candidate"]
@@ -1210,6 +1226,10 @@ class Supervisor:
         best = state.get("best")
         previous_best = (best or {}).get("validation_accuracy")
         new_best = isinstance(accuracy, (int, float)) and (not best or accuracy > best.get("validation_accuracy", -1))
+        if summary.get("accepted") is False:
+            # A reverted change is never the run's result (the cost-aware rule can revert a
+            # slightly more accurate but more expensive configuration).
+            new_best = False
         if step == "continue_training":
             gain = (
                 float(accuracy) - float(previous_best)
@@ -1233,6 +1253,7 @@ class Supervisor:
                 "step": step,
                 "architecture": summary.get("architecture"),
                 "topology": summary.get("topology"),
+                **({"mb_per_round": summary["mb_per_round"]} if summary.get("mb_per_round") is not None else {}),
             }
         pruning_accepted = step == "prune_model" and bool((state.get("pruning") or {}).get("accepted"))
         if summary.get("kind") == "decentralized" and (
@@ -1277,6 +1298,17 @@ class Supervisor:
         # negative value keeps a change only when it gains at least that much.
         tolerance = float(goal.get("accept_tolerance", STEP_ACCEPT_TOLERANCE))
         accepted = accuracy >= float(previous_best) - tolerance
+        best_traffic = (state.get("best") or {}).get("mb_per_round")
+        traffic = summary.get("mb_per_round")
+        if (
+            goal.get("cost_aware")
+            and isinstance(traffic, (int, float))
+            and isinstance(best_traffic, (int, float))
+            and traffic > 1.05 * float(best_traffic)
+        ):
+            # Cost-aware: a change that sends more per round must gain at least the tolerance.
+            accepted = accuracy >= float(previous_best) + tolerance
+            summary["accept_rule"] = "costlier_needs_gain"
         summary["accepted"] = accepted
         if accepted:
             return
@@ -1285,11 +1317,16 @@ class Supervisor:
         if pending["step"] in {"run_nas", "run_hpo"} and state.get("nas_architecture") is None:
             # Workers would keep the rejected model installed; train the baseline design again.
             state["nas_architecture"] = state.get("baseline_architecture")
+        why = (
+            f"it sends {float(traffic):.2f} MB per round (best {float(best_traffic):.2f}) without gaining "
+            f"{tolerance:.3f} over the best {float(previous_best):.4f}"
+            if summary.get("accept_rule") == "costlier_needs_gain"
+            else f"its measurement {accuracy:.4f} is below the best {float(previous_best):.4f}"
+        )
         self._event(
             run_id,
             "step_reverted",
-            f"{pending['step']} reverted: its measurement {accuracy:.4f} is below the best {float(previous_best):.4f}; "
-            "the previous setting is kept.",
+            f"{pending['step']} reverted: {why}; the previous setting is kept.",
         )
 
     def _save_best_checkpoint(

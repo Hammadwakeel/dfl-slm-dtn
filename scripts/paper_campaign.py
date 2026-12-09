@@ -148,6 +148,7 @@ def summarize_run(seed: int, run: dict[str, Any]) -> dict[str, Any]:
         # The backend's own code version for this run (commit and dirty flag at backend start).
         "code_version": state.get("code_version"),
         "decision_policy": (run.get("goal") or {}).get("decision_policy", "slm"),
+        "cost_aware": bool((run.get("goal") or {}).get("cost_aware")),
         "run_id": run.get("id"),
         "status": run.get("status"),
         "outcome": (run.get("result") or {}).get("outcome"),
@@ -441,6 +442,8 @@ def main(argv: list[str]) -> int:
                              "baseline that trains whole configurations")
     parser.add_argument("--link-bandwidth-mbps", type=float, default=None,
                         help="measured mean link bandwidth between the Jetsons (required by maestro_rules)")
+    parser.add_argument("--cost-aware", action="store_true",
+                        help="cost-aware SLM agent (docs/cost-aware-plan.md); needs --decision-policy slm")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--out", type=Path, default=None, help="report path (markdown)")
     args = parser.parse_args(argv)
@@ -470,6 +473,10 @@ def main(argv: list[str]) -> int:
     stored_policy = (progress.get("goal") or {}).get("decision_policy", "slm")
     if progress.get("runs") and stored_policy != args.decision_policy:
         raise SystemExit(f"{progress_path.name} holds decision_policy={stored_policy} runs; use another --out")
+    if args.cost_aware and args.decision_policy != "slm":
+        raise SystemExit("--cost-aware is a variant of the SLM agent; use --decision-policy slm")
+    if progress.get("runs") and bool((progress.get("goal") or {}).get("cost_aware")) != bool(args.cost_aware):
+        raise SystemExit(f"{progress_path.name} holds runs with another cost_aware setting; use another --out")
     goal = {
         "dataset": args.dataset,
         "target_accuracy": args.target,
@@ -482,6 +489,8 @@ def main(argv: list[str]) -> int:
     }
     if args.decision_policy != "slm":
         goal["decision_policy"] = args.decision_policy
+    if args.cost_aware:
+        goal["cost_aware"] = True
     if args.decision_policy == "maestro_rules":
         if args.link_bandwidth_mbps is None:
             raise SystemExit("maestro_rules needs --link-bandwidth-mbps (measure it before the campaign)")
@@ -502,7 +511,9 @@ def main(argv: list[str]) -> int:
             created = api.call("POST", "/api/supervisor/runs", {**goal, "seed": seed})
             run_id = created["id"]
             policy = goal.get("decision_policy", "slm")
-            if (created.get("goal") or {}).get("decision_policy", "slm") != policy:
+            if (created.get("goal") or {}).get("decision_policy", "slm") != policy or bool(
+                (created.get("goal") or {}).get("cost_aware")
+            ) != bool(args.cost_aware):
                 # An older backend drops unknown goal fields and would let the SLM decide.
                 api.call("POST", f"/api/supervisor/runs/{run_id}/stop", {"reason": "Backend ignored decision_policy."})
                 raise SystemExit(f"backend ignored decision_policy={policy}; restart it with the new code")

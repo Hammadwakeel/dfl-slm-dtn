@@ -41,6 +41,8 @@ MASTER = "hammad@192.168.11.15"
 ENV_FILE = "/etc/dfl-slm-master.env"
 SERVICE = "dfl-slm-master"
 MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
+# Cost-aware SLM agent (docs/cost-aware-plan.md): the base model with the cost-aware goal.
+COST_AWARE = {"costaware": "base"}
 # Non-language baseline arms: the supervisor picks steps with a fixed sequence, a seeded
 # random choice or hand-written rules, under the same budget and accept rule.
 POLICIES = ("fixed", "random", "rules", "greedy")
@@ -48,7 +50,7 @@ POLICIES = ("fixed", "random", "rules", "greedy")
 # FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
 LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 POLICIES = (*POLICIES, *LITERATURE)
-ARMS = (*MODELS, *POLICIES)
+ARMS = (*MODELS, *COST_AWARE, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
     "mnist": {"rounds": 5, "local_epochs": 3, "time_budget": 360},
@@ -135,6 +137,9 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
     if arm in MODELS:
         switch_model(MODELS[arm])
         who = f"{arm} SLM ({MODELS[arm]})"
+    elif arm in COST_AWARE:
+        switch_model(MODELS[COST_AWARE[arm]])
+        who = f"cost-aware SLM agent ({MODELS[COST_AWARE[arm]]})"
     elif arm == "maestro_llm":
         # FL-MAESTRO's agents run on the same on-device base model as the base SLM arm.
         switch_model(MODELS["base"])
@@ -150,6 +155,7 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
         "--max-experiments", str(max_experiments), "--time-budget", str(budget["time_budget"]),
         "--out", str(report_path(dataset, split, arm, max_experiments, tag)),
         *(["--link-bandwidth-mbps", str(link_bandwidth_mbps)] if arm == "maestro_rules" else []),
+        *(["--cost-aware"] if arm in COST_AWARE else []),
     ])
 
 
@@ -175,7 +181,7 @@ def main(argv: list[str]) -> int:
                     if run_arm(dataset, split, seed, arm, args.max_experiments, args.tag, args.link_bandwidth_mbps) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
-    if any(arm in MODELS or arm == "maestro_llm" for arm in args.arms):
+    if any(arm in MODELS or arm in COST_AWARE or arm == "maestro_llm" for arm in args.arms):
         switch_model(MODELS["base"])
     log("campaign complete")
     return 0

@@ -201,6 +201,44 @@ SYSTEM_PROMPT = (
 )
 
 
+# Cost-aware SLM agent (goal["cost_aware"], docs/cost-aware-plan.md): the same SLM, tools and
+# 7-experiment budget, but the objective names communication and time, the state lists each
+# step's estimated cost, the run may finish early, sweeps and the NAS federated check screen
+# candidates with fewer rounds, a sweep tie goes to the cheaper candidate, and a change that
+# raises the per-round traffic is kept only for a real accuracy gain.
+SYSTEM_PROMPT_COST_AWARE = (
+    "You are the supervisor agent of a decentralized federated learning (DFL) cluster of "
+    "Jetson devices on a shared Wi-Fi network. Choose the single next step by calling exactly "
+    "one provided tool. Use only the state JSON as evidence. Aim for the highest mean worker "
+    "validation accuracy while spending as little communication (MB sent between workers) and "
+    "time as possible: prefer steps with a large expected accuracy gain per MB and per minute; "
+    "the state lists each step's estimated cost. Call finish_workflow when the remaining steps "
+    "are unlikely to repay their cost. Put one short sentence explaining your choice in the "
+    "tool's reason argument."
+)
+COST_AWARE_SWEEP_ROUNDS = 2
+COST_AWARE_NAS_FEDERATED_ROUNDS = 2
+# Float32 weights, sent uncompressed in practice (measured: 129.9 KB per send of a
+# 32,794-parameter model).
+BYTES_PER_PARAMETER = 4.0
+# Seeded NAS finalists checked on a mesh (master NAS_FEDERATED_FINALISTS + the baseline seed).
+NAS_FINALISTS_CHECKED = 3
+SWEEP_CANDIDATES = {"optimize_topology": 5, "optimize_aggregation": 4, "optimize_sync": 3}
+
+
+def mean_out_degree(topology: str | None, workers: int = 8) -> float:
+    """Models each worker sends per round on a fixed topology (mean over workers)."""
+    n = max(3, int(workers))
+    return {
+        "directed_ring": 1.0,
+        "ring": 1.0,
+        "bidirectional_ring": 2.0,
+        "chain": 2.0 * (n - 1) / n,
+        "star": 2.0 * (n - 1) / n,
+        "mesh": float(n - 1),
+    }.get(str(topology), 2.0)
+
+
 @dataclass(frozen=True)
 class Decision:
     step: str
@@ -232,6 +270,7 @@ def default_goal(**overrides: Any) -> dict[str, Any]:
         # Fair, step-by-step evaluation: every training uses rounds x local_epochs from
         # the same initial weights, and each search step is followed by a measurement.
         "measure_each_step": False,
+        "cost_aware": False,
     }
     goal.update(overrides)
     return goal
@@ -265,7 +304,7 @@ def nas_parameters(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, Any
         objective="federated",
         search_space="extended" if goal["dataset"] == "cifar10" else "compact",
         augmentation=run_augmentation(goal),
-        federated_rounds=NAS_FEDERATED_ROUNDS,
+        federated_rounds=COST_AWARE_NAS_FEDERATED_ROUNDS if goal.get("cost_aware") else NAS_FEDERATED_ROUNDS,
         federated_epochs=NAS_FEDERATED_EPOCHS,
     )
     baseline = state.get("baseline_architecture")
@@ -364,8 +403,9 @@ def allowed_steps(goal: dict[str, Any], state: dict[str, Any]) -> list[str]:
         if can_prune(state) and (target_met or not steps):
             steps.append("prune_model")
         # Fair mode is an ablation: every search step is measured, in the order the SLM
-        # chooses, before the run may finish (unless the target is already met).
-        if fair and not target_met and any(step in SEARCH_STEPS for step in steps):
+        # chooses, before the run may finish (unless the target is already met). The
+        # cost-aware agent may finish early: skipping a step is how it saves cost.
+        if fair and not target_met and not goal.get("cost_aware") and any(step in SEARCH_STEPS for step in steps):
             return steps
     steps.append("finish_workflow")
     return steps
@@ -1163,14 +1203,93 @@ def prompt_state(goal: dict[str, Any], state: dict[str, Any], cluster: dict[str,
         "selected_aggregation": state.get("selected_aggregation"),
         "selected_sync_mode": state.get("selected_sync_mode"),
         "cluster": cluster,
+        **({"cost": cost_state(goal, state)} if goal.get("cost_aware") else {}),
+    }
+
+
+def _experiment_minutes(item: dict[str, Any]) -> float | None:
+    from datetime import datetime
+
+    try:
+        started = datetime.fromisoformat(str(item["started_at"]))
+        completed = datetime.fromisoformat(str(item["completed_at"]))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return max(0.0, (completed - started).total_seconds() / 60.0)
+
+
+def _seconds_per_round(goal: dict[str, Any], state: dict[str, Any]) -> float:
+    """Measured wall-clock seconds per training round of this run (newest full training)."""
+    for item in reversed(state.get("experiments", [])):
+        if item.get("kind") == "decentralized" and item.get("rounds_completed"):
+            minutes = _experiment_minutes(item)
+            if minutes:
+                return 60.0 * minutes / int(item["rounds_completed"])
+    return 30.0
+
+
+def step_cost_estimates(goal: dict[str, Any], state: dict[str, Any], workers: int = 8) -> dict[str, dict[str, float]]:
+    """Estimated communication (MB) and minutes of each search step, including its measurement.
+
+    Traffic = rounds x workers x mean out-degree x model size; the model is the run's current
+    one (a NAS step may pick a larger one). Minutes use the run's measured seconds per round.
+    """
+    architecture = tuning_architecture(state) or {}
+    parameters = int(architecture.get("parameter_count") or 0) or 30000
+    model_mb = parameters * BYTES_PER_PARAMETER / 1e6
+    rounds = int(goal["rounds"])
+    topology = state.get("selected_topology") or goal["topology"]
+    degree = mean_out_degree(topology, workers)
+    per_round_s = _seconds_per_round(goal, state)
+    sweep_rounds = min(COST_AWARE_SWEEP_ROUNDS if goal.get("cost_aware") else TOPOLOGY_SWEEP_ROUNDS, rounds)
+    measure_mb = rounds * workers * degree * model_mb
+    measure_min = rounds * per_round_s / 60.0
+    estimates: dict[str, dict[str, float]] = {}
+    nas_rounds = COST_AWARE_NAS_FEDERATED_ROUNDS if goal.get("cost_aware") else NAS_FEDERATED_ROUNDS
+    nas_mb = NAS_FINALISTS_CHECKED * nas_rounds * workers * mean_out_degree("mesh", workers) * model_mb
+    estimates["run_nas"] = {
+        "comm_mb": nas_mb + measure_mb,
+        "minutes": int(goal.get("nas_budget_seconds", 600)) / 60.0 + NAS_FINALISTS_CHECKED * nas_rounds * per_round_s / 60.0 + measure_min,
+    }
+    # Local search only: candidates train on each worker's own data, nothing is exchanged.
+    estimates["run_hpo"] = {"comm_mb": measure_mb, "minutes": 5.0 + measure_min}
+    topology_degrees = sum(mean_out_degree(name, workers) for name in ("directed_ring", "bidirectional_ring", "mesh", "chain", "star"))
+    estimates["optimize_topology"] = {
+        # Its measurement trains the selected graph; mesh is the most expensive outcome.
+        "comm_mb": sweep_rounds * workers * topology_degrees * model_mb + rounds * workers * mean_out_degree("mesh", workers) * model_mb,
+        "minutes": SWEEP_CANDIDATES["optimize_topology"] * sweep_rounds * per_round_s / 60.0 + measure_min,
+    }
+    for sweep in ("optimize_aggregation", "optimize_sync"):
+        estimates[sweep] = {
+            "comm_mb": SWEEP_CANDIDATES[sweep] * sweep_rounds * workers * degree * model_mb + measure_mb,
+            "minutes": SWEEP_CANDIDATES[sweep] * sweep_rounds * per_round_s / 60.0 + measure_min,
+        }
+    estimates["learn_topology"] = {
+        "comm_mb": 2 * workers * mean_out_degree("mesh", workers) * model_mb + rounds * workers * 3.0 * model_mb,
+        "minutes": 2 * per_round_s / 60.0 + measure_min,
+    }
+    return {name: {key: round(value, 1) for key, value in item.items()} for name, item in estimates.items()}
+
+
+def cost_state(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
+    """Cost evidence of the cost-aware agent: spent so far, and each allowed step's estimate."""
+    spent_mb = sum(float(item.get("comm_mb") or 0.0) for item in state.get("experiments", []))
+    spent_min = sum(_experiment_minutes(item) or 0.0 for item in state.get("experiments", []))
+    allowed = [step for step in allowed_steps(goal, state) if step != "finish_workflow"]
+    estimates = step_cost_estimates(goal, state)
+    return {
+        "spent_comm_mb": round(spent_mb, 1),
+        "spent_minutes": round(spent_min, 1),
+        "step_estimates": {step: estimates[step] for step in allowed if step in estimates},
     }
 
 
 def decision_messages(state_json: dict[str, Any]) -> list[dict[str, str]]:
+    prompt = SYSTEM_PROMPT_COST_AWARE if "cost" in state_json else SYSTEM_PROMPT
     return [
         {
             "role": "system",
-            "content": SYSTEM_PROMPT
+            "content": prompt
             + "\nState: "
             + json.dumps(state_json, ensure_ascii=False, separators=(",", ":"), default=str),
         },
@@ -1206,6 +1325,11 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
     }
     if group.get("error"):
         summary["error"] = str(group["error"])[:500]
+    traffic = group_traffic(group)
+    if traffic is not None:
+        summary["comm_mb"] = traffic["comm_mb"]
+        if group.get("kind") == "decentralized":
+            summary["mb_per_round"] = traffic["mb_per_round"]
     kind = group.get("kind")
     if kind == "decentralized":
         runs = [run for run in group.get("runs", []) if isinstance(run, dict) and run.get("rounds")]
@@ -1291,6 +1415,35 @@ def summarize_group(group: dict[str, Any]) -> dict[str, Any]:
             else:
                 summary["selected_sync_mode"] = selected.get("sync_mode")
     return summary
+
+
+def group_traffic(group: dict[str, Any]) -> dict[str, float] | None:
+    """Bytes all workers sent in a master group (every run and round), in MB, and MB per round
+    of its newest run; None when the group reports no per-round traffic (e.g. HPO, local only)."""
+    total = 0.0
+    seen = False
+    newest: list[float] = []
+    for run in group.get("runs") or []:
+        if not isinstance(run, dict):
+            continue
+        per_round: list[float] = []
+        for round_row in run.get("rounds") or []:
+            workers = round_row.get("workers") if isinstance(round_row, dict) else None
+            if not isinstance(workers, dict):
+                continue
+            sent = [float(m["bytes_sent"]) for m in workers.values() if isinstance(m, dict) and isinstance(m.get("bytes_sent"), (int, float))]
+            if sent:
+                seen = True
+                per_round.append(sum(sent))
+                total += sum(sent)
+        if per_round:
+            newest = per_round
+    if not seen:
+        return None
+    return {
+        "comm_mb": round(total / 1e6, 3),
+        "mb_per_round": round(sum(newest) / len(newest) / 1e6, 4) if newest else 0.0,
+    }
 
 
 def _final_round_accuracy(workers: dict[str, Any], key: str) -> float | None:

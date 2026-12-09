@@ -70,7 +70,12 @@ TOPOLOGIES = (
 )
 # "learned": a short mesh probe measures peer-model losses and waits on the real
 # workers, APG picks each worker's senders, then training uses that graph.
-TRAINING_TOPOLOGIES = (*TOPOLOGIES, "learned")
+# "exponential": static exponential graph, each worker sends to the peers 1, 2, 4 places ahead
+# (log2 n models per round); a sweep includes it only when asked (the cost-aware agent).
+EXTRA_TOPOLOGIES = ("exponential",)
+TRAINING_TOPOLOGIES = (*TOPOLOGIES, *EXTRA_TOPOLOGIES, "learned")
+# Peer-exchange weight encoding the workers use (float32, or per-tensor int8).
+WEIGHT_COMPRESSIONS = ("none", "int8")
 TOPOLOGY_PROBE_ROUNDS = 2
 AGGREGATION_RULES = ("fedavg", "uniform", "metropolis", "trimmed_mean")
 SYNC_MODES = ("sync", "semi_sync", "async")
@@ -160,12 +165,13 @@ def _optimization_candidates(
     topology: str,
     aggregation: str,
     sync_mode: str,
+    topologies: tuple[str, ...] = TOPOLOGIES,
 ) -> list[dict[str, Any]]:
     """One candidate per value of the swept dimension; the other settings stay fixed."""
     candidates: list[dict[str, Any]] = []
     for alpha in alphas:
         if dimension == "topology":
-            candidates += [{"topology": item, "alpha": alpha} for item in TOPOLOGIES]
+            candidates += [{"topology": item, "alpha": alpha} for item in topologies]
         elif dimension == "aggregation":
             candidates += [
                 {"topology": topology, "alpha": alpha, "aggregation": item, "sync_mode": sync_mode}
@@ -704,6 +710,7 @@ class TrainingCoordinator:
         sync_deadline_seconds: int | None = None,
         augmentation: str | None = None,
         senders: dict[str, list[str]] | None = None,
+        compression: str = "none",
     ) -> dict[str, Any]:
         """Start one decentralized training group.
 
@@ -711,6 +718,8 @@ class TrainingCoordinator:
         "learned" topology directly instead of probing for it, so experiments can
         train on any directed graph, for example one with a chosen in-degree.
         """
+        if compression not in WEIGHT_COMPRESSIONS:
+            raise ValueError(f"compression must be one of {', '.join(WEIGHT_COMPRESSIONS)}")
         if augmentation is not None and augmentation not in TRAINING_AUGMENTATIONS:
             raise ValueError(f"augmentation must be one of {', '.join(TRAINING_AUGMENTATIONS)}")
         if augmentation not in (None, "none") and dataset_name is None:
@@ -771,6 +780,8 @@ class TrainingCoordinator:
                 group["dataset_name"] = dataset_name
             if senders is not None:
                 group["learned_senders"] = senders
+            if compression != "none":
+                group["compression"] = compression
             self._groups.append(group)
             self._active_group_id = group_id
             self._stop.clear()
@@ -885,6 +896,7 @@ class TrainingCoordinator:
         seed_architectures: list[dict[str, Any]] | None = None,
         federated_rounds: int = 5,
         federated_epochs: int = 2,
+        compression: str = "none",
     ) -> dict[str, Any]:
         if not isinstance(dataset_name, str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", dataset_name
@@ -900,6 +912,8 @@ class TrainingCoordinator:
             raise ValueError(f"augmentation must be one of {', '.join(TRAINING_AUGMENTATIONS)}")
         if not 1 <= federated_rounds <= 20 or not 1 <= federated_epochs <= 5:
             raise ValueError("NAS federated check needs 1-20 rounds of 1-5 local epochs")
+        if compression not in WEIGHT_COMPRESSIONS:
+            raise ValueError(f"compression must be one of {', '.join(WEIGHT_COMPRESSIONS)}")
         seeds_checked = self._nas_seed_architectures(
             seed_architectures or [],
             dataset_name=dataset_name,
@@ -929,6 +943,7 @@ class TrainingCoordinator:
                 "seed_architectures": seeds_checked,
                 "federated_rounds": federated_rounds,
                 "federated_epochs": federated_epochs,
+                **({"compression": compression} if compression != "none" else {}),
                 "search_method": (
                     "single_candidate_smoke_test"
                     if smoke_test
@@ -1190,15 +1205,22 @@ class TrainingCoordinator:
         sync_mode: str = "sync",
         sync_deadline_seconds: int | None = None,
         architecture: str | dict[str, Any] | None = None,
+        topologies: tuple[str, ...] | None = None,
+        compression: str = "none",
     ) -> dict[str, Any]:
+        if compression not in WEIGHT_COMPRESSIONS:
+            raise ValueError(f"compression must be one of {', '.join(WEIGHT_COMPRESSIONS)}")
+        swept = tuple(topologies) if topologies else TOPOLOGIES
+        if len(set(swept)) != len(swept) or not 2 <= len(swept) <= 8 or not set(swept) <= {*TOPOLOGIES, *EXTRA_TOPOLOGIES}:
+            raise ValueError("topologies must be 2-8 distinct fixed topologies")
         if sync_deadline_seconds is not None and not 5 <= sync_deadline_seconds <= 7200:
             raise ValueError("sync_deadline_seconds must be between 5 and 7200")
         if augmentation not in TRAINING_AUGMENTATIONS:
             raise ValueError(f"augmentation must be one of {', '.join(TRAINING_AUGMENTATIONS)}")
         if dimension not in OPTIMIZATION_DIMENSIONS:
             raise ValueError(f"dimension must be one of {', '.join(OPTIMIZATION_DIMENSIONS)}")
-        if topology not in TOPOLOGIES:
-            raise ValueError(f"topology must be one of {', '.join(TOPOLOGIES)}")
+        if topology not in (*TOPOLOGIES, *EXTRA_TOPOLOGIES):
+            raise ValueError(f"topology must be one of {', '.join((*TOPOLOGIES, *EXTRA_TOPOLOGIES))}")
         if aggregation not in AGGREGATION_RULES:
             raise ValueError(f"aggregation must be one of {', '.join(AGGREGATION_RULES)}")
         if sync_mode not in SYNC_MODES:
@@ -1248,7 +1270,8 @@ class TrainingCoordinator:
                 "aggregation": aggregation,
                 "sync_mode": sync_mode,
                 "sync_deadline_seconds": sync_deadline_seconds,
-                "candidates": _optimization_candidates(dimension, alphas, topology, aggregation, sync_mode),
+                "candidates": _optimization_candidates(dimension, alphas, topology, aggregation, sync_mode, swept),
+                **({"compression": compression} if compression != "none" else {}),
                 "reward_config": self.reward_config.as_dict(),
                 "status": "running",
                 "started_at": time.time(),
@@ -1539,6 +1562,7 @@ class TrainingCoordinator:
                 "sync_mode": "sync",
                 "augmentation": group.get("augmentation", "none"),
                 "fresh_model": True,
+                **({"compression": group["compression"]} if group.get("compression") else {}),
             }
             run = {
                 "run_id": f"nas-federated-{index}-{uuid.uuid4().hex[:8]}",
@@ -1710,6 +1734,9 @@ class TrainingCoordinator:
             configuration["fresh_model"] = True
         if group.get("measure_peers"):
             configuration["measure_peers"] = True
+        if group.get("compression") and group["compression"] != "none":
+            # Only sent when used, so a worker without the option still serves every other run.
+            configuration["compression"] = group["compression"]
         self._parallel_workers(
             lambda worker: self._post(worker, "/v1/config", configuration)
         )

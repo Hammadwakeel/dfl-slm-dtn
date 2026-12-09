@@ -55,8 +55,10 @@ from app.services.supervisor_policy import (
     group_progress,
     is_custom_architecture,
     is_transient_failure,
+    COST_AWARE_SWEEP_TOPOLOGIES,
     mean_out_degree,
     new_state,
+    run_compression,
     parse_decision,
     policy_decision,
     prompt_state,
@@ -83,7 +85,7 @@ Dispatch = Callable[[dict[str, Any], str, str], dict[str, Any]]
 ModelCall = Callable[[list[dict[str, Any]], list[dict[str, Any]] | None], dict[str, Any]]
 
 
-SWEEPABLE_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star")
+SWEEPABLE_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential")
 
 
 def _sync_settings(goal: dict[str, Any], state: dict[str, Any], aggregation: str | None = None) -> dict[str, Any]:
@@ -826,7 +828,11 @@ class Supervisor:
                 "augmentation": run_augmentation(goal),
             }
             data = _unwrap_result(
-                self._dispatch({"action": "start_training", "parameters": parameters}, reason, run_id)
+                self._dispatch(
+                    {"action": "start_training", "parameters": {**parameters, **(run_compression(goal) if step != "baseline_training" else {})}},
+                    reason,
+                    run_id,
+                )
             ).get("data") or {}
             return _group_id(data), {
                 "topology": topology,
@@ -870,7 +876,11 @@ class Supervisor:
             }
             state["last_trained_architecture"] = checkpoint.get("architecture")
             data = _unwrap_result(
-                self._dispatch({"action": "start_training", "parameters": parameters}, reason, run_id)
+                self._dispatch(
+                    {"action": "start_training", "parameters": {**parameters, **(run_compression(goal) if step != "baseline_training" else {})}},
+                    reason,
+                    run_id,
+                )
             ).get("data") or {}
             return _group_id(data), {
                 "topology": topology,
@@ -914,6 +924,10 @@ class Supervisor:
             architecture = state.get("nas_architecture") or state.get("baseline_architecture")
             if isinstance(architecture, dict):
                 parameters["architecture"] = architecture
+            if goal.get("cost_aware"):
+                parameters.update(run_compression(goal))
+                if dimension == "topology":
+                    parameters["topologies"] = list(COST_AWARE_SWEEP_TOPOLOGIES)
             action = {"action": "optimize_topology", "parameters": parameters}
             data = _unwrap_result(self._dispatch(action, reason, run_id)).get("data") or {}
             return _group_id(data), {"dimension": dimension, "topology": topology}
@@ -1011,7 +1025,11 @@ class Supervisor:
                 parameters["senders"] = arguments["senders"]
             state["last_trained_architecture"] = architecture or state.get("baseline_architecture")
             data = _unwrap_result(
-                self._dispatch({"action": "start_training", "parameters": parameters}, reason, run_id)
+                self._dispatch(
+                    {"action": "start_training", "parameters": {**parameters, **(run_compression(goal) if step != "baseline_training" else {})}},
+                    reason,
+                    run_id,
+                )
             ).get("data") or {}
             key = config_key(architecture, topology)
             if key not in state["trained_configs"]:

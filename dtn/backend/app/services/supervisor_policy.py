@@ -26,7 +26,7 @@ DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist")
 # Native image size of each supported dataset (preprocessing must not resize them).
 DATASET_IMAGE_SIZES = {"mnist": 28, "cifar10": 32, "fashion_mnist": 28, "femnist": 28}
 DATASET_SPLITS = ("stratified", "dirichlet_a01", "dirichlet_a03", "dirichlet_a05", "dirichlet_a07", "dirichlet_a09")
-TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star", "learned")
+TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential", "learned")
 AGGREGATIONS = ("fedavg", "uniform", "metropolis", "trimmed_mean")
 SYNC_MODES = ("sync", "semi_sync", "async")
 FINISH_OUTCOMES = ("objective_achieved", "no_worthwhile_action", "blocked")
@@ -221,6 +221,20 @@ COST_AWARE_NAS_FEDERATED_ROUNDS = 2
 # Float32 weights, sent uncompressed in practice (measured: 129.9 KB per send of a
 # 32,794-parameter model).
 BYTES_PER_PARAMETER = 4.0
+# The cost-aware agent's trainings exchange int8 weights (development fix 3): 1 byte per
+# parameter plus one scale per tensor. Its topology sweep also measures the static
+# exponential graph (log2 n models per round), which the other arms' sweeps do not offer.
+COST_AWARE_COMPRESSION = "int8"
+COST_AWARE_BYTES_PER_PARAMETER = 1.0
+COST_AWARE_SWEEP_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "exponential", "mesh", "chain", "star")
+
+
+def run_compression(goal: dict[str, Any]) -> dict[str, str]:
+    """Peer-exchange encoding parameter of this goal's trainings (absent = float32)."""
+    if goal.get("cost_aware"):
+        return {"compression": COST_AWARE_COMPRESSION}
+    # Control runs: any arm may exchange int8 too (e.g. the complete graph with int8).
+    return {"compression": goal["compression"]} if goal.get("compression", "none") != "none" else {}
 # Seeded NAS finalists checked on a mesh (master NAS_FEDERATED_FINALISTS + the baseline seed).
 NAS_FINALISTS_CHECKED = 3
 SWEEP_CANDIDATES = {"optimize_topology": 5, "optimize_aggregation": 4, "optimize_sync": 3}
@@ -236,6 +250,7 @@ def mean_out_degree(topology: str | None, workers: int = 8) -> float:
         "chain": 2.0 * (n - 1) / n,
         "star": 2.0 * (n - 1) / n,
         "mesh": float(n - 1),
+        "exponential": float(max(1, (n - 1).bit_length())),
     }.get(str(topology), 2.0)
 
 
@@ -306,6 +321,7 @@ def nas_parameters(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, Any
         augmentation=run_augmentation(goal),
         federated_rounds=COST_AWARE_NAS_FEDERATED_ROUNDS if goal.get("cost_aware") else NAS_FEDERATED_ROUNDS,
         federated_epochs=NAS_FEDERATED_EPOCHS,
+        **run_compression(goal),
     )
     baseline = state.get("baseline_architecture")
     if is_custom_architecture(baseline):
@@ -1241,7 +1257,7 @@ def step_cost_estimates(goal: dict[str, Any], state: dict[str, Any], workers: in
     """
     architecture = tuning_architecture(state) or {}
     parameters = int(architecture.get("parameter_count") or 0) or 30000
-    model_mb = parameters * BYTES_PER_PARAMETER / 1e6
+    model_mb = parameters * (COST_AWARE_BYTES_PER_PARAMETER if goal.get("cost_aware") else BYTES_PER_PARAMETER) / 1e6
     rounds = int(goal["rounds"])
     topology = state.get("selected_topology") or goal["topology"]
     degree = mean_out_degree(topology, workers)
@@ -1258,11 +1274,12 @@ def step_cost_estimates(goal: dict[str, Any], state: dict[str, Any], workers: in
     }
     # Local search only: candidates train on each worker's own data, nothing is exchanged.
     estimates["run_hpo"] = {"comm_mb": measure_mb, "minutes": 5.0 + measure_min}
-    topology_degrees = sum(mean_out_degree(name, workers) for name in ("directed_ring", "bidirectional_ring", "mesh", "chain", "star"))
+    swept = COST_AWARE_SWEEP_TOPOLOGIES if goal.get("cost_aware") else ("directed_ring", "bidirectional_ring", "mesh", "chain", "star")
+    topology_degrees = sum(mean_out_degree(name, workers) for name in swept)
     estimates["optimize_topology"] = {
         # Its measurement trains the selected graph; mesh is the most expensive outcome.
         "comm_mb": sweep_rounds * workers * topology_degrees * model_mb + rounds * workers * mean_out_degree("mesh", workers) * model_mb,
-        "minutes": SWEEP_CANDIDATES["optimize_topology"] * sweep_rounds * per_round_s / 60.0 + measure_min,
+        "minutes": len(swept) * sweep_rounds * per_round_s / 60.0 + measure_min,
     }
     for sweep in ("optimize_aggregation", "optimize_sync"):
         estimates[sweep] = {

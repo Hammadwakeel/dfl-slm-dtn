@@ -64,6 +64,9 @@ class GoalRequest(BaseModel):
     # Cost-aware SLM agent (docs/cost-aware-plan.md): communication- and time-aware objective,
     # per-step cost estimates, early finish, cheaper screening, cost-aware ties and keep rule.
     cost_aware: bool = False
+    # Peer-exchange weight encoding of every training after the baseline (a control for the
+    # cost-aware agent's int8; cost_aware implies int8).
+    compression: Literal["none", "int8"] = "none"
     # Fair mode keeps a step's change when its measurement is at least the best
     # accuracy minus this tolerance. Set it from measured run-to-run noise; a negative
     # value keeps a change only when it gains at least that much.

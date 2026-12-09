@@ -74,9 +74,9 @@ def test_step_estimates_scale_with_the_graph_degree() -> None:
     ring = step_cost_estimates(goal, state)["run_hpo"]["comm_mb"]
     state["selected_topology"] = "mesh"
     mesh = step_cost_estimates(goal, state)["run_hpo"]["comm_mb"]
-    assert mesh == pytest.approx(7 * ring, rel=0.01)
-    # 5 rounds x 8 workers x 1 send x 0.131 MB on the directed ring.
-    assert ring == pytest.approx(5 * 8 * 32794 * 4 / 1e6, abs=0.1)
+    assert mesh == pytest.approx(7 * ring, rel=0.03)  # estimates are rounded to 0.1 MB
+    # 5 rounds x 8 workers x 1 send x 0.033 MB (int8) on the directed ring.
+    assert ring == pytest.approx(5 * 8 * 32794 * 1 / 1e6, abs=0.1)  # int8: 1 byte per parameter
     assert mean_out_degree("star") == pytest.approx(1.75) and mean_out_degree("mesh") == 7
 
 
@@ -142,3 +142,37 @@ def test_the_cost_aware_agent_skips_the_aggregation_sweep_on_a_complete_graph() 
     assert "optimize_aggregation" not in allowed_steps(default_goal(**FAIR, cost_aware=True), state)
     state["selected_topology"] = "bidirectional_ring"
     assert "optimize_aggregation" in allowed_steps(default_goal(**FAIR, cost_aware=True), state)
+
+
+def test_cost_aware_trainings_send_int8_and_sweep_the_exponential_graph(sessions) -> None:  # noqa: F811
+    cluster = NearTieTopologyCluster()
+    slm = FakeSLM([
+        tool_call("optimize_topology", {}, "Compare peer topologies."),
+        tool_call("finish_workflow", {"outcome": "no_worthwhile_action", "summary": "Done."}, "Done."),
+    ])
+    supervisor = make_supervisor(sessions, cluster, slm)
+    run = supervisor.create_run(default_goal(**FAIR, cost_aware=True))
+    run_until_done(supervisor, run["id"], ticks=160)
+    trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
+    # The baseline stays float32 (the reference every arm shares); every later training is int8.
+    assert "compression" not in trainings[0]
+    assert trainings[1:] and all(t["compression"] == "int8" for t in trainings[1:])
+    sweep = next(a["parameters"] for a in cluster.actions if a["action"] == "optimize_topology")
+    assert sweep["compression"] == "int8" and "exponential" in sweep["topologies"]
+    assert mean_out_degree("exponential") == 3
+
+
+def test_plain_runs_send_float32_and_sweep_the_five_fixed_graphs(sessions) -> None:  # noqa: F811
+    cluster = NearTieTopologyCluster()
+    slm = FakeSLM([
+        tool_call("optimize_topology", {}, "Compare peer topologies."),
+        tool_call("finish_workflow", {"outcome": "no_worthwhile_action", "summary": "Done."}, "Done."),
+    ])
+    supervisor = make_supervisor(sessions, cluster, slm)
+    run = supervisor.create_run(default_goal(**FAIR))
+    run_until_done(supervisor, run["id"], ticks=160)
+    assert all("compression" not in a["parameters"] for a in cluster.actions if a["action"] in {"start_training", "optimize_topology"})
+    sweep = next(a["parameters"] for a in cluster.actions if a["action"] == "optimize_topology")
+    assert "topologies" not in sweep
+    assert "compression" not in nas_parameters(default_goal(**FAIR), _state_after_baseline())
+    assert nas_parameters(default_goal(**FAIR, cost_aware=True), _state_after_baseline())["compression"] == "int8"

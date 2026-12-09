@@ -339,7 +339,8 @@
                     "uniqueItems": true,
                     "items": {"type": "string", "minLength": 1, "maxLength": 64}
                   }
-                }
+                },
+                "compression": {"enum": ["none", "int8"], "description": "Peer-exchange weight encoding: float32 (none) or per-tensor int8."}
               },
               "required": ["rounds", "epochs", "dataset_name"],
               "additionalProperties": false
@@ -380,6 +381,7 @@
                     "mesh",
                     "chain",
                     "star",
+                    "exponential",
                     "learned"
                   ]
                 }
@@ -421,11 +423,13 @@
                 "dataset_name": {"type": "string", "enum": ["mnist", "cifar10", "fashion_mnist", "femnist"]},
                 "augmentation": {"enum": ["none", "flip_shift"]},
                 "dimension": {"enum": ["topology", "aggregation", "sync"]},
-                "topology": {"enum": ["directed_ring", "bidirectional_ring", "mesh", "chain", "star"]},
+                "topology": {"enum": ["directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential"]},
                 "aggregation": {"enum": ["fedavg", "uniform", "metropolis", "trimmed_mean"]},
                 "sync_mode": {"enum": ["sync", "semi_sync", "async"]},
                 "sync_deadline_seconds": {"type": "integer", "minimum": 5, "maximum": 7200},
-                "architecture": {"$ref": "#/$defs/modelArchitecture", "description": "Train every candidate with this model design instead of the fixed sweep CNN."}
+                "architecture": {"$ref": "#/$defs/modelArchitecture", "description": "Train every candidate with this model design instead of the fixed sweep CNN."},
+                "topologies": {"type": "array", "minItems": 2, "maxItems": 8, "uniqueItems": true, "items": {"enum": ["directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential"]}, "description": "Topology candidates of a topology sweep (default: the five fixed topologies)."},
+                "compression": {"enum": ["none", "int8"], "description": "Peer-exchange weight encoding: float32 (none) or per-tensor int8."}
               },
               "additionalProperties": false
             }
@@ -507,7 +511,8 @@
                   "items": {"$ref": "#/$defs/modelArchitecture"}
                 },
                 "federated_rounds": {"type": "integer", "minimum": 1, "maximum": 20},
-                "federated_epochs": {"type": "integer", "minimum": 1, "maximum": 5}
+                "federated_epochs": {"type": "integer", "minimum": 1, "maximum": 5},
+                "compression": {"enum": ["none", "int8"], "description": "Peer-exchange weight encoding: float32 (none) or per-tensor int8."}
               },
               "required": ["enabled"],
               "additionalProperties": false

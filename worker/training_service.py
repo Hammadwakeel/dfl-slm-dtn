@@ -75,7 +75,13 @@ LATEST_MODEL_WEIGHTS = "latest_model.npz"
 GLOBAL_VALIDATION_FILE = "global_validation.npz"
 MAX_GLOBAL_VALIDATION_ROWS = 5000
 # "learned" uses an explicit receiver -> senders map chosen by APG topology learning.
-TRAINING_TOPOLOGIES = frozenset({"ring", "directed_ring", "bidirectional_ring", "mesh", "chain", "star", "learned"})
+TRAINING_TOPOLOGIES = frozenset(
+    {"ring", "directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential", "learned"}
+)
+# Peer-exchange weight encodings: float32 as trained, or per-tensor symmetric int8 (4x fewer bytes).
+WEIGHT_COMPRESSIONS = ("none", "int8")
+# Tensors smaller than this (biases, normalization scales) are always sent as float32.
+INT8_MIN_TENSOR_SIZE = 64
 LATEST_MODEL_METADATA = "latest_model.json"
 RUN_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 MAX_WEIGHT_BYTES = MAX_MODEL_WEIGHT_BYTES
@@ -233,6 +239,10 @@ def topology_neighbours(
         )
     if topology == "mesh":
         return mesh_neighbours(node_id, ordered)
+    if topology == "exponential":
+        # Static exponential graph (Ying et al., NeurIPS 2021): send to the peers 1, 2, 4, ...
+        # places ahead on the ring; log2(n) models per round instead of n - 1 on the mesh.
+        return tuple(sorted({ordered[(index + offset) % len(ordered)] for offset in _exponential_offsets(len(ordered))}))
     if topology == "chain":
         return tuple(
             ordered[peer_index]
@@ -271,6 +281,14 @@ def _validate_learned_senders(raw: Any) -> dict[str, tuple[str, ...]]:
     return senders_map
 
 
+def _exponential_offsets(count: int) -> tuple[int, ...]:
+    offsets, step = [], 1
+    while step < count:
+        offsets.append(step)
+        step *= 2
+    return tuple(offsets)
+
+
 def topology_senders(
     node_id: str,
     worker_ids: tuple[str, ...],
@@ -279,6 +297,12 @@ def topology_senders(
     if topology in {"ring", "directed_ring"}:
         ordered = tuple(sorted(worker_ids))
         return (ordered[(ordered.index(node_id) - 1) % len(ordered)],)
+    if topology == "exponential":
+        ordered = tuple(sorted(worker_ids))
+        if node_id not in ordered:
+            raise ValueError("The exponential topology requires a configured worker")
+        index = ordered.index(node_id)
+        return tuple(sorted({ordered[(index - offset) % len(ordered)] for offset in _exponential_offsets(len(ordered))}))
     return topology_neighbours(node_id, worker_ids, topology)
 
 
@@ -871,9 +895,22 @@ def _load_installed_dataset_initial_model(
     return model, architecture
 
 
-def serialize_weights(weights: list[np.ndarray]) -> bytes:
+def serialize_weights(weights: list[np.ndarray], compression: str = "none") -> bytes:
+    """NPZ of the weights; ``int8`` stores each large float32 tensor as int8 plus one scale."""
+    if compression not in WEIGHT_COMPRESSIONS:
+        raise ValueError(f"compression must be one of {', '.join(WEIGHT_COMPRESSIONS)}")
+    arrays: dict[str, np.ndarray] = {}
+    for index, value in enumerate(weights):
+        array = np.asarray(value)
+        if compression == "int8" and array.dtype == np.float32 and array.size >= INT8_MIN_TENSOR_SIZE:
+            peak = float(np.max(np.abs(array))) if array.size else 0.0
+            scale = peak / 127.0 if peak > 0 and np.isfinite(peak) else 1.0
+            arrays[f"q{index}"] = np.clip(np.rint(array / scale), -127, 127).astype(np.int8)
+            arrays[f"s{index}"] = np.asarray(scale, dtype=np.float32)
+        else:
+            arrays[f"weight_{index}"] = array
     buffer = io.BytesIO()
-    np.savez_compressed(buffer, **{f"weight_{index}": value for index, value in enumerate(weights)})
+    np.savez_compressed(buffer, **arrays)
     payload = buffer.getvalue()
     if len(payload) > MAX_WEIGHT_BYTES:
         raise ValueError("Serialized model weights exceed the configured transfer limit")
@@ -884,10 +921,28 @@ def deserialize_weights(payload: bytes) -> list[np.ndarray]:
     if not payload or len(payload) > MAX_WEIGHT_BYTES:
         raise ValueError("Model weight payload has an invalid size")
     with np.load(io.BytesIO(payload), allow_pickle=False) as archive:
-        keys = sorted(archive.files, key=lambda key: int(key.removeprefix("weight_")))
-        if not keys or keys != [f"weight_{index}" for index in range(len(keys))]:
+        files = set(archive.files)
+        plain = {int(key[7:]) for key in files if re.fullmatch(r"weight_\d+", key)}
+        quantized = {int(key[1:]) for key in files if re.fullmatch(r"q\d+", key)}
+        scales = {int(key[1:]) for key in files if re.fullmatch(r"s\d+", key)}
+        count = len(plain) + len(quantized)
+        if (
+            not count
+            or plain & quantized
+            or scales != quantized
+            or plain | quantized != set(range(count))
+            or len(files) != len(plain) + 2 * len(quantized)
+        ):
             raise ValueError("Model weight payload has an unexpected structure")
-        weights = [np.asarray(archive[key]) for key in keys]
+        weights = []
+        for index in range(count):
+            if index in plain:
+                weights.append(np.asarray(archive[f"weight_{index}"]))
+                continue
+            values, scale = np.asarray(archive[f"q{index}"]), np.asarray(archive[f"s{index}"])
+            if values.dtype != np.int8 or scale.shape != () or scale.dtype != np.float32 or not np.isfinite(scale):
+                raise ValueError("Model weight payload has an invalid int8 tensor")
+            weights.append(values.astype(np.float32) * np.float32(scale))
     if any(array.dtype.kind not in "fiu" or array.nbytes > MAX_WEIGHT_BYTES for array in weights):
         raise ValueError("Model weight payload contains invalid arrays")
     return weights
@@ -1023,6 +1078,7 @@ class WorkerTrainer:
         self._topology = "ring"
         self._architecture = architecture_spec(FIXED_ARCHITECTURE)
         self._aggregation = "fedavg"
+        self._compression = "none"
         self._sync_mode = "sync"
         self._sync_deadline_seconds: float | None = None
         self._min_peers = 1
@@ -1331,7 +1387,10 @@ class WorkerTrainer:
         measure_peers: bool = False,
         augmentation: str | None = None,
         fresh_model: bool = False,
+        compression: str = "none",
     ) -> dict[str, Any]:
+        if compression not in WEIGHT_COMPRESSIONS:
+            raise ValueError(f"compression must be one of {', '.join(WEIGHT_COMPRESSIONS)}")
         if not isinstance(measure_peers, bool):
             raise ValueError("measure_peers must be a boolean")
         if not isinstance(fresh_model, bool):
@@ -1430,6 +1489,7 @@ class WorkerTrainer:
             self._measure_peers = measure_peers
             self._augmentation = augmentation
             self._fresh_model = fresh_model
+            self._compression = compression
         return {
             "rounds": rounds,
             "epochs": epochs,
@@ -1446,6 +1506,7 @@ class WorkerTrainer:
             "measure_peers": measure_peers,
             "augmentation": augmentation,
             "fresh_model": fresh_model,
+            "compression": compression,
         }
 
     def _measure_peer_models(
@@ -1936,7 +1997,9 @@ class WorkerTrainer:
             with self._lock:
                 self._active_phase = "peer_exchange"
             local_weights = [np.asarray(item) for item in model.get_weights()]
-            payload = serialize_weights(local_weights)
+            with self._lock:
+                compression = self._compression
+            payload = serialize_weights(local_weights, compression)
             local_signature = model_signature(local_weights)
             sent_bytes = 0
             exchange_started = time.perf_counter()
@@ -2498,6 +2561,7 @@ def make_handler(config: WorkerConfig, trainer: WorkerTrainer) -> type[BaseHTTPR
                     measure_peers=payload.get("measure_peers", False),
                     augmentation=payload.get("augmentation"),
                     fresh_model=payload.get("fresh_model", False),
+                    compression=payload.get("compression", "none"),
                 )
             except RuntimeError as error:
                 self._send_json(HTTPStatus.CONFLICT, {"error": str(error)})

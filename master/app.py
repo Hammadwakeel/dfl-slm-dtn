@@ -842,6 +842,7 @@ def _execute_action(
                             "seed_architectures",
                             "federated_rounds",
                             "federated_epochs",
+                            "compression",
                         )
                         if key in parameters
                     },
@@ -880,6 +881,7 @@ def _execute_action(
                         else {}
                     ),
                     **({"senders": parameters["senders"]} if "senders" in parameters else {}),
+                    **({"compression": parameters["compression"]} if "compression" in parameters else {}),
                 ),
             }
         if name == "stop_training":
@@ -920,6 +922,8 @@ def _execute_action(
                         if "architecture" in parameters
                         else {}
                     ),
+                    **({"topologies": tuple(parameters["topologies"])} if "topologies" in parameters else {}),
+                    **({"compression": parameters["compression"]} if "compression" in parameters else {}),
                 ),
             }
         if name in {"get_results", "suggest_next_action"}:

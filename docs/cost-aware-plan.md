@@ -116,6 +116,53 @@ inspected.
 - **Runs:** the 9 runs are made with this code. Iteration 1 is reported as a development run and is not
   pooled with them.
 
+**Iteration 2** (commit ec51d57, fix 2) ran FEMNIST seed 17 (tag `-dev2`). Only validation and cost were
+inspected.
+
+| Metric | Iteration 2 | SLM agent, same cell | Complete graph, same cell |
+|---|---:|---:|---:|
+| Data sent | 0.79 GB | 1.89 GB | 0.36 GB |
+| Wall-clock | 56.5 min | 63.1 min | 26.4 min |
+| Peer waiting | 47.6 worker-min | 75.0 worker-min | — |
+| Best validation | 0.8316 | 0.8356 | 0.8138 |
+
+- **Steps:** NAS (kept), HPO (lr 3e-3, reverted), topology (mesh, kept).
+- **Where the data went:** each 15-round mesh training of the 133k-parameter NAS model sends 0.42 GB. That is
+  more than a whole complete-graph run.
+- **The operator's goal (2026-12-09):** the lowest cost of all arms with the highest accuracy. The bytes per
+  message must shrink.
+- **Stopped:** the Fashion-MNIST seed-17 run of iteration 2, during its NAS measurement.
+
+**Fix 3.** The cost-aware agent's trainings exchange compressed weights over a sparser graph.
+
+1. **int8 weights.** Every training after the baseline, every sweep candidate and the NAS finalist check
+   exchange weights in per-tensor symmetric int8.
+   - Each float32 tensor of 64 or more values is sent as int8 plus one float32 scale, about 4× fewer bytes.
+     Smaller tensors stay float32.
+   - The receiver restores float32 before aggregating, and its own model stays float32.
+   - The baseline training stays float32, so the initial model every arm is measured against is unchanged.
+2. **Exponential graph.** The topology sweep also measures the static exponential graph (Ying et al.,
+   NeurIPS 2021): worker i sends to workers i+1, i+2 and i+4 (mod 8). That is 3 models per round instead of
+   7 on the mesh.
+   - With rule 5 above (a near-tie goes to the cheaper graph), the exponential graph replaces the mesh
+     whenever its validation accuracy is within 0.005 of the mesh's.
+
+**Not done: a NAS size cap.** It was considered and dropped on validation evidence:
+- **It costs accuracy.** In iteration 1, the NAS candidates no larger than the baseline reached 0.26–0.28
+  search accuracy, against 0.41 for the 133k model.
+- **It is not needed for cost.** With int8 and the exponential graph, the 133k model sends about
+  133k × 1 B × 3 ≈ 0.4 MB per worker per round. The baseline model on the complete graph sends about
+  35.5k × 4 B × 7 ≈ 1.0 MB.
+
+**Fairness.**
+- **Only the cost-aware agent has these two options.** The literature arms exchange float32 on their
+  published topologies.
+- **The report separates the two sources of saving:**
+  - **Bytes per message:** saved by int8.
+  - **Messages and steps:** saved by the agent's choices.
+- **Planned control run:** the complete graph with int8 (FEMNIST seed 17), as a check of how much int8
+  alone gives a baseline.
+
 ## Analysis (fixed now)
 
 The comparison set is unchanged:

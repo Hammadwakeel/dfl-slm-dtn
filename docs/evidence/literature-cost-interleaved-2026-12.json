@@ -1,0 +1,1184 @@
+{
+ "tag": "interleaved-2026-12",
+ "datasets": {
+  "mnist": {
+   "base": [
+    {
+     "seed": 17,
+     "run_id": "1c7eb44a-cdc4-4890-957e-7e3f1fbabdd5",
+     "groups": 7,
+     "best_group": "mesh-1796725684-e10cbe",
+     "comm_gb": 1.249530823,
+     "wait_worker_min": 67.86525,
+     "wall_min": 47.33199453333334,
+     "sel_mb_per_worker_round": 3.3982254249999997,
+     "sel_wait_s_per_worker_round": 7.84545,
+     "sel_round_s": 21.1352,
+     "params": 129770
+    },
+    {
+     "seed": 42,
+     "run_id": "ad0fd277-100d-401e-b690-ebac4ca87484",
+     "groups": 7,
+     "best_group": "mesh-1796728840-d4d91c",
+     "comm_gb": 0.411746632,
+     "wait_worker_min": 154.6565,
+     "wall_min": 77.61167341666666,
+     "sel_mb_per_worker_round": 0.909999125,
+     "sel_wait_s_per_worker_round": 23.515175,
+     "sel_round_s": 56.6278,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "941d43f5-d8b9-4515-80ec-3a80c4764b36",
+     "groups": 7,
+     "best_group": "mesh-1796733128-f14b6d",
+     "comm_gb": 0.290662254,
+     "wait_worker_min": 57.55864999999999,
+     "wall_min": 45.35621581666667,
+     "sel_mb_per_worker_round": 0.619047625,
+     "sel_wait_s_per_worker_round": 6.648925,
+     "sel_round_s": 21.9546,
+     "params": 22682
+    }
+   ],
+   "topo_complete": [
+    {
+     "seed": 17,
+     "run_id": "2fec9aec-95c1-43ad-a8fb-005b81873836",
+     "groups": 4,
+     "best_group": "mesh-1796649988-ad7783",
+     "comm_gb": 0.114397538,
+     "wait_worker_min": 30.795816666666664,
+     "wall_min": 20.07088816666667,
+     "sel_mb_per_worker_round": 0.9112010250000001,
+     "sel_wait_s_per_worker_round": 6.781000000000001,
+     "sel_round_s": 25.4172,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "7385803c-1f35-49a9-bf62-ad7b6ab2cde9",
+     "groups": 4,
+     "best_group": "mesh-1796660942-09e2d0",
+     "comm_gb": 0.114424546,
+     "wait_worker_min": 34.05825,
+     "wall_min": 20.56345875,
+     "sel_mb_per_worker_round": 0.9113203750000001,
+     "sel_wait_s_per_worker_round": 7.736875,
+     "sel_round_s": 26.8108,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "a9103370-7211-4567-a33a-575ef32f437f",
+     "groups": 4,
+     "best_group": "mesh-1796685419-bc4fb2",
+     "comm_gb": 0.114418928,
+     "wait_worker_min": 41.071866666666665,
+     "wall_min": 22.3531353,
+     "sel_mb_per_worker_round": 0.91198485,
+     "sel_wait_s_per_worker_round": 19.845225,
+     "sel_round_s": 52.0884,
+     "params": 32794
+    }
+   ],
+   "maestro_llm": [
+    {
+     "seed": 17,
+     "run_id": "63d0c590-238a-42ec-a517-89f36c449668",
+     "groups": 4,
+     "best_group": "mesh-1796641381-a2000e",
+     "comm_gb": 0.114464851,
+     "wait_worker_min": 28.486383333333333,
+     "wall_min": 27.020445816666665,
+     "sel_mb_per_worker_round": 0.91105,
+     "sel_wait_s_per_worker_round": 8.556725,
+     "sel_round_s": 27.6824,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "88652cf1-8852-45a9-9694-10c45c365e53",
+     "groups": 4,
+     "best_group": "mesh-1796670220-732236",
+     "comm_gb": 0.114440144,
+     "wait_worker_min": 38.90976666666667,
+     "wall_min": 29.41681895,
+     "sel_mb_per_worker_round": 0.9098885250000001,
+     "sel_wait_s_per_worker_round": 22.462,
+     "sel_round_s": 54.743399999999994,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "1e03f03d-7049-4c74-946d-105a59db2add",
+     "groups": 4,
+     "best_group": "mesh-1796677487-0a3714",
+     "comm_gb": 0.114461649,
+     "wait_worker_min": 22.896333333333338,
+     "wall_min": 22.849501983333333,
+     "sel_mb_per_worker_round": 0.9111252499999999,
+     "sel_wait_s_per_worker_round": 7.1432,
+     "sel_round_s": 25.312,
+     "params": 32794
+    }
+   ],
+   "hyperband": [
+    {
+     "seed": 17,
+     "run_id": "9d7c540f-af5f-433e-ae25-222b1168343a",
+     "groups": 10,
+     "best_group": "mesh-1796647378-17fc32",
+     "comm_gb": 0.079533219,
+     "wait_worker_min": 36.715050000000005,
+     "wall_min": 30.185401483333333,
+     "sel_mb_per_worker_round": 0.90971475,
+     "sel_wait_s_per_worker_round": 21.885849999999998,
+     "sel_round_s": 54.038599999999995,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "0aa5145c-e9b1-4632-b4f5-0bad5e0114f9",
+     "groups": 10,
+     "best_group": "mesh-1796664251-e27e96",
+     "comm_gb": 0.085504718,
+     "wait_worker_min": 37.0616,
+     "wall_min": 29.969727883333334,
+     "sel_mb_per_worker_round": 0.9094354499999999,
+     "sel_wait_s_per_worker_round": 23.037075,
+     "sel_round_s": 55.8984,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "6a8055ff-3b6a-46f0-98a3-c6598c6af5d3",
+     "groups": 10,
+     "best_group": "bidirectional_ring-1796682737-35c36f",
+     "comm_gb": 0.051189754,
+     "wait_worker_min": 31.5776,
+     "wall_min": 27.554719733333332,
+     "sel_mb_per_worker_round": 0.25973615,
+     "sel_wait_s_per_worker_round": 15.89095,
+     "sel_round_s": 51.5884,
+     "params": 32794
+    }
+   ],
+   "config_random": [
+    {
+     "seed": 17,
+     "run_id": "985596d5-181a-432a-8719-c7b5ccf09736",
+     "groups": 4,
+     "best_group": "directed_ring-1796644860-2f7b83",
+     "comm_gb": 0.033772918,
+     "wait_worker_min": 12.021116666666668,
+     "wall_min": 20.065707850000003,
+     "sel_mb_per_worker_round": 0.129989775,
+     "sel_wait_s_per_worker_round": 11.265775,
+     "sel_round_s": 54.989200000000004,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "1ec23441-f456-4106-925d-2be934848e48",
+     "groups": 4,
+     "best_group": "chain-1796665120-6fab5e",
+     "comm_gb": 0.028621026,
+     "wait_worker_min": 28.3158,
+     "wall_min": 25.516811399999998,
+     "sel_mb_per_worker_round": 0.22734825,
+     "sel_wait_s_per_worker_round": 16.81275,
+     "sel_round_s": 56.363,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "7f7689ea-cad9-4d46-9e09-fc0560346ea0",
+     "groups": 4,
+     "best_group": "mesh-1796680887-becc05",
+     "comm_gb": 0.059896359,
+     "wait_worker_min": 26.026683333333335,
+     "wall_min": 19.473975900000003,
+     "sel_mb_per_worker_round": 0.9121608999999999,
+     "sel_wait_s_per_worker_round": 17.79655,
+     "sel_round_s": 50.0728,
+     "params": 32794
+    }
+   ],
+   "topo_ring": [
+    {
+     "seed": 17,
+     "run_id": "cc1cdffe-f903-43b9-b4d3-0b7ad3f738ea",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796648325-e803f1",
+     "comm_gb": 0.036401303,
+     "wait_worker_min": 34.84845,
+     "wall_min": 22.886538566666665,
+     "sel_mb_per_worker_round": 0.2599401,
+     "sel_wait_s_per_worker_round": 17.839475,
+     "sel_round_s": 55.5644,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "3683af15-2956-4371-90df-b6e4ac6f98be",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796662406-6094a3",
+     "comm_gb": 0.036410775,
+     "wait_worker_min": 39.52645,
+     "wall_min": 23.437170700000003,
+     "sel_mb_per_worker_round": 0.25984385000000004,
+     "sel_wait_s_per_worker_round": 20.151,
+     "sel_round_s": 57.916,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "5c5d8682-3477-4d59-b91d-10135b2b19d9",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796683596-0e626f",
+     "comm_gb": 0.036410436,
+     "wait_worker_min": 33.372283333333336,
+     "wall_min": 21.459233666666666,
+     "sel_mb_per_worker_round": 0.25992005,
+     "sel_wait_s_per_worker_round": 16.290074999999998,
+     "sel_round_s": 51.8688,
+     "params": 32794
+    }
+   ],
+   "bo_tpe": [
+    {
+     "seed": 17,
+     "run_id": "9969297b-40b5-48c3-9d1e-5046330b4541",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796644264-70ea03",
+     "comm_gb": 0.035071001,
+     "wait_worker_min": 42.292966666666665,
+     "wall_min": 25.04905163333333,
+     "sel_mb_per_worker_round": 0.25975705,
+     "sel_wait_s_per_worker_round": 17.09855,
+     "sel_round_s": 53.977599999999995,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "059fbad2-145c-4b55-8f94-b1fcb80ffa4b",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796666665-553889",
+     "comm_gb": 0.036421239,
+     "wait_worker_min": 31.662033333333337,
+     "wall_min": 22.35471455,
+     "sel_mb_per_worker_round": 0.2600032,
+     "sel_wait_s_per_worker_round": 17.456225,
+     "sel_round_s": 58.130399999999995,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "b358ae17-40f2-4a39-b9d7-c22e9b5072ba",
+     "groups": 4,
+     "best_group": "star-1796679601-3f5f47",
+     "comm_gb": 0.032525458,
+     "wait_worker_min": 25.47348333333333,
+     "wall_min": 18.120345733333334,
+     "sel_mb_per_worker_round": 0.2279274,
+     "sel_wait_s_per_worker_round": 8.6111,
+     "sel_round_s": 25.223,
+     "params": 32794
+    }
+   ],
+   "maestro_rules": [
+    {
+     "seed": 17,
+     "run_id": "dc6486a7-892b-4613-afad-307adb89bd75",
+     "groups": 4,
+     "best_group": "directed_ring-1796641850-d6f08d",
+     "comm_gb": 0.03249512,
+     "wait_worker_min": 37.067616666666666,
+     "wall_min": 23.46110613333333,
+     "sel_mb_per_worker_round": 0.129988375,
+     "sel_wait_s_per_worker_round": 10.99555,
+     "sel_round_s": 54.129200000000004,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "82f69a84-5784-46ab-99e8-32015822dff0",
+     "groups": 4,
+     "best_group": "star-1796668395-c8d4be",
+     "comm_gb": 0.032505276,
+     "wait_worker_min": 29.534949999999995,
+     "wall_min": 20.52367545,
+     "sel_mb_per_worker_round": 0.22783712500000003,
+     "sel_wait_s_per_worker_round": 6.853149999999999,
+     "sel_round_s": 27.419600000000003,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "c16d77d0-372a-45b1-bf99-57703240baba",
+     "groups": 4,
+     "best_group": "star-1796678720-1811ee",
+     "comm_gb": 0.032516805,
+     "wait_worker_min": 40.85408333333333,
+     "wall_min": 22.608940616666665,
+     "sel_mb_per_worker_round": 0.22815884999999997,
+     "sel_wait_s_per_worker_round": 19.569025,
+     "sel_round_s": 50.072,
+     "params": 32794
+    }
+   ],
+   "fedprox": [
+    {
+     "seed": 17,
+     "run_id": "f4a14482-94bf-4922-8abb-9ae97a90cca4",
+     "groups": 4,
+     "best_group": "directed_ring-1796657433-b3953d",
+     "comm_gb": 0.020802868,
+     "wait_worker_min": 36.946000000000005,
+     "wall_min": 28.833177116666665,
+     "sel_mb_per_worker_round": 0.1302272,
+     "sel_wait_s_per_worker_round": 11.643425,
+     "sel_round_s": 55.528600000000004,
+     "params": 32794
+    },
+    {
+     "seed": 42,
+     "run_id": "7fe13cb3-580d-4d43-9ebf-10b7c09419d9",
+     "groups": 4,
+     "best_group": "directed_ring-1796658644-533969",
+     "comm_gb": 0.020796232,
+     "wait_worker_min": 44.31458333333333,
+     "wall_min": 32.62270926666667,
+     "sel_mb_per_worker_round": 0.130010075,
+     "sel_wait_s_per_worker_round": 22.574925,
+     "sel_round_s": 102.87519999999999,
+     "params": 32794
+    },
+    {
+     "seed": 2026,
+     "run_id": "79dad73a-1d6a-4542-8e9f-b41f6b5b50d5",
+     "groups": 4,
+     "best_group": "directed_ring-1796686304-9643c8",
+     "comm_gb": 0.020792242,
+     "wait_worker_min": 46.54118333333333,
+     "wall_min": 30.959627466666667,
+     "sel_mb_per_worker_round": 0.12999985,
+     "sel_wait_s_per_worker_round": 22.685850000000002,
+     "sel_round_s": 91.8484,
+     "params": 32794
+    }
+   ]
+  },
+  "fashion_mnist": {
+   "base": [
+    {
+     "seed": 17,
+     "run_id": "d33aa794-ff27-4f4a-a8fe-7858bd84c21b",
+     "groups": 7,
+     "best_group": "mesh-1796736170-76a3af",
+     "comm_gb": 1.538009551,
+     "wait_worker_min": 45.33605000000001,
+     "wall_min": 50.2499632,
+     "sel_mb_per_worker_round": 3.3953587499999998,
+     "sel_wait_s_per_worker_round": 4.73665,
+     "sel_round_s": 23.6866,
+     "params": 129770
+    },
+    {
+     "seed": 42,
+     "run_id": "13ff3a0f-9846-4dc9-8f7e-049b6d5e88f8",
+     "groups": 7,
+     "best_group": "mesh-1796739056-4473c5",
+     "comm_gb": 0.437598067,
+     "wait_worker_min": 52.10216666666667,
+     "wall_min": 46.713063616666666,
+     "sel_mb_per_worker_round": 0.771277675,
+     "sel_wait_s_per_worker_round": 5.2346875,
+     "sel_round_s": 22.0701,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "660a3d86-5f34-45f3-9e03-4c2165963dbb",
+     "groups": 7,
+     "best_group": "mesh-1796741959-27243d",
+     "comm_gb": 0.324535416,
+     "wait_worker_min": 114.91406666666667,
+     "wall_min": 67.93993326666667,
+     "sel_mb_per_worker_round": 0.6201491625,
+     "sel_wait_s_per_worker_round": 10.586974999999999,
+     "sel_round_s": 33.589800000000004,
+     "params": 22682
+    }
+   ],
+   "topo_complete": [
+    {
+     "seed": 17,
+     "run_id": "c9398b95-e64b-4181-9ea9-10ca4e2bdff3",
+     "groups": 4,
+     "best_group": "mesh-1796697916-d13c3c",
+     "comm_gb": 0.193786138,
+     "wait_worker_min": 18.996000000000002,
+     "wall_min": 16.897782366666668,
+     "sel_mb_per_worker_round": 0.7713465375,
+     "sel_wait_s_per_worker_round": 4.2301875,
+     "sel_round_s": 20.9361,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "469e9628-4d4d-40f4-811b-357d8068d09f",
+     "groups": 4,
+     "best_group": "mesh-1796702304-52155b",
+     "comm_gb": 0.193712064,
+     "wait_worker_min": 26.610283333333328,
+     "wall_min": 20.605931833333333,
+     "sel_mb_per_worker_round": 0.77129395,
+     "sel_wait_s_per_worker_round": 6.038349999999999,
+     "sel_round_s": 22.917099999999998,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "c25651f9-fc93-4a04-ab5f-7ad1cf67fdf8",
+     "groups": 4,
+     "best_group": "mesh-1796752209-0d18cb",
+     "comm_gb": 0.193751482,
+     "wait_worker_min": 50.861566666666675,
+     "wall_min": 21.095842366666666,
+     "sel_mb_per_worker_round": 0.7714546875,
+     "sel_wait_s_per_worker_round": 11.7014625,
+     "sel_round_s": 28.130599999999998,
+     "params": 28810
+    }
+   ],
+   "maestro_llm": [
+    {
+     "seed": 17,
+     "run_id": "2841559e-239d-4db8-b4ca-4fa1d1ef4375",
+     "groups": 4,
+     "best_group": "mesh-1796691819-bae6e2",
+     "comm_gb": 0.193751684,
+     "wait_worker_min": 15.018183333333333,
+     "wall_min": 22.6061055,
+     "sel_mb_per_worker_round": 0.770591325,
+     "sel_wait_s_per_worker_round": 2.548975,
+     "sel_round_s": 13.4284,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "0061ff4e-7762-43e8-a726-2569cb70482e",
+     "groups": 4,
+     "best_group": "mesh-1796709655-b00870",
+     "comm_gb": 0.193799571,
+     "wait_worker_min": 20.301099999999998,
+     "wall_min": 20.645384383333333,
+     "sel_mb_per_worker_round": 0.7712744375,
+     "sel_wait_s_per_worker_round": 5.1660875,
+     "sel_round_s": 21.9315,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "3113d417-d6fc-4052-ad6b-13324da6fc5f",
+     "groups": 4,
+     "best_group": "mesh-1796744453-3eea5a",
+     "comm_gb": 0.194028173,
+     "wait_worker_min": 36.86396666666667,
+     "wall_min": 26.20026655,
+     "sel_mb_per_worker_round": 0.772254875,
+     "sel_wait_s_per_worker_round": 6.73095,
+     "sel_round_s": 17.471700000000002,
+     "params": 28810
+    }
+   ],
+   "hyperband": [
+    {
+     "seed": 17,
+     "run_id": "5fe20145-0f19-4831-88bc-9e1ef041dfc3",
+     "groups": 10,
+     "best_group": "mesh-1796696274-16f5b8",
+     "comm_gb": 0.127489814,
+     "wait_worker_min": 13.65645,
+     "wall_min": 22.848216416666666,
+     "sel_mb_per_worker_round": 0.7691152,
+     "sel_wait_s_per_worker_round": 2.2531,
+     "sel_round_s": 13.3172,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "74783add-2747-40c6-8ca2-146d799c5767",
+     "groups": 10,
+     "best_group": "mesh-1796705388-83c27a",
+     "comm_gb": 0.15739234,
+     "wait_worker_min": 23.11925,
+     "wall_min": 25.188629233333334,
+     "sel_mb_per_worker_round": 0.7693648375000001,
+     "sel_wait_s_per_worker_round": 5.7893625,
+     "sel_round_s": 22.7475,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "d29a09b9-0230-4d49-a240-0717cd5eb6bf",
+     "groups": 10,
+     "best_group": "mesh-1796750283-7f2de9",
+     "comm_gb": 0.12789711,
+     "wait_worker_min": 27.597149999999996,
+     "wall_min": 24.991142500000002,
+     "sel_mb_per_worker_round": 0.7723212,
+     "sel_wait_s_per_worker_round": 6.483124999999999,
+     "sel_round_s": 17.246100000000002,
+     "params": 28810
+    }
+   ],
+   "config_random": [
+    {
+     "seed": 17,
+     "run_id": "9c796320-b47e-4586-a3fb-02485064fc49",
+     "groups": 4,
+     "best_group": "chain-1796694749-096952",
+     "comm_gb": 0.057261187,
+     "wait_worker_min": 11.036333333333335,
+     "wall_min": 14.944236116666668,
+     "sel_mb_per_worker_round": 0.192677,
+     "sel_wait_s_per_worker_round": 2.1844875000000004,
+     "sel_round_s": 11.9097,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "7da36eae-6790-4246-9c97-cf52b3117e9c",
+     "groups": 4,
+     "best_group": "mesh-1796706625-d67658",
+     "comm_gb": 0.103639332,
+     "wait_worker_min": 17.7816,
+     "wall_min": 18.396659916666668,
+     "sel_mb_per_worker_round": 0.7721791,
+     "sel_wait_s_per_worker_round": 2.929,
+     "sel_round_s": 14.0638,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "29db20df-15ab-4a1f-88db-361a3491480e",
+     "groups": 4,
+     "best_group": "mesh-1796748002-0883da",
+     "comm_gb": 0.149877622,
+     "wait_worker_min": 27.43701666666666,
+     "wall_min": 23.05542825,
+     "sel_mb_per_worker_round": 0.7714076999999999,
+     "sel_wait_s_per_worker_round": 10.3216375,
+     "sel_round_s": 26.6466,
+     "params": 28810
+    }
+   ],
+   "topo_ring": [
+    {
+     "seed": 17,
+     "run_id": "ba1db504-6a58-4c01-ad47-a02bee100fa9",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796696931-ac0409",
+     "comm_gb": 0.061669645,
+     "wait_worker_min": 17.194366666666667,
+     "wall_min": 18.756903816666668,
+     "sel_mb_per_worker_round": 0.22040920000000003,
+     "sel_wait_s_per_worker_round": 3.7269374999999996,
+     "sel_round_s": 19.5902,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "c45d5cc8-f26c-4845-acb7-041ec974c530",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796703678-d47def",
+     "comm_gb": 0.061616013,
+     "wait_worker_min": 24.424183333333335,
+     "wall_min": 17.649457183333332,
+     "sel_mb_per_worker_round": 0.21982202499999998,
+     "sel_wait_s_per_worker_round": 5.28975,
+     "sel_round_s": 21.4208,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "15e321c7-74ed-49b3-ad54-94cd6a79f40f",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796751381-413377",
+     "comm_gb": 0.061717258,
+     "wait_worker_min": 40.352533333333334,
+     "wall_min": 21.417075566666664,
+     "sel_mb_per_worker_round": 0.22018052500000002,
+     "sel_wait_s_per_worker_round": 5.6309375,
+     "sel_round_s": 15.979,
+     "params": 28810
+    }
+   ],
+   "bo_tpe": [
+    {
+     "seed": 17,
+     "run_id": "d299d466-7f3f-4548-811b-03d68ca8e76c",
+     "groups": 4,
+     "best_group": "chain-1796693510-b179bd",
+     "comm_gb": 0.055122941,
+     "wait_worker_min": 16.455116666666665,
+     "wall_min": 18.788289066666668,
+     "sel_mb_per_worker_round": 0.192851875,
+     "sel_wait_s_per_worker_round": 3.7635125,
+     "sel_round_s": 19.3368,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "12f42d6f-45f8-4109-bce6-27046aeebbca",
+     "groups": 4,
+     "best_group": "star-1796707427-e1c5c2",
+     "comm_gb": 0.048436446,
+     "wait_worker_min": 24.58083333333333,
+     "wall_min": 18.091920016666666,
+     "sel_mb_per_worker_round": 0.19233143749999998,
+     "sel_wait_s_per_worker_round": 4.615125000000001,
+     "sel_round_s": 20.2481,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "ccdff4d7-1a80-452f-9782-b5d79ae5c842",
+     "groups": 4,
+     "best_group": "star-1796746703-851051",
+     "comm_gb": 0.055059086,
+     "wait_worker_min": 36.38956666666666,
+     "wall_min": 22.426614066666666,
+     "sel_mb_per_worker_round": 0.1927889125,
+     "sel_wait_s_per_worker_round": 9.8000375,
+     "sel_round_s": 26.3824,
+     "params": 28810
+    }
+   ],
+   "maestro_rules": [
+    {
+     "seed": 17,
+     "run_id": "54f8c504-9147-4c98-a615-e977438d77af",
+     "groups": 4,
+     "best_group": "star-1796692352-f4ebff",
+     "comm_gb": 0.055066426,
+     "wait_worker_min": 17.8677,
+     "wall_min": 16.4299902,
+     "sel_mb_per_worker_round": 0.1928738375,
+     "sel_wait_s_per_worker_round": 3.8195875,
+     "sel_round_s": 19.901699999999998,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "fe416333-4c1d-4b07-94aa-8f0d590bbb94",
+     "groups": 4,
+     "best_group": "star-1796708728-3ebb09",
+     "comm_gb": 0.055015086,
+     "wait_worker_min": 20.7335,
+     "wall_min": 19.243991549999997,
+     "sel_mb_per_worker_round": 0.1923479125,
+     "sel_wait_s_per_worker_round": 4.47605,
+     "sel_round_s": 20.1217,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "a8d00c92-a21d-49ae-ae55-c34afa1e5b18",
+     "groups": 4,
+     "best_group": "directed_ring-1796745122-26f5aa",
+     "comm_gb": 0.055095461,
+     "wait_worker_min": 37.75256666666667,
+     "wall_min": 18.298578016666667,
+     "sel_mb_per_worker_round": 0.110254425,
+     "sel_wait_s_per_worker_round": 7.526187500000001,
+     "sel_round_s": 26.183299999999996,
+     "params": 28810
+    }
+   ],
+   "fedprox": [
+    {
+     "seed": 17,
+     "run_id": "92844701-7517-4f7e-8b75-fb4883318caf",
+     "groups": 4,
+     "best_group": "directed_ring-1796699100-466166",
+     "comm_gb": 0.035245766,
+     "wait_worker_min": 27.958050000000004,
+     "wall_min": 26.5738543,
+     "sel_mb_per_worker_round": 0.1102319875,
+     "sel_wait_s_per_worker_round": 6.718425000000001,
+     "sel_round_s": 37.4384,
+     "params": 28810
+    },
+    {
+     "seed": 42,
+     "run_id": "9f542ca3-334f-45bd-a9b2-01fef41b1eb3",
+     "groups": 4,
+     "best_group": "directed_ring-1796701014-5bdef1",
+     "comm_gb": 0.035220316,
+     "wait_worker_min": 37.7866,
+     "wall_min": 25.199589416666665,
+     "sel_mb_per_worker_round": 0.1099211,
+     "sel_wait_s_per_worker_round": 8.7086875,
+     "sel_round_s": 38.836200000000005,
+     "params": 28810
+    },
+    {
+     "seed": 2026,
+     "run_id": "4f89bba6-f5ce-438b-ba71-de028fc19e20",
+     "groups": 4,
+     "best_group": "directed_ring-1796754236-e7e80a",
+     "comm_gb": 0.035255993,
+     "wait_worker_min": 53.25893333333333,
+     "wall_min": 30.026193,
+     "sel_mb_per_worker_round": 0.10989347499999999,
+     "sel_wait_s_per_worker_round": 8.903012499999999,
+     "sel_round_s": 30.987000000000002,
+     "params": 28810
+    }
+   ]
+  },
+  "femnist": {
+   "base": [
+    {
+     "seed": 17,
+     "run_id": "cf9c8a8c-2095-4064-b4fd-c2f0ad6d8e05",
+     "groups": 7,
+     "best_group": "mesh-1796758352-2f7f82",
+     "comm_gb": 1.889609649,
+     "wait_worker_min": 75.03888333333335,
+     "wall_min": 63.1444346,
+     "sel_mb_per_worker_round": 3.4833829916666668,
+     "sel_wait_s_per_worker_round": 6.1393,
+     "sel_round_s": 26.8338,
+     "params": 133150
+    },
+    {
+     "seed": 42,
+     "run_id": "4c68f6fd-c94f-4b5e-bfba-c2ef1bef210d",
+     "groups": 7,
+     "best_group": "mesh-1796791506-f984e3",
+     "comm_gb": 1.527068577,
+     "wait_worker_min": 86.25304999999999,
+     "wall_min": 75.97641901666665,
+     "sel_mb_per_worker_round": 2.95065645,
+     "sel_wait_s_per_worker_round": 8.575133333333333,
+     "sel_round_s": 30.6472,
+     "params": 112830
+    },
+    {
+     "seed": 2026,
+     "run_id": "c3f3aa4f-7a9e-4f84-be51-381be55394d1",
+     "groups": 7,
+     "best_group": "mesh-1796795961-a8e2e1",
+     "comm_gb": 1.027423893,
+     "wait_worker_min": 58.86395,
+     "wall_min": 73.03393150000001,
+     "sel_mb_per_worker_round": 1.92911425,
+     "sel_wait_s_per_worker_round": 5.957466666666666,
+     "sel_round_s": 27.733133333333335,
+     "params": 73150
+    }
+   ],
+   "topo_complete": [
+    {
+     "seed": 17,
+     "run_id": "aa012e3b-5384-4dd1-9449-8b0914223a0a",
+     "groups": 4,
+     "best_group": "mesh-1796770169-361a8e",
+     "comm_gb": 0.355713153,
+     "wait_worker_min": 38.59201666666666,
+     "wall_min": 26.435672150000002,
+     "sel_mb_per_worker_round": 0.9427919666666666,
+     "sel_wait_s_per_worker_round": 5.659975,
+     "sel_round_s": 23.872333333333334,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "f4f3546b-dd1d-414c-91ec-6e3a48040efb",
+     "groups": 4,
+     "best_group": "mesh-1796776664-ba4be7",
+     "comm_gb": 0.355823248,
+     "wait_worker_min": 38.64283333333334,
+     "wall_min": 30.064954866666667,
+     "sel_mb_per_worker_round": 0.9430748250000001,
+     "sel_wait_s_per_worker_round": 5.565833333333333,
+     "sel_round_s": 23.8816,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "a07aa61b-8884-4116-823d-c3e687a995ec",
+     "groups": 4,
+     "best_group": "mesh-1796807918-44d784",
+     "comm_gb": 0.355983903,
+     "wait_worker_min": 28.309633333333334,
+     "wall_min": 25.621133383333333,
+     "sel_mb_per_worker_round": 0.943187175,
+     "sel_wait_s_per_worker_round": 4.398558333333333,
+     "sel_round_s": 21.424133333333334,
+     "params": 35518
+    }
+   ],
+   "maestro_llm": [
+    {
+     "seed": 17,
+     "run_id": "2526651f-1c2b-419f-aab3-d798fc791fe8",
+     "groups": 4,
+     "best_group": "mesh-1796759619-09ad8b",
+     "comm_gb": 0.356359138,
+     "wait_worker_min": 30.191266666666667,
+     "wall_min": 32.990265533333336,
+     "sel_mb_per_worker_round": 0.9451112416666666,
+     "sel_wait_s_per_worker_round": 1.6566666666666665,
+     "sel_round_s": 14.563466666666667,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "183b4589-368d-4108-8b9e-c6022131a28f",
+     "groups": 4,
+     "best_group": "mesh-1796786524-05e69b",
+     "comm_gb": 0.356442011,
+     "wait_worker_min": 34.21468333333333,
+     "wall_min": 33.02221316666667,
+     "sel_mb_per_worker_round": 0.9449110416666666,
+     "sel_wait_s_per_worker_round": 5.56445,
+     "sel_round_s": 22.921266666666668,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "019c97d7-f749-4e5a-a9b5-ca21bb6042c6",
+     "groups": 4,
+     "best_group": "mesh-1796797247-44bea9",
+     "comm_gb": 0.356502387,
+     "wait_worker_min": 23.158849999999997,
+     "wall_min": 33.715466766666665,
+     "sel_mb_per_worker_round": 0.9455221416666667,
+     "sel_wait_s_per_worker_round": 1.486975,
+     "sel_round_s": 14.2512,
+     "params": 35518
+    }
+   ],
+   "hyperband": [
+    {
+     "seed": 17,
+     "run_id": "7d57c5b5-cce0-45bf-8d7f-5beb04e92742",
+     "groups": 10,
+     "best_group": "directed_ring-1796765672-de9986",
+     "comm_gb": 0.087537152,
+     "wait_worker_min": 17.129016666666665,
+     "wall_min": 30.908053733333336,
+     "sel_mb_per_worker_round": 0.13494429166666666,
+     "sel_wait_s_per_worker_round": 4.528866666666667,
+     "sel_round_s": 22.900066666666664,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "2138e77b-d8d9-4078-982b-e36083301250",
+     "groups": 10,
+     "best_group": "mesh-1796780391-cd706e",
+     "comm_gb": 0.222549767,
+     "wait_worker_min": 18.48295,
+     "wall_min": 32.44990368333333,
+     "sel_mb_per_worker_round": 0.9453479,
+     "sel_wait_s_per_worker_round": 1.6251583333333335,
+     "sel_round_s": 14.520199999999999,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "d659ffe9-9b9a-432d-a27d-25bff45c86e4",
+     "groups": 10,
+     "best_group": "mesh-1796804909-675f80",
+     "comm_gb": 0.221554112,
+     "wait_worker_min": 25.2617,
+     "wall_min": 34.760205533333334,
+     "sel_mb_per_worker_round": 0.9441425,
+     "sel_wait_s_per_worker_round": 4.8820749999999995,
+     "sel_round_s": 22.730866666666667,
+     "params": 35518
+    }
+   ],
+   "config_random": [
+    {
+     "seed": 17,
+     "run_id": "3f7f4cf2-eae8-4194-afc9-08c5480a9b2f",
+     "groups": 4,
+     "best_group": "directed_ring-1796765163-1cb150",
+     "comm_gb": 0.089047895,
+     "wait_worker_min": 27.562833333333334,
+     "wall_min": 23.945555266666666,
+     "sel_mb_per_worker_round": 0.13472631666666668,
+     "sel_wait_s_per_worker_round": 2.522158333333333,
+     "sel_round_s": 14.012733333333333,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "5c1d7b14-3f41-4c5f-9b07-b7a534f79bfc",
+     "groups": 4,
+     "best_group": "star-1796781954-7e74e3",
+     "comm_gb": 0.10123531,
+     "wait_worker_min": 20.902116666666664,
+     "wall_min": 25.365280116666668,
+     "sel_mb_per_worker_round": 0.236168775,
+     "sel_wait_s_per_worker_round": 2.8140750000000003,
+     "sel_round_s": 13.764466666666666,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "c8249c57-c394-49e2-ad5e-70f8970621d4",
+     "groups": 4,
+     "best_group": "chain-1796802881-068688",
+     "comm_gb": 0.105311525,
+     "wait_worker_min": 19.12911666666667,
+     "wall_min": 23.603399316666664,
+     "sel_mb_per_worker_round": 0.23611029166666667,
+     "sel_wait_s_per_worker_round": 1.8075416666666666,
+     "sel_round_s": 12.572133333333333,
+     "params": 35518
+    }
+   ],
+   "topo_ring": [
+    {
+     "seed": 17,
+     "run_id": "853317b8-8ee3-4a00-8ffc-16be9d205f76",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796767926-08078e",
+     "comm_gb": 0.11320978,
+     "wait_worker_min": 35.72248333333334,
+     "wall_min": 27.922122216666665,
+     "sel_mb_per_worker_round": 0.26976818333333336,
+     "sel_wait_s_per_worker_round": 5.279375,
+     "sel_round_s": 22.366933333333336,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "7367ced5-3bb1-400c-a7a7-b981ffe02c59",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796778036-a2847f",
+     "comm_gb": 0.113320302,
+     "wait_worker_min": 29.4103,
+     "wall_min": 25.59303695,
+     "sel_mb_per_worker_round": 0.26950651666666664,
+     "sel_wait_s_per_worker_round": 2.82815,
+     "sel_round_s": 14.878066666666665,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "c19e5000-c961-408a-89f2-09556ee68c83",
+     "groups": 4,
+     "best_group": "bidirectional_ring-1796806750-e41ff8",
+     "comm_gb": 0.113285178,
+     "wait_worker_min": 25.716516666666667,
+     "wall_min": 28.329151766666666,
+     "sel_mb_per_worker_round": 0.26980241666666666,
+     "sel_wait_s_per_worker_round": 2.0730666666666666,
+     "sel_round_s": 13.034533333333334,
+     "params": 35518
+    }
+   ],
+   "bo_tpe": [
+    {
+     "seed": 17,
+     "run_id": "2ae1cf28-e2c9-474b-96eb-66023bdd51d3",
+     "groups": 4,
+     "best_group": "mesh-1796763656-650238",
+     "comm_gb": 0.258652006,
+     "wait_worker_min": 29.447066666666668,
+     "wall_min": 27.037158783333332,
+     "sel_mb_per_worker_round": 0.9427238333333333,
+     "sel_wait_s_per_worker_round": 2.6857083333333334,
+     "sel_round_s": 14.336933333333333,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "fad040f1-a3a8-4cb3-aa9f-30a099610c21",
+     "groups": 4,
+     "best_group": "mesh-1796783387-ab5bb4",
+     "comm_gb": 0.186026244,
+     "wait_worker_min": 36.02575,
+     "wall_min": 25.744750766666666,
+     "sel_mb_per_worker_round": 0.9433915749999999,
+     "sel_wait_s_per_worker_round": 5.7842,
+     "sel_round_s": 24.284133333333333,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "f7120727-40ce-49ee-917d-b0455fdb8d43",
+     "groups": 4,
+     "best_group": "directed_ring-1796800263-b062c7",
+     "comm_gb": 0.076945248,
+     "wait_worker_min": 23.1322,
+     "wall_min": 28.930325566666667,
+     "sel_mb_per_worker_round": 0.13498119166666667,
+     "sel_wait_s_per_worker_round": 3.3162583333333333,
+     "sel_round_s": 21.331,
+     "params": 35518
+    }
+   ],
+   "maestro_rules": [
+    {
+     "seed": 17,
+     "run_id": "8ddbf097-a312-455b-855b-67d86b673c00",
+     "groups": 4,
+     "best_group": "directed_ring-1796760899-f16803",
+     "comm_gb": 0.101070953,
+     "wait_worker_min": 36.46490000000001,
+     "wall_min": 24.604226383333334,
+     "sel_mb_per_worker_round": 0.134970425,
+     "sel_wait_s_per_worker_round": 4.533625,
+     "sel_round_s": 21.539066666666667,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "5fce8907-66a7-4347-8870-0f09e3880e73",
+     "groups": 4,
+     "best_group": "star-1796785056-f6f987",
+     "comm_gb": 0.101169955,
+     "wait_worker_min": 32.927616666666665,
+     "wall_min": 26.7691582,
+     "sel_mb_per_worker_round": 0.23592718333333332,
+     "sel_wait_s_per_worker_round": 4.863716666666666,
+     "sel_round_s": 20.764733333333332,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "ae7f31a8-524a-477b-88b0-7b5565c7c7a1",
+     "groups": 4,
+     "best_group": "star-1796799312-92b74d",
+     "comm_gb": 0.101187497,
+     "wait_worker_min": 26.594833333333334,
+     "wall_min": 25.5875921,
+     "sel_mb_per_worker_round": 0.23586398333333333,
+     "sel_wait_s_per_worker_round": 3.9489916666666667,
+     "sel_round_s": 19.8266,
+     "params": 35518
+    }
+   ],
+   "fedprox": [
+    {
+     "seed": 17,
+     "run_id": "be96e22b-fdb3-488c-850c-6262ea6c8718",
+     "groups": 4,
+     "best_group": "directed_ring-1796771921-b43756",
+     "comm_gb": 0.064746635,
+     "wait_worker_min": 56.219950000000004,
+     "wall_min": 40.55721195,
+     "sel_mb_per_worker_round": 0.13475484166666665,
+     "sel_wait_s_per_worker_round": 8.837708333333333,
+     "sel_round_s": 42.010733333333334,
+     "params": 35518
+    },
+    {
+     "seed": 42,
+     "run_id": "441a8692-bab0-4785-8756-fc5976498608",
+     "groups": 4,
+     "best_group": "directed_ring-1796773148-b8799b",
+     "comm_gb": 0.064752406,
+     "wait_worker_min": 51.61388333333333,
+     "wall_min": 37.01078461666667,
+     "sel_mb_per_worker_round": 0.13500923333333334,
+     "sel_wait_s_per_worker_round": 4.139616666666667,
+     "sel_round_s": 21.602533333333334,
+     "params": 35518
+    },
+    {
+     "seed": 2026,
+     "run_id": "3e5fb89f-2a1f-4b77-b9c6-3b2595cf5612",
+     "groups": 4,
+     "best_group": "directed_ring-1796809227-12ed1e",
+     "comm_gb": 0.064756484,
+     "wait_worker_min": 41.283766666666665,
+     "wall_min": 39.12312861666667,
+     "sel_mb_per_worker_round": 0.13498677500000003,
+     "sel_wait_s_per_worker_round": 6.680508333333334,
+     "sel_round_s": 41.58126666666667,
+     "params": 35518
+    }
+   ]
+  }
+ },
+ "overall_mean": {
+  "base": {
+   "comm_gb": 0.9662427624444445,
+   "wait_worker_min": 79.17650740740741,
+   "wall_min": 60.81751432962963,
+   "sel_mb_per_worker_round": 2.008579050462963,
+   "sel_wait_s_per_worker_round": 8.804418055555555
+  },
+  "topo_complete": {
+   "comm_gb": 0.22133455555555556,
+   "wait_worker_min": 34.21536296296296,
+   "wall_min": 22.63431102037037,
+   "sel_mb_per_worker_round": 0.8752950435185185,
+   "sel_wait_s_per_worker_round": 7.995274074074073
+  },
+  "maestro_llm": {
+   "comm_gb": 0.22158328977777778,
+   "wait_worker_min": 27.782281481481483,
+   "wall_min": 27.607385405555554,
+   "sel_mb_per_worker_round": 0.8757476486111111,
+   "sel_wait_s_per_worker_round": 6.812892129629629
+  },
+  "hyperband": {
+   "comm_gb": 0.12896088733333333,
+   "wait_worker_min": 25.622307407407405,
+   "wall_min": 28.761777799999997,
+   "sel_mb_per_worker_round": 0.7126802532407407,
+   "sel_wait_s_per_worker_round": 9.597284722222222
+  },
+  "config_random": {
+   "comm_gb": 0.08096257488888889,
+   "wait_worker_min": 21.134735185185185,
+   "wall_min": 21.59633934814815,
+   "sel_mb_per_worker_round": 0.40141867870370374,
+   "sel_wait_s_per_worker_round": 7.605997222222222
+  },
+  "topo_ring": {
+   "comm_gb": 0.07044896555555555,
+   "wait_worker_min": 31.174174074074074,
+   "wall_min": 23.050076714814814,
+   "sel_mb_per_worker_round": 0.24991031851851853,
+   "sel_wait_s_per_worker_round": 8.789862962962964
+  },
+  "bo_tpe": {
+   "comm_gb": 0.08713996322222223,
+   "wait_worker_min": 29.495446296296297,
+   "wall_min": 22.949241131481482,
+   "sel_mb_per_worker_round": 0.37186183055555555,
+   "sel_wait_s_per_worker_round": 8.125635185185185
+  },
+  "maestro_rules": {
+   "comm_gb": 0.06290250877777777,
+   "wait_worker_min": 31.088640740740743,
+   "wall_min": 21.947473183333333,
+   "sel_mb_per_worker_round": 0.18758023518518518,
+   "sel_wait_s_per_worker_round": 7.398431481481481
+  },
+  "fedprox": {
+   "comm_gb": 0.04026321577777778,
+   "wait_worker_min": 43.991438888888894,
+   "wall_min": 32.32291952777778,
+   "sel_mb_per_worker_round": 0.1250038375,
+   "sel_wait_s_per_worker_round": 11.210239814814816
+  }
+ },
+ "claim": "Cost of the accuracy lead: the SLM agent sends 4.4x the data of the complete graph and runs 2.7x longer; its chosen model sends 2.3x more per round (larger NAS model on a mesh), with similar waiting per round (8.8 vs 8.0 s)"
+}

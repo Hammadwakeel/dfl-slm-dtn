@@ -1,6 +1,7 @@
 """Leave-one-out ablation of the fair campaign's final configurations.
 
     python scripts/ablation_campaign.py --date 2026-11-21
+    python scripts/ablation_campaign.py --campaign literature   # SLM agent runs of the literature campaign
 
 In the fair campaign the on-device SLM chose the order of the steps, so a step's
 measured effect depends on what ran before it. This ablation removes that order
@@ -44,6 +45,25 @@ DATASETS = (("fashion_mnist", "Fashion-MNIST"), ("femnist", "FEMNIST"))
 SPLITS = (("dirichlet_a01", "0.1"), ("dirichlet_a05", "0.5"), ("dirichlet_a09", "0.9"))
 BASE_TOPOLOGY, BASE_AGGREGATION, BASE_SYNC = "directed_ring", "fedavg", "semi_sync"
 VARIANTS = ("without NAS", "without HPO", "without topology", "without aggregation", "without sync")
+# rounds x local epochs per dataset: the budget the source campaign trained every model with
+FAIR_BUDGET = {d: (10, 5) for d, _ in DATASETS}
+LITERATURE_TAG = "interleaved-2026-12"
+LITERATURE_DATASETS = (("mnist", "MNIST"), ("fashion_mnist", "Fashion-MNIST"), ("femnist", "FEMNIST"))
+LITERATURE_BUDGET = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5)}
+
+
+def use_literature_campaign() -> None:
+    """Ablate the SLM agent (base model) runs of the literature campaign instead of the fair campaign."""
+    global DATASETS, SPLITS, FAIR_BUDGET
+    DATASETS = LITERATURE_DATASETS
+    SPLITS = (("dirichlet_a05", "0.5"),)
+    FAIR_BUDGET = dict(LITERATURE_BUDGET)
+
+
+def source_report(campaign: str, date: str, dataset: str, split: str) -> Path:
+    if campaign == "literature":
+        return EVIDENCE / f"slmcmp-{dataset}-{split}-base-max7-{LITERATURE_TAG}.json"
+    return EVIDENCE / f"fair-{dataset}-{split}-3seed-{date}.json"
 
 
 def _training(architecture: dict[str, Any]) -> dict[str, Any]:
@@ -114,12 +134,12 @@ def _fmt(values: list[float], signed: bool = False) -> str:
 
 def write_report(path: Path, results: list[dict[str, Any]]) -> None:
     lines = [
-        "# Leave-one-out ablation of the fair campaign",
+        "# Leave-one-out ablation of the " + ("SLM agent (literature campaign)" if FAIR_BUDGET == LITERATURE_BUDGET else "fair campaign"),
         "",
         f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by `scripts/ablation_campaign.py`.",
         "",
         "For every finished fair run, the final configuration (after keep-or-revert) is retrained",
-        "with the baseline's budget (10 rounds x 5 local epochs, same seed and initial weights), once",
+        "with the baseline's budget (" + ", ".join(f"{dict(DATASETS)[d]} {r} rounds x {e} local epochs" for d, (r, e) in FAIR_BUDGET.items()) + "; same seed and initial weights), once",
         "as it is and once without each component the run kept. A component's contribution is the",
         "test accuracy of the full configuration minus that of the configuration without it, so it",
         "does not depend on the order in which the SLM ran the steps. Values are mean ± std over the",
@@ -184,8 +204,10 @@ def write_report(path: Path, results: list[dict[str, Any]]) -> None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--date", default="2026-11-21", help="date stamp of the fair campaign reports")
-    parser.add_argument("--datasets", nargs="+", default=[d for d, _ in DATASETS])
-    parser.add_argument("--splits", nargs="+", default=[s for s, _ in SPLITS])
+    parser.add_argument("--campaign", choices=("fair", "literature"), default="fair",
+                        help="literature: ablate the SLM agent runs of the literature campaign (slmcmp-*-base-max7-%s)" % LITERATURE_TAG)
+    parser.add_argument("--datasets", nargs="+", default=None)
+    parser.add_argument("--splits", nargs="+", default=None)
     parser.add_argument("--time-budget", type=int, default=240, help="minutes per ablation run")
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--repeat", type=int, default=0,
@@ -196,14 +218,19 @@ def main(argv: list[str]) -> int:
 
     if args.repeat < 0:
         parser.error("--repeat must be 0 or positive")
+    if args.campaign == "literature":
+        use_literature_campaign()
+    args.datasets = args.datasets or [d for d, _ in DATASETS]
+    args.splits = args.splits or [s for s, _ in SPLITS]
     suffix = f"-repeat{args.repeat}" if args.repeat else ""
-    out = EVIDENCE / f"fair-ablation-{args.date}{suffix}.md"
+    stem = f"literature-ablation-{LITERATURE_TAG}" if args.campaign == "literature" else f"fair-ablation-{args.date}"
+    out = EVIDENCE / f"{stem}{suffix}.md"
     progress_path = out.with_suffix(".json")
     progress = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.is_file() else {"runs": [], "active": None}
     api = Api(args.api, api_token())
     for dataset in args.datasets:
         for split in args.splits:
-            report = EVIDENCE / f"fair-{dataset}-{split}-3seed-{args.date}.json"
+            report = source_report(args.campaign, args.date, dataset, split)
             if not report.is_file():
                 continue
             for source in json.loads(report.read_text(encoding="utf-8"))["runs"]:
@@ -230,8 +257,8 @@ def main(argv: list[str]) -> int:
                         "target_accuracy": 0.99,
                         "max_experiments": 20,
                         "time_budget_minutes": args.time_budget,
-                        "rounds": 10,
-                        "local_epochs": 5,
+                        "rounds": FAIR_BUDGET[dataset][0],
+                        "local_epochs": FAIR_BUDGET[dataset][1],
                         "topology": BASE_TOPOLOGY,
                         "aggregation": BASE_AGGREGATION,
                         "sync_mode": BASE_SYNC,

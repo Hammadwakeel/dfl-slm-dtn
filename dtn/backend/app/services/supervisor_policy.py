@@ -380,6 +380,11 @@ def allowed_steps(goal: dict[str, Any], state: dict[str, Any]) -> list[str]:
         for sweep in ("optimize_aggregation", "optimize_sync"):
             if sweep not in completed and failures.get(sweep, 0) < MAX_STEP_FAILURES:
                 steps.append(sweep)
+        if goal.get("cost_aware") and (state.get("selected_topology") or goal["topology"]) == "mesh":
+            # On a complete graph every worker averages the same models, so fedavg, uniform
+            # and metropolis differ only by data-size weighting: the sweep would pay a full
+            # sweep and measurement for (almost) no change. Development fix 2, docs/cost-aware-plan.md.
+            steps = [step for step in steps if step != "optimize_aggregation"]
         fair = bool(goal.get("measure_each_step"))
         if fair and experiments_used(state) + 2 > int(goal["max_experiments"]):
             # A measured search step needs one more experiment for its measurement;

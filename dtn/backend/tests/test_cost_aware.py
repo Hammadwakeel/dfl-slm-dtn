@@ -133,3 +133,12 @@ def test_a_costlier_change_needs_a_real_gain(sessions) -> None:  # noqa: F811
         supervisor._accept_or_revert("run", goal, state, summary)
         assert summary["accepted"] is kept
         assert state["selected_topology"] == ("mesh" if kept else None)
+
+
+def test_the_cost_aware_agent_skips_the_aggregation_sweep_on_a_complete_graph() -> None:
+    state = _state_after_baseline()
+    state["selected_topology"] = "mesh"
+    assert "optimize_aggregation" in allowed_steps(default_goal(**FAIR), state)
+    assert "optimize_aggregation" not in allowed_steps(default_goal(**FAIR, cost_aware=True), state)
+    state["selected_topology"] = "bidirectional_ring"
+    assert "optimize_aggregation" in allowed_steps(default_goal(**FAIR, cost_aware=True), state)

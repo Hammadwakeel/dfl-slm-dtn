@@ -89,6 +89,33 @@ The first 3 runs (seed 17) serve as a development check.
 - **The runs of a discarded iteration** are kept under a `-dev<N>` tag and listed in the report. They are
   never pooled with the final variant.
 
+### Development log
+
+**Iteration 1** (commit 5b26b77) ran FEMNIST seed 17 (tag `-dev1`). Only validation and cost were
+inspected.
+
+| Metric | Iteration 1 | SLM agent, same cell |
+|---|---:|---:|
+| Data sent | 1.37 GB | 1.89 GB |
+| Wall-clock | 62.0 min | 63.1 min |
+| Peer waiting | 64.3 worker-min | 75.0 worker-min |
+| Best validation | 0.8296 | 0.8356 |
+
+- **Steps:** NAS (133k parameters), then topology (mesh), then the aggregation sweep (trimmed_mean, +0.0002).
+- **Cost target:** missed. The agent still chose the aggregation sweep on the mesh, although it saw that
+  step's cost.
+- **Stopped:** the Fashion-MNIST seed-17 run of iteration 1, before its first decision.
+
+**Fix 2.** The cost-aware agent is not offered the aggregation sweep while the run's topology is the mesh.
+
+- **Reason:** on a complete graph every worker averages the same 8 models, so fedavg, uniform and
+  Metropolis give the same average up to data-size weighting.
+- **What it costs:** in iteration 1 the sweep and its measurement were 0.64 GB of the 1.37 GB, for
+  +0.0002 validation accuracy.
+- **Not changed:** the aggregation sweep is still offered on every other topology. Nothing else changes.
+- **Runs:** the 9 runs are made with this code. Iteration 1 is reported as a development run and is not
+  pooled with them.
+
 ## Analysis (fixed now)
 
 The comparison set is unchanged:

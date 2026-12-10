@@ -2,6 +2,14 @@
 
     python scripts/ablation_campaign.py --date 2026-11-21
     python scripts/ablation_campaign.py --campaign literature   # SLM agent runs of the literature campaign
+    python scripts/ablation_campaign.py --campaign slm_agent    # SLM Agent (direct configuration) runs
+
+``--campaign slm_agent`` (docs/ablation-adaptability-plan.md, rev 2) ablates the configuration the
+SLM Agent deployed (its validation-best trial): ``full`` (as deployed, int8 exchange) and, for each
+component it changed from the baseline, the same configuration without it: ``without large model``
+(the baseline CNN, same training settings), ``without mesh`` (directed ring), ``without lr and batch``
+(the baseline's learning rate and batch size), ``without aggregation`` / ``without sync``; and
+``without int8`` (float32 exchange) always.
 
 In the fair campaign the on-device SLM chose the order of the steps, so a step's
 measured effect depends on what ran before it. This ablation removes that order
@@ -52,6 +60,63 @@ LITERATURE_DATASETS = (("mnist", "MNIST"), ("fashion_mnist", "Fashion-MNIST"), (
 LITERATURE_BUDGET = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5)}
 
 
+SLM_AGENT_ARM = "slm_direct"
+SLM_AGENT_VARIANTS = ("without large model", "without mesh", "without int8", "without lr and batch",
+                      "without aggregation", "without sync")
+SLM_AGENT = False
+
+
+def use_slm_agent_campaign() -> None:
+    """Ablate the SLM Agent (direct configuration) runs of the literature comparison."""
+    global VARIANTS, SLM_AGENT
+    use_literature_campaign()
+    VARIANTS = SLM_AGENT_VARIANTS
+    SLM_AGENT = True
+
+
+def direct_ablation_configs(state: dict[str, Any], source: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Leave-one-out configurations of the SLM Agent's deployed (validation-best) trial."""
+    for path in (str(ROOT), str(ROOT / "dtn" / "backend")):  # app.* and common.*
+        if path not in sys.path:
+            sys.path.insert(0, path)
+    from app.services import slm_direct
+    from app.services.supervisor_policy import _config_architecture
+
+    best = next(x for x in source["steps"] if x["step"] == "ablation_training"
+                and x.get("validation_accuracy") == source["best_validation_accuracy"])
+    p = dict(best["search_params"])
+    baseline = state["baseline_architecture"]
+    base_batch = int((baseline.get("training") or {}).get("batch_size", 32))
+
+    def arch(model: str, lr: float, batch: int) -> dict[str, Any]:
+        return _config_architecture(slm_direct.model_architecture(baseline, model), float(lr), int(batch))
+
+    def config(label: str, model: str, lr: float, batch: int, topo: str, agg: str, sync: str, comp: str) -> dict[str, Any]:
+        if topo not in ("directed_ring", "bidirectional_ring", "mesh", "chain", "star"):
+            raise SystemExit(f"topology {topo} cannot be retrained by an ablation run")
+        return {"label": label, "architecture": arch(model, lr, batch), "topology": topo, "aggregation": agg,
+                "sync_mode": sync, "compression": comp}
+
+    m, lr, bs, topo, agg, sync = p["model"], p["lr_factor"], p["batch_size"], p["topology"], p["aggregation"], p["sync_mode"]
+    configs = [config("full", m, lr, bs, topo, agg, sync, "int8")]
+    if m != "small":
+        configs.append(config("without large model", "small", lr, bs, topo, agg, sync, "int8"))
+    if topo != BASE_TOPOLOGY:
+        configs.append(config("without mesh" if topo == "mesh" else "without topology", m, lr, bs, BASE_TOPOLOGY, agg, sync, "int8"))
+    configs.append(config("without int8", m, lr, bs, topo, agg, sync, "none"))
+    if float(lr) != 1.0 or int(bs) != base_batch:
+        configs.append(config("without lr and batch", m, 1.0, base_batch, topo, agg, sync, "int8"))
+    if agg != BASE_AGGREGATION:
+        configs.append(config("without aggregation", m, lr, bs, topo, BASE_AGGREGATION, sync, "int8"))
+    if sync != BASE_SYNC:
+        configs.append(config("without sync", m, lr, bs, topo, agg, BASE_SYNC, "int8"))
+    full = configs[0]["architecture"]
+    final_config = {"architecture": full.get("id"), "parameter_count": best.get("parameter_count"),
+                    "training": full.get("training"), "topology": topo, "aggregation": agg, "sync_mode": sync,
+                    "search_params": p, "trial": best.get("measures")}
+    return configs, final_config
+
+
 def use_literature_campaign() -> None:
     """Ablate the SLM agent (base model) runs of the literature campaign instead of the fair campaign."""
     global DATASETS, SPLITS, FAIR_BUDGET
@@ -61,6 +126,8 @@ def use_literature_campaign() -> None:
 
 
 def source_report(campaign: str, date: str, dataset: str, split: str) -> Path:
+    if campaign == "slm_agent":
+        return EVIDENCE / f"slmcmp-{dataset}-{split}-{SLM_AGENT_ARM}-max7-{LITERATURE_TAG}.json"
     if campaign == "literature":
         return EVIDENCE / f"slmcmp-{dataset}-{split}-base-max7-{LITERATURE_TAG}.json"
     return EVIDENCE / f"fair-{dataset}-{split}-3seed-{date}.json"
@@ -134,7 +201,7 @@ def _fmt(values: list[float], signed: bool = False) -> str:
 
 def write_report(path: Path, results: list[dict[str, Any]]) -> None:
     lines = [
-        "# Leave-one-out ablation of the " + ("SLM agent (literature campaign)" if FAIR_BUDGET == LITERATURE_BUDGET else "fair campaign"),
+        "# Leave-one-out ablation of the " + ("SLM Agent (direct configuration)" if SLM_AGENT else "SLM agent (literature campaign)" if FAIR_BUDGET == LITERATURE_BUDGET else "fair campaign"),
         "",
         f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by `scripts/ablation_campaign.py`.",
         "",
@@ -204,7 +271,7 @@ def write_report(path: Path, results: list[dict[str, Any]]) -> None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--date", default="2026-11-21", help="date stamp of the fair campaign reports")
-    parser.add_argument("--campaign", choices=("fair", "literature"), default="fair",
+    parser.add_argument("--campaign", choices=("fair", "literature", "slm_agent"), default="fair",
                         help="literature: ablate the SLM agent runs of the literature campaign (slmcmp-*-base-max7-%s)" % LITERATURE_TAG)
     parser.add_argument("--datasets", nargs="+", default=None)
     parser.add_argument("--splits", nargs="+", default=None)
@@ -220,10 +287,13 @@ def main(argv: list[str]) -> int:
         parser.error("--repeat must be 0 or positive")
     if args.campaign == "literature":
         use_literature_campaign()
+    elif args.campaign == "slm_agent":
+        use_slm_agent_campaign()
     args.datasets = args.datasets or [d for d, _ in DATASETS]
     args.splits = args.splits or [s for s, _ in SPLITS]
     suffix = f"-repeat{args.repeat}" if args.repeat else ""
-    stem = f"literature-ablation-{LITERATURE_TAG}" if args.campaign == "literature" else f"fair-ablation-{args.date}"
+    stem = {"literature": f"literature-ablation-{LITERATURE_TAG}", "slm_agent": f"slm-agent-ablation-{LITERATURE_TAG}"}.get(
+        args.campaign, f"fair-ablation-{args.date}")
     out = EVIDENCE / f"{stem}{suffix}.md"
     progress_path = out.with_suffix(".json")
     progress = json.loads(progress_path.read_text(encoding="utf-8")) if progress_path.is_file() else {"runs": [], "active": None}
@@ -241,7 +311,8 @@ def main(argv: list[str]) -> int:
                     log(f"{dataset} {split} seed {source['seed']}: already done")
                     continue
                 state = api.call("GET", f"/api/supervisor/runs/{source['run_id']}")["state"]
-                configs, final_config = ablation_configs(state)
+                configs, final_config = (direct_ablation_configs(state, source) if args.campaign == "slm_agent"
+                                         else ablation_configs(state))
                 if args.dry_run:
                     log(f"{dataset} {split} seed {source['seed']}: {[c['label'] for c in configs]} {json.dumps({k: v for k, v in final_config.items() if k != 'training'})} training {final_config['training']}")
                     continue

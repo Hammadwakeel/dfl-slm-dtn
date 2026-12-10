@@ -30,6 +30,8 @@ class AblationConfig(BaseModel):
     # Overrides of the baseline's budget, e.g. more rounds of fewer local epochs.
     rounds: int | None = Field(None, ge=1, le=100)
     local_epochs: int | None = Field(None, ge=1, le=50)
+    # Peer-exchange encoding of this configuration; None = the goal's own.
+    compression: Literal["none", "int8"] | None = None
 
     @model_validator(mode="after")
     def senders_match_topology(self) -> "AblationConfig":
@@ -77,7 +79,7 @@ class GoalRequest(BaseModel):
     # configurations (FL-MAESTRO's RuleBasedJoint, TPE and random configuration search).
     decision_policy: Literal[
         "slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-        "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct",
+        "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct", "direct_random", "direct_fixed",
     ] = "slm"
     # Mean link bandwidth between the Jetsons, measured before the run; maestro_rules needs it.
     link_bandwidth_mbps: float | None = Field(None, gt=0, le=100_000)

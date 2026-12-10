@@ -233,7 +233,7 @@ COST_AWARE_SWEEP_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "exponenti
 
 def run_compression(goal: dict[str, Any]) -> dict[str, str]:
     """Peer-exchange encoding parameter of this goal's trainings (absent = float32)."""
-    if goal.get("cost_aware") or goal.get("decision_policy") == "slm_direct":
+    if goal.get("cost_aware") or goal.get("decision_policy") in DIRECT_POLICIES:
         return {"compression": COST_AWARE_COMPRESSION}
     # Control runs: any arm may exchange int8 too (e.g. the complete graph with int8).
     return {"compression": goal["compression"]} if goal.get("compression", "none") != "none" else {}
@@ -755,7 +755,8 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
 # and a pruned deployed model would change the compared accuracy for one arm only.
 DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct")
+                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct",
+                     "direct_random", "direct_fixed")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -877,13 +878,21 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
 CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
-                   "fedprox", "slm_direct")
+                   "fedprox", "slm_direct", "direct_random", "direct_fixed")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
 CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
-                 "fedprox": 3, "slm_direct": 3}
+                 "fedprox": 3, "slm_direct": 3, "direct_random": 2, "direct_fixed": 1}
+# Decision-maker ablation of the SLM Agent (docs/ablation-adaptability-plan.md, rev 2): the same
+# configuration space, int8 exchange and selection, with the SLM replaced by
+# * direct_random: a seeded uniform draw from the SLM Agent's space, 2 trials (the SLM Agent
+#   trained 2 in each of its 9 runs), never repeating a trained configuration;
+# * direct_fixed: one trial of the SLM Agent's most frequent first choice, without feedback.
+DIRECT_FIXED_CONFIG = {"model": "large", "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync",
+                       "lr_factor": 1.0, "batch_size": 64}
+DIRECT_POLICIES = ("slm_direct", "direct_random", "direct_fixed")
 # FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
 # term in local training. Trial 1 uses mu = 0.01 (FL-MAESTRO's setting); trials 2-3 tune mu over
 # the FedProx paper's grid with the learning rate and batch size, by TPE.
@@ -1020,6 +1029,18 @@ def direct_history(goal: dict[str, Any], state: dict[str, Any]) -> list[dict[str
         history.append({"params": params, "accuracy": float(accuracy), "comm_mb": item.get("comm_mb"),
                         "minutes": _experiment_minutes(item)})
     return history
+
+
+def direct_random_config(goal: dict[str, Any], state: dict[str, Any], trial: int) -> dict[str, Any]:
+    """Seeded uniform draw from the SLM Agent's space; redrawn until it differs from every trained one."""
+    space = direct_space(goal, state)
+    trained = {tuple(sorted(h["params"].items())) for h in direct_history(goal, state)}
+    rng = random.Random(policy_seed(goal, 2000 + trial))
+    for _ in range(1000):
+        params = {name: rng.choice(list(values)) for name, values in space.items()}
+        if tuple(sorted(params.items())) not in trained:
+            return params
+    raise ValueError("no untrained configuration left in the SLM Agent's space")
 
 
 def direct_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple]:
@@ -1194,6 +1215,14 @@ def config_policy_decision(
     elif policy == "slm_direct":
         params = {name: proposal["params"][name] for name in (*CONFIG_PARAMS, "model")}
         why = str(proposal.get("why") or "SLM Agent.")
+        base = slm_direct.model_architecture(base, str(params["model"]))
+    elif policy == "direct_fixed":
+        params = dict(DIRECT_FIXED_CONFIG)
+        why = "Fixed configuration (the SLM Agent's most frequent first choice), no feedback."
+        base = slm_direct.model_architecture(base, str(params["model"]))
+    elif policy == "direct_random":
+        params = direct_random_config(goal, state, done)
+        why = f"Random configuration {done + 1}/{trials}: " + ", ".join(f"{k}={v}" for k, v in params.items()) + "."
         base = slm_direct.model_architecture(base, str(params["model"]))
     elif policy == "hyperband":
         params = _hyperband_params(goal, state, done)

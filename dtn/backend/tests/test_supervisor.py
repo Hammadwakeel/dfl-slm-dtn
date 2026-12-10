@@ -1356,3 +1356,24 @@ def test_numpy_allocation_failure_counts_as_transient() -> None:
         "Unable to allocate 323. MiB for an array with shape (54000, 28, 28, 1) and data type float64"
     )
     assert not is_transient_failure("Dataset fashion_mnist is not registered")
+
+
+def test_ablation_config_sets_its_own_exchange_encoding(sessions) -> None:
+    from app.routers.supervisor import AblationConfig
+
+    cluster = FakeCluster()
+    supervisor = make_supervisor(sessions, cluster, FakeSLM([]))
+    nas = {**NAS_ARCHITECTURE, "id": "nas-cnn", "layers": CNN_LAYERS}
+    configs = [
+        AblationConfig(**config).model_dump()
+        for config in (
+            {"label": "full", "architecture": nas, "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync", "compression": "int8"},
+            {"label": "without int8", "architecture": nas, "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync", "compression": "none"},
+            {"label": "goal default", "architecture": nas, "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync"},
+        )
+    ]
+    run = supervisor.create_run(default_goal(target_accuracy=0.999, max_experiments=20, measure_each_step=True, ablation_configs=configs))
+    finished = run_until_done(supervisor, run["id"], ticks=200)
+    assert finished["status"] == "completed"
+    trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
+    assert [p.get("compression") for p in trainings] == [None, "int8", None, None]

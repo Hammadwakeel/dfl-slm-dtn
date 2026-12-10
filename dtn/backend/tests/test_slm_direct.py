@@ -123,3 +123,47 @@ def test_history_names_what_changed_against_the_best() -> None:
                                      "search_params": params, "comm_mb": 44.0})
     text = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 2, {})
     assert "[changed vs best so far: aggregation; -0.0050]" in text and "Best so far: 0.8100." in text
+
+
+def test_fixed_control_trains_the_slm_agents_first_choice_once() -> None:
+    from app.services.supervisor_policy import DIRECT_FIXED_CONFIG
+
+    goal = default_goal(**FAIR, decision_policy="direct_fixed")
+    assert run_compression(goal) == {"compression": "int8"}
+    state = after_baseline()
+    decision = config_policy_decision(goal, state, 600)
+    assert decision.step == ABLATION_STEP and decision.arguments["search_params"] == DIRECT_FIXED_CONFIG
+    conv = [layer for layer in decision.arguments["architecture"]["layers"] if layer.get("type") == "conv2d"]
+    assert [layer["filters"] for layer in conv] == [16, 64, 64]
+    state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.9,
+                                 "search_params": DIRECT_FIXED_CONFIG})
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"
+
+
+def test_random_control_draws_from_the_same_space_without_repeats() -> None:
+    goal = default_goal(**FAIR, decision_policy="direct_random")
+    assert run_compression(goal) == {"compression": "int8"}
+    state = after_baseline()
+    first = config_policy_decision(goal, state, 600)
+    again = config_policy_decision(goal, after_baseline(), 600)
+    assert first.arguments["search_params"] == again.arguments["search_params"]  # seeded
+    legal = direct_space(goal, state)
+    assert all(first.arguments["search_params"][k] in legal[k] for k in legal)
+    state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.9,
+                                 "search_params": first.arguments["search_params"]})
+    second = config_policy_decision(goal, state, 600)
+    assert second.step == ABLATION_STEP and second.arguments["search_params"] != first.arguments["search_params"]
+    state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.9,
+                                 "search_params": second.arguments["search_params"]})
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"  # 2 trials
+
+
+def test_ablation_config_may_set_its_own_compression() -> None:
+    from app.routers.supervisor import AblationConfig
+
+    cfg = AblationConfig(label="without int8", architecture={}, topology="mesh", aggregation="fedavg",
+                         sync_mode="semi_sync", compression="none")
+    assert cfg.compression == "none"
+    assert AblationConfig(label="full", architecture={}, topology="mesh", aggregation="fedavg",
+                          sync_mode="semi_sync").compression is None
+    assert GoalRequest(dataset="mnist", decision_policy="direct_random").decision_policy == "direct_random"

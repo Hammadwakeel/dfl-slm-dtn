@@ -1025,10 +1025,14 @@ class Supervisor:
                 parameters["architecture"] = architecture
             if step == ABLATION_STEP and arguments.get("senders"):
                 parameters["senders"] = arguments["senders"]
+            compression = run_compression(goal) if step != "baseline_training" else {}
+            if step == ABLATION_STEP and arguments.get("compression"):
+                # An ablation configuration may set its own exchange encoding (e.g. "without int8").
+                compression = {} if arguments["compression"] == "none" else {"compression": arguments["compression"]}
             state["last_trained_architecture"] = architecture or state.get("baseline_architecture")
             data = _unwrap_result(
                 self._dispatch(
-                    {"action": "start_training", "parameters": {**parameters, **(run_compression(goal) if step != "baseline_training" else {})}},
+                    {"action": "start_training", "parameters": {**parameters, **compression}},
                     reason,
                     run_id,
                 )

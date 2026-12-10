@@ -51,7 +51,9 @@ POLICIES = ("fixed", "random", "rules", "greedy")
 LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 # SLM Agent choosing whole configurations itself, no sweeps (docs/slm-direct-plan.md).
 DIRECT = ("slm_direct",)
-POLICIES = (*POLICIES, *LITERATURE, *DIRECT)
+# Decision-maker ablation of the SLM Agent: its configuration space without the SLM (no language model).
+DIRECT_CONTROLS = ("direct_random", "direct_fixed")
+POLICIES = (*POLICIES, *LITERATURE, *DIRECT, *DIRECT_CONTROLS)
 ARMS = (*MODELS, *COST_AWARE, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {

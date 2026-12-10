@@ -113,3 +113,13 @@ def test_direct_run_trains_its_choices_with_int8_and_can_finish_early(sessions) 
     trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
     assert "compression" not in trainings[0] and all(t.get("compression") == "int8" for t in trainings[1:])
     assert [item["search_params"]["topology"] for item in experiments[1:]] == ["exponential", "mesh"]
+
+
+def test_history_names_what_changed_against_the_best() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct")
+    state = after_baseline(0.70)
+    for params, accuracy in ((CONFIG, 0.81), ({**CONFIG, "aggregation": "trimmed_mean"}, 0.805)):
+        state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": accuracy,
+                                     "search_params": params, "comm_mb": 44.0})
+    text = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 2, {})
+    assert "[changed vs best so far: aggregation; -0.0050]" in text and "Best so far: 0.8100." in text

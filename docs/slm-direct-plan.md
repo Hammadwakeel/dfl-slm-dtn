@@ -72,6 +72,38 @@ itself, and the method must be cost-effective with the highest accuracy.
   the baseline, the SLM chose the large model on the directed ring.
 - **Final prompt:** the SLM chose the large model on the exponential graph (lr ×3, batch 64), 3 of 3 times.
 
+### Development log
+
+**Iteration 1** (commit e635c4b) ran FEMNIST and Fashion-MNIST seed 17 (tag `-dev1`). The MNIST seed-17 run
+was stopped before its first decision. Only validation and cost were inspected.
+
+| Cell (seed 17) | Direct agent | Complete graph | Cost-aware SLM agent |
+|---|---|---|---|
+| FEMNIST: best val, data, wall-clock | 0.8103, 0.147 GB, 26.2 min | 0.8138, 0.356 GB, 26.4 min | 0.8317, 0.295 GB, 52.5 min |
+| Fashion-MNIST: best val | 0.8931 (finished after 2 trials) | 0.8950 | 0.9163 |
+
+- **Choices:** every trial used the large model on the exponential graph. The SLM never measured the mesh.
+- **Cost and wall-clock:** both targets were met.
+- **Accuracy target:** missed. Validation was below the complete graph in both cells.
+- **The prompt's claim was wrong for this testbed.** It said that the exponential graph "mixes almost as fast
+  as the mesh". In the cost-aware runs, the mesh was about 2 points more accurate on FEMNIST with the same
+  model.
+- **The SLM misread a result.** Its rationale for FEMNIST trial 3 credited a learning-rate change that
+  trial 2 had not made.
+
+**Fix (one, as allowed).** Two prompt changes, before the seed-17 runs are repeated:
+
+1. **Topology facts and strategy.**
+   - **Facts:** the mesh mixes best. The exponential graph sends 3/7 of the mesh's data but mixes more
+     slowly, and whether it loses accuracy depends on the task.
+   - **Strategy:** first measure the most promising configuration on the densest graph, then test a cheaper
+     graph or a tuning change, one change at a time.
+2. **Change labels.** Each measured trial is labelled with the settings it changed against the best so far
+   and the accuracy difference, and the best accuracy so far is stated.
+
+Probe after the fix: on the FEMNIST state after the baseline, the SLM chose the large model on the mesh, 3 of
+3 times.
+
 ## Analysis (fixed now)
 
 The comparison set is the same 9 cells of:

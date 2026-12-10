@@ -31,12 +31,13 @@ SYSTEM_PROMPT = (
     "weights. The run's result is the trial with the best validation accuracy.\n"
     "Objective: the highest validation accuracy. Among configurations within 0.005 of each other, prefer the "
     "one that sends less data. Each trial also costs wall-clock time.\n"
-    "Data is non-IID across workers, so peers must mix their models well. In a fixed round budget, sparse "
-    "graphs (directed_ring, chain, star) usually lose several accuracy points to dense ones under non-IID data "
-    "(Koloskova et al., ICML 2020); the exponential graph mixes almost as fast as the mesh with less than half "
-    "its data (Ying et al., NeurIPS 2021).\n"
-    "Strategy: trial 1 tries the configuration most likely to be the most accurate. Later trials try a cheaper "
-    "or better-tuned variant of the best one, guided by its measured result.\n"
+    "Data is non-IID across workers, so peers must mix their models well. In a fixed round budget, denser "
+    "graphs mix better: under non-IID data sparse graphs (directed_ring, chain, star) usually lose several "
+    "accuracy points (Koloskova et al., ICML 2020). The mesh mixes best; the exponential graph sends 3/7 of the "
+    "mesh's data but mixes more slowly, and whether it loses accuracy depends on the task.\n"
+    "Strategy: first measure the configuration most likely to be the most accurate, on the densest graph. Then "
+    "test a cheaper graph or a tuning change, one change at a time; the cheaper graph is worth keeping only if "
+    "its measured accuracy is within 0.005 of the best.\n"
     "Options:\n"
     "- model: small (the baseline model) or large (3 conv layers 16-64-64, kernel 5; more accurate on images, "
     "about 4x the parameters).\n"
@@ -144,14 +145,25 @@ def state_text(goal: dict[str, Any], history: list[dict[str, Any]], params_small
         + ".",
         "Measured (validation accuracy, data sent, minutes):",
     ]
+    best: dict[str, Any] | None = None
     for index, item in enumerate(history):
         label = "baseline (float32)" if index == 0 else f"trial {index}"
         p = item["params"]
+        # Name what changed against the best so far, so a gain or loss is read against the right setting.
+        changed = ""
+        if index > 0 and best is not None:
+            diff = [name for name in ("model", "topology", "aggregation", "sync_mode", "lr_factor", "batch_size")
+                    if p.get(name) != best["params"].get(name)]
+            changed = f" [changed vs best so far: {', '.join(diff) or 'nothing'}; {item['accuracy'] - best['accuracy']:+.4f}]"
         lines.append(
             f"- {label}: model={p['model']}, topology={p['topology']}, aggregation={p['aggregation']}, "
             f"sync_mode={p['sync_mode']}, lr_factor={float(p['lr_factor']):g}, batch_size={p['batch_size']}: "
-            f"{item['accuracy']:.4f}, {item.get('comm_mb') or 0:.0f} MB, {item.get('minutes') or 0:.1f} min"
+            f"{item['accuracy']:.4f}, {item.get('comm_mb') or 0:.0f} MB, {item.get('minutes') or 0:.1f} min{changed}"
         )
+        if best is None or item["accuracy"] > best["accuracy"]:
+            best = item
+    if best is not None:
+        lines.append(f"Best so far: {best['accuracy']:.4f}.")
     return "\n".join(lines)
 
 

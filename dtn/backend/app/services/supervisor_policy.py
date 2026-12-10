@@ -22,6 +22,8 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from common.pruning import PASS_THROUGH_LAYERS, PRUNABLE_LAYERS
 
+from app.services import slm_direct
+
 DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist")
 # Native image size of each supported dataset (preprocessing must not resize them).
 DATASET_IMAGE_SIZES = {"mnist": 28, "cifar10": 32, "fashion_mnist": 28, "femnist": 28}
@@ -231,7 +233,7 @@ COST_AWARE_SWEEP_TOPOLOGIES = ("directed_ring", "bidirectional_ring", "exponenti
 
 def run_compression(goal: dict[str, Any]) -> dict[str, str]:
     """Peer-exchange encoding parameter of this goal's trainings (absent = float32)."""
-    if goal.get("cost_aware"):
+    if goal.get("cost_aware") or goal.get("decision_policy") == "slm_direct":
         return {"compression": COST_AWARE_COMPRESSION}
     # Control runs: any arm may exchange int8 too (e.g. the complete graph with int8).
     return {"compression": goal["compression"]} if goal.get("compression", "none") != "none" else {}
@@ -753,7 +755,7 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # accept rule. In fair mode they never prune: no SLM run under the 7-experiment cap pruned,
 # and a pruned deployed model would change the compared accuracy for one arm only.
 DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
+                     "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -875,13 +877,13 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
 CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
-                   "fedprox")
+                   "fedprox", "slm_direct")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
 CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
-                 "fedprox": 3}
+                 "fedprox": 3, "slm_direct": 3}
 # FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
 # term in local training. Trial 1 uses mu = 0.01 (FL-MAESTRO's setting); trials 2-3 tune mu over
 # the FedProx paper's grid with the learning rate and batch size, by TPE.
@@ -999,6 +1001,30 @@ def config_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple
         "lr_factor": CONFIG_LR_FACTORS,
         "batch_size": batches,
     }
+
+
+def direct_history(goal: dict[str, Any], state: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the direct SLM Agent sees: every measured configuration, its accuracy, data and minutes."""
+    history = []
+    for item in state.get("experiments", []):
+        accuracy = item.get("validation_accuracy")
+        if not isinstance(accuracy, (int, float)) or item.get("status", "completed") != "completed":
+            continue
+        if item.get("step") == "baseline_training":
+            params = {"model": "small", "topology": goal["topology"], "aggregation": goal["aggregation"],
+                      "sync_mode": goal["sync_mode"], "lr_factor": 1.0, "batch_size": _baseline_batch(state)}
+        elif item.get("step") == ABLATION_STEP and isinstance(item.get("search_params"), dict):
+            params = {"model": "small", **item["search_params"]}
+        else:
+            continue
+        history.append({"params": params, "accuracy": float(accuracy), "comm_mb": item.get("comm_mb"),
+                        "minutes": _experiment_minutes(item)})
+    return history
+
+
+def direct_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple]:
+    space = config_space(goal, state)
+    return slm_direct.space(space["batch_size"], AGGREGATIONS, SYNC_MODES, CONFIG_LR_FACTORS)
 
 
 def config_history(goal: dict[str, Any], state: dict[str, Any]) -> list[tuple[dict[str, Any], float]]:
@@ -1129,8 +1155,11 @@ def config_policy_decision(
     base = state.get("baseline_architecture")
     if not isinstance(base, dict):
         raise ValueError("a configuration policy needs the trained baseline architecture")
-    if policy == "maestro_llm" and proposal is None:
+    if policy in ("maestro_llm", "slm_direct") and proposal is None:
         return None
+    if policy == "slm_direct" and proposal.get("finish"):
+        why = str(proposal.get("why") or "SLM Agent: finish.")
+        return Decision("finish_workflow", {"outcome": "no_worthwhile_action", "summary": why[:300]}, why, source)
     extra: dict[str, Any] = {}
     if policy == "maestro_rules":
         bandwidth = goal.get("link_bandwidth_mbps")
@@ -1162,6 +1191,10 @@ def config_policy_decision(
     elif policy == "maestro_llm":
         params = {name: proposal["params"][name] for name in CONFIG_PARAMS}
         why = str(proposal.get("why") or "FL-MAESTRO agents.")
+    elif policy == "slm_direct":
+        params = {name: proposal["params"][name] for name in (*CONFIG_PARAMS, "model")}
+        why = str(proposal.get("why") or "SLM Agent.")
+        base = slm_direct.model_architecture(base, str(params["model"]))
     elif policy == "hyperband":
         params = _hyperband_params(goal, state, done)
         extra["rounds"] = params["rounds"]

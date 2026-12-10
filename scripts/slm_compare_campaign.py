@@ -49,7 +49,9 @@ POLICIES = ("fixed", "random", "rules", "greedy")
 # Literature baselines that train whole configurations (docs/baselines-plan.md):
 # FL-MAESTRO's RuleBasedJoint (ported), TPE and random configuration search.
 LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
-POLICIES = (*POLICIES, *LITERATURE)
+# SLM Agent choosing whole configurations itself, no sweeps (docs/slm-direct-plan.md).
+DIRECT = ("slm_direct",)
+POLICIES = (*POLICIES, *LITERATURE, *DIRECT)
 ARMS = (*MODELS, *COST_AWARE, *POLICIES)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
@@ -140,6 +142,9 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
     elif arm in COST_AWARE:
         switch_model(MODELS[COST_AWARE[arm]])
         who = f"cost-aware SLM agent ({MODELS[COST_AWARE[arm]]})"
+    elif arm in DIRECT:
+        switch_model(MODELS["base"])
+        who = f"SLM Agent, direct configuration ({MODELS['base']})"
     elif arm == "maestro_llm":
         # FL-MAESTRO's agents run on the same on-device base model as the base SLM arm.
         switch_model(MODELS["base"])
@@ -185,7 +190,7 @@ def main(argv: list[str]) -> int:
                                args.compression) != 0:
                         log(f"{dataset} {split} seed {seed} {arm} failed; stopping so it can be fixed")
                         return 1
-    if any(arm in MODELS or arm in COST_AWARE or arm == "maestro_llm" for arm in args.arms):
+    if any(arm in MODELS or arm in COST_AWARE or arm in DIRECT or arm == "maestro_llm" for arm in args.arms):
         switch_model(MODELS["base"])
     log("campaign complete")
     return 0

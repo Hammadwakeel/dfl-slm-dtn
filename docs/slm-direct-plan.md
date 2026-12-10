@@ -1,0 +1,97 @@
+# SLM Agent, direct configuration: design and analysis plan
+
+Written 2026-12-10, before any run of this variant. The analysis is fixed now. Every cell is reported,
+including cells where the variant loses.
+
+## Why
+
+The cost-aware SLM agent (`docs/cost-aware-plan.md`) reached the SLM agent's accuracy at 15% of its data.
+Its wall-clock, however, stayed at about 2× the complete graph's (50 vs 23 minutes per run), because its
+steps are search procedures: NAS search, an HPO search and a topology sweep, each with its own trainings.
+
+The operator's direction (2026-12-10): no sweeps at all. The SLM decides the topology and the other settings
+itself, and the method must be cost-effective with the highest accuracy.
+
+## The variant (decision policy `slm_direct`)
+
+1. **No search procedure.**
+   - **Not used:** NAS search, HPO search, topology, aggregation and sync sweeps.
+   - **Per trial:** the SLM (base Qwen3.5 4B, the same on-device model) answers once with a whole
+     configuration or with "finish".
+2. **What it chooses.**
+   - **Model:** small (the run's baseline) or large.
+   - **Topology:** directed_ring, chain, star, bidirectional_ring, exponential or mesh.
+   - **Aggregation:** fedavg, uniform, metropolis or trimmed_mean.
+   - **Sync mode:** sync, semi_sync or async.
+   - **Learning-rate factor:** 0.3, 1.0 or 3.0.
+   - **Batch size:** 32 or 64.
+3. **The large model** is a fixed 3-block CNN (16-64-64 channels, kernel 5; 133k parameters on FEMNIST).
+   - **Where it comes from:** the NAS of earlier SLM agent runs selected this architecture on every
+     dataset, on validation data. Here it is one fixed menu option, not searched.
+   - **Disclosure:** this is prior knowledge from earlier runs on the same datasets. The paper must say so.
+4. **What the SLM sees** at each decision:
+   - the task;
+   - every measured configuration, with its validation accuracy, the data it sent (MB) and its minutes;
+   - a table of the data one trial would send, for each model and topology.
+5. **The prompt** states:
+   - the objective: the highest validation accuracy, and the cheaper configuration within 0.005;
+   - two literature facts:
+     - sparse graphs lose accuracy under non-IID data (Koloskova et al., ICML 2020);
+     - the exponential graph mixes almost as fast as the mesh at less than half its data (Ying et al.,
+       NeurIPS 2021);
+   - a strategy: try the most promising configuration first, then a cheaper or better-tuned variant.
+6. **Budget.**
+   - **Trainings:** the baseline plus at most 3 trainings, the same as every literature arm.
+   - **Early finish:** the SLM may finish after trial 1.
+7. **int8 exchange.** Every training after the baseline exchanges int8 weights. The baseline stays
+   float32, as in every arm.
+8. **Selection.**
+   - **Run's model:** the trial with the best global validation accuracy.
+   - **Test accuracy:** reported only for that model.
+9. **Repairs.**
+   - **Illegal value:** replaced by the baseline's value (logged).
+   - **Repeated configuration:** the SLM is asked once more.
+   - **SLM unreachable:** the baseline's configuration is trained (logged as a fallback).
+
+## Runs
+
+- **Cells:** MNIST, Fashion-MNIST and FEMNIST × seeds 17, 42 and 2026, Dirichlet α = 0.5.
+- **Command:** `slm_compare_campaign.py --arms slm_direct --max-experiments 7 --tag interleaved-2026-12`.
+- **Order:** seed 17 of all three datasets first (development check), then seeds 42 and 2026.
+
+### Development check
+
+- **What is inspected:** only the decisions, validation accuracy and cost of the seed-17 runs. Test
+  accuracy is not inspected before all 9 runs are done.
+- **One further fix** may be made if the variant clearly fails on validation evidence. It is written here
+  first, and the seed-17 runs are re-run.
+
+### Prompt probes before the runs (no training)
+
+- **First prompt** (the literature facts and the strategy were not yet in it): on the FEMNIST state after
+  the baseline, the SLM chose the large model on the directed ring.
+- **Final prompt:** the SLM chose the large model on the exponential graph (lr ×3, batch 64), 3 of 3 times.
+
+## Analysis (fixed now)
+
+The comparison set is the same 9 cells of:
+- the SLM agent;
+- the cost-aware SLM agent;
+- the 8 literature arms;
+- the int8 complete-graph control (FEMNIST seed 17 only).
+
+1. **Accuracy against each literature arm.**
+   - **Metric:** gain over the run's own initial model.
+   - **Tests:** paired t-test with Holm over the 8 arms, Wilcoxon, and a 95% bootstrap CI. This is the method
+     of `scripts/literature_stats.py`.
+2. **Cost against the complete graph and FL-MAESTRO LLM agents:** data sent, wall-clock and peer waiting per
+   run, paired t-test and Wilcoxon.
+3. **Against the SLM agent and the cost-aware SLM agent:** paired difference in gain and cost, with 95% CI
+   (descriptive).
+4. **Claims.**
+   - **"Cost-effective":** mean data sent and mean wall-clock are ≤ those of the complete graph and the
+     FL-MAESTRO LLM agents, **and** the mean gain is ≥ every literature arm's.
+   - **"Better than arm X":** needs Holm significance against X.
+   - **Pareto-optimal (accuracy vs data):** no arm has both higher mean accuracy and lower mean data.
+5. **int8 disclosure.** The literature arms exchange float32. The report also gives the int8 complete-graph
+   control.

@@ -437,7 +437,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--time-budget", type=int, default=480, help="minutes per run")
     parser.add_argument("--decision-policy", default="slm",
                         choices=("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-                                 "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox"),
+                                 "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct"),
                         help="who picks the next step: the SLM, a non-language baseline policy, or a literature "
                              "baseline that trains whole configurations")
     parser.add_argument("--link-bandwidth-mbps", type=float, default=None,

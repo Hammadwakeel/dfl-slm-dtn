@@ -1,0 +1,115 @@
+"""SLM Agent, direct configuration (docs/slm-direct-plan.md): the SLM picks whole configurations, no sweeps."""
+from __future__ import annotations
+
+import json
+
+from app.routers.supervisor import GoalRequest
+from app.services import slm_direct
+from app.services.supervisor_policy import (
+    ABLATION_STEP,
+    config_policy_decision,
+    default_goal,
+    direct_history,
+    direct_space,
+    mean_out_degree,
+    run_compression,
+)
+from tests.test_literature_baselines import BASE, FAIR, after_baseline
+from tests.test_supervisor import FakeCluster, FakeSLM, make_supervisor, run_until_done, sessions  # noqa: F401
+
+FEMNIST_BASE = {"model_type": "custom", "id": "baseline", "input_shape": [28, 28, 1], "num_classes": 62,
+                "parameter_count": 35518, "layers": [{"type": "dense", "units": 62}],
+                "training": {"optimizer": "adam", "learning_rate": 0.001, "batch_size": 32}}
+CONFIG = {"model": "large", "topology": "exponential", "aggregation": "fedavg", "sync_mode": "sync",
+          "lr_factor": 3.0, "batch_size": 32}
+
+
+def answer(payload: dict) -> dict:
+    return {"role": "assistant", "content": "<think>x</think>" + json.dumps(payload), "_model": "qwen3.5:4b"}
+
+
+def test_large_model_matches_the_nas_architecture_size() -> None:
+    # nas-d3-w16x64x64-k5 on FEMNIST had 133,150 parameters; on MNIST 129,770.
+    assert slm_direct.large_parameter_count(FEMNIST_BASE) == 133150
+    assert slm_direct.large_parameter_count({**FEMNIST_BASE, "num_classes": 10}) == 129770
+    arch = slm_direct.large_architecture(FEMNIST_BASE)
+    assert [layer["filters"] for layer in arch["layers"] if layer["type"] == "conv2d"] == [16, 64, 64]
+    assert arch["layers"][-1]["units"] == 62 and arch["training"] == FEMNIST_BASE["training"]
+
+
+def test_direct_policy_trains_int8_and_offers_exponential_and_both_models() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct")
+    assert run_compression(goal) == {"compression": "int8"}
+    legal = direct_space(goal, after_baseline())
+    assert "exponential" in legal["topology"] and "mesh" in legal["topology"]
+    assert legal["model"] == ("small", "large")
+
+
+def test_proposal_becomes_one_training_of_the_chosen_model() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct")
+    state = after_baseline()
+    assert config_policy_decision(goal, state, 600) is None  # the SLM must be asked
+    proposal = {"finish": False, "params": CONFIG, "why": "SLM Agent: r"}
+    decision = config_policy_decision(goal, state, 600, proposal)
+    assert decision.step == ABLATION_STEP and decision.arguments["topology"] == "exponential"
+    conv = [layer for layer in decision.arguments["architecture"]["layers"] if layer.get("type") == "conv2d"]
+    assert [layer["filters"] for layer in conv] == [16, 64, 64]
+    assert decision.arguments["architecture"]["training"]["learning_rate"] == 0.003
+    assert decision.arguments["search_params"]["model"] == "large"
+
+
+def test_finish_is_allowed_after_one_trial_only() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct")
+    legal = direct_space(goal, after_baseline())
+    defaults = {**CONFIG, "model": "small", "topology": "directed_ring"}
+    history = direct_history(goal, after_baseline())
+    out = slm_direct.propose(lambda m, t: answer({"action": "finish"}), goal, history, legal, defaults,
+                             35518, 133150, mean_out_degree, 0, {})
+    assert out["finish"] is False  # trial 1 must train; an illegal reply is repaired to the defaults
+    out = slm_direct.propose(lambda m, t: answer({"action": "finish", "reason": "good enough"}), goal, history,
+                             legal, defaults, 35518, 133150, mean_out_degree, 1, {})
+    assert out["finish"] is True
+    decision = config_policy_decision(goal, after_baseline(), 600, out)
+    assert decision.step == "finish_workflow"
+
+
+def test_repeated_configuration_is_asked_again_once() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct")
+    state = after_baseline()
+    state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.85,
+                                 "search_params": CONFIG, "comm_mb": 48.0})
+    replies = [answer({"action": "train", **CONFIG}), answer({"action": "train", **CONFIG, "topology": "mesh"})]
+    seen = []
+
+    def model(messages, tools):
+        seen.append(messages)
+        return replies.pop(0)
+
+    out = slm_direct.propose(model, goal, direct_history(goal, state), direct_space(goal, state), CONFIG,
+                             35518, 133150, mean_out_degree, 1, {})
+    assert out["calls"] == 2 and out["params"]["topology"] == "mesh"
+    assert "already trained" in seen[1][1]["content"]
+    assert "trial 1: model=large, topology=exponential" in seen[0][1]["content"] and "48 MB" in seen[0][1]["content"]
+
+
+def test_router_accepts_slm_direct() -> None:
+    assert GoalRequest(dataset="mnist", target_accuracy=0.99, decision_policy="slm_direct").decision_policy == "slm_direct"
+
+
+def test_direct_run_trains_its_choices_with_int8_and_can_finish_early(sessions) -> None:  # noqa: F811
+    cluster = FakeCluster()
+    cluster.model_report = {"architecture": BASE}
+    slm = FakeSLM([answer({"action": "train", **CONFIG, "reason": "big model, cheap graph"}),
+                   answer({"action": "train", **CONFIG, "topology": "mesh"}),
+                   answer({"action": "finish", "reason": "no further gain expected"})])
+    supervisor = make_supervisor(sessions, cluster, slm)
+    run = supervisor.create_run(default_goal(**FAIR, decision_policy="slm_direct"))
+
+    finished = run_until_done(supervisor, run["id"], ticks=300)
+
+    assert finished["status"] == "completed" and len(slm.calls) == 3
+    experiments = finished["state"]["experiments"]
+    assert [item["step"] for item in experiments] == ["baseline_training", ABLATION_STEP, ABLATION_STEP]
+    trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
+    assert "compression" not in trainings[0] and all(t.get("compression") == "int8" for t in trainings[1:])
+    assert [item["search_params"]["topology"] for item in experiments[1:]] == ["exponential", "mesh"]

@@ -27,7 +27,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.models import AgentRun, AgentRunEvent, AutonomyExecutionEvent, AutonomyState, Device
-from app.services import maestro_agents
+from app.services import maestro_agents, slm_direct
 from app.services.supervisor_policy import (
     ABLATION_STEP,
     CONFIG_TRIALS,
@@ -50,6 +50,8 @@ from app.services.supervisor_policy import (
     config_policy_decision,
     config_space,
     config_trials_done,
+    direct_history,
+    direct_space,
     experiments_used,
     fallback_decision,
     group_progress,
@@ -1519,6 +1521,8 @@ class Supervisor:
         if decision is None:
             if goal.get("decision_policy") == "maestro_llm":
                 decision = self._maestro_decision(run_id, goal, state, minutes_left)
+            elif goal.get("decision_policy") == "slm_direct":
+                decision = self._direct_decision(run_id, goal, state, minutes_left)
             elif goal.get("decision_policy", "slm") != "slm":
                 decision = policy_decision(goal, state)
             else:
@@ -1574,6 +1578,32 @@ class Supervisor:
             state["counters"]["fallback_decisions"] = int(state["counters"].get("fallback_decisions", 0)) + 1
         proposal["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
         state.setdefault("maestro_trace", []).append({k: v for k, v in proposal.items() if k != "why"})
+        decision = config_policy_decision(goal, state, minutes_left, proposal)
+        assert decision is not None
+        return decision
+
+    def _direct_decision(self, run_id: str, goal: dict[str, Any], state: dict[str, Any], minutes_left: float) -> Decision:
+        """The SLM Agent chooses the next trial's whole configuration itself (no search procedure)."""
+        legal = direct_space(goal, state)
+        base = state.get("baseline_architecture") or {}
+        defaults = {"model": "small", "topology": goal["topology"], "aggregation": goal["aggregation"],
+                    "sync_mode": goal["sync_mode"], "lr_factor": 1.0, "batch_size": legal["batch_size"][0]}
+        trial = config_trials_done(state)
+        cluster = self._cluster()
+        started = time.perf_counter()
+        try:
+            proposal = slm_direct.propose(
+                self._model_call, goal, direct_history(goal, state), legal, defaults,
+                int(base.get("parameter_count") or 0), slm_direct.large_parameter_count(base), mean_out_degree,
+                trial, {"workers_ready": cluster["workers_ready"], "min_free_mb": cluster["min_free_mb"]},
+            )
+        except Exception as error:  # noqa: BLE001
+            self._event(run_id, "warning", f"SLM unavailable for the configuration: {error}")
+            proposal = {"finish": False, "params": defaults, "why": "SLM unavailable: the baseline's configuration.",
+                        "calls": 0, "models": [], "repairs": ["all: default"]}
+            state["counters"]["fallback_decisions"] = int(state["counters"].get("fallback_decisions", 0)) + 1
+        proposal["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
+        state.setdefault("direct_trace", []).append({k: v for k, v in proposal.items() if k != "why"})
         decision = config_policy_decision(goal, state, minutes_left, proposal)
         assert decision is not None
         return decision

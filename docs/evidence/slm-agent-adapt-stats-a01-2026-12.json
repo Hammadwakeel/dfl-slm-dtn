@@ -1,0 +1,282 @@
+{
+  "split": "dirichlet_a01",
+  "tag": "adapt-2026-12",
+  "cells": 9,
+  "summary": {
+    "slm_direct": {
+      "gain": 35.10757777777778,
+      "acc": 79.67117777777779,
+      "comm_gb": 0.14458708355555555,
+      "wall_min": 19.933828442592596,
+      "wait_worker_min": 36.354644444444446,
+      "experiments": 3.0
+    },
+    "topo_complete": {
+      "gain": 28.229133333333337,
+      "acc": 72.81996666666666,
+      "comm_gb": 0.220603605,
+      "wall_min": 27.672080094444443,
+      "wait_worker_min": 68.14267962962964,
+      "experiments": 4.0
+    },
+    "maestro_llm": {
+      "gain": 23.131600000000002,
+      "acc": 67.81297777777777,
+      "comm_gb": 0.2006506981111111,
+      "wall_min": 31.903815283333333,
+      "wait_worker_min": 57.62677407407406,
+      "experiments": 4.0
+    }
+  },
+  "per_dataset": {
+    "slm_direct": {
+      "mnist": {
+        "acc": 87.9054,
+        "gain": 34.995799999999996
+      },
+      "fashion_mnist": {
+        "acc": 78.40043333333334,
+        "gain": 34.93086666666667
+      },
+      "femnist": {
+        "acc": 72.7077,
+        "gain": 35.39606666666667
+      }
+    },
+    "topo_complete": {
+      "mnist": {
+        "acc": 85.65666666666668,
+        "gain": 31.505866666666666
+      },
+      "fashion_mnist": {
+        "acc": 67.27666666666666,
+        "gain": 25.4221
+      },
+      "femnist": {
+        "acc": 65.52656666666667,
+        "gain": 27.759433333333334
+      }
+    },
+    "maestro_llm": {
+      "mnist": {
+        "acc": 88.87333333333333,
+        "gain": 35.17503333333334
+      },
+      "fashion_mnist": {
+        "acc": 50.149166666666666,
+        "gain": 7.797133333333332
+      },
+      "femnist": {
+        "acc": 64.41643333333333,
+        "gain": 26.422633333333334
+      }
+    }
+  },
+  "gain_family": [
+    {
+      "arm": "topo_complete",
+      "name": "Complete graph",
+      "mean_diff": 6.878444444444445,
+      "sd_diff": 6.051541032685629,
+      "ci95": [
+        3.3965999999999976,
+        10.895035555555559
+      ],
+      "t": 3.40993033375757,
+      "p_t": 0.009224090717055823,
+      "p_wilcoxon": 0.0078125,
+      "base_ahead": 8,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 19.144,
+        "fashion_mnist/42": 8.432,
+        "fashion_mnist/2026": 0.95,
+        "femnist/17": 12.413,
+        "femnist/42": 4.132,
+        "femnist/2026": 6.366,
+        "mnist/17": -0.601,
+        "mnist/42": 7.404,
+        "mnist/2026": 3.667
+      },
+      "p_holm": 0.018448181434111647,
+      "significant": true
+    },
+    {
+      "arm": "maestro_llm",
+      "name": "FL-MAESTRO LLM agents",
+      "mean_diff": 11.975977777777778,
+      "sd_diff": 13.531230497425003,
+      "ci95": [
+        4.171944444444443,
+        20.95802861111111
+      ],
+      "t": 2.655185967024243,
+      "p_t": 0.02902137300364307,
+      "p_wilcoxon": 0.01953125,
+      "base_ahead": 7,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 35.135,
+        "fashion_mnist/42": 14.695,
+        "fashion_mnist/2026": 31.571,
+        "femnist/17": 12.136,
+        "femnist/42": 6.417,
+        "femnist/2026": 8.367,
+        "mnist/17": -3.371,
+        "mnist/42": -2.74,
+        "mnist/2026": 5.574
+      },
+      "p_holm": 0.02902137300364307,
+      "significant": true
+    }
+  ],
+  "accuracy_family": [
+    {
+      "arm": "topo_complete",
+      "name": "Complete graph",
+      "mean_diff": 6.851211111111111,
+      "sd_diff": 7.028341617772372,
+      "ci95": [
+        2.7447111111111075,
+        11.455070555555551
+      ],
+      "t": 2.9243930433546277,
+      "p_t": 0.019161929305008214,
+      "p_wilcoxon": 0.01953125,
+      "base_ahead": 8,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 20.884,
+        "fashion_mnist/42": 10.859,
+        "fashion_mnist/2026": 1.629,
+        "femnist/17": 12.139,
+        "femnist/42": 3.834,
+        "femnist/2026": 5.571,
+        "mnist/17": -3.163,
+        "mnist/42": 7.047,
+        "mnist/2026": 2.861
+      },
+      "p_holm": 0.03832385861001643,
+      "significant": true
+    },
+    {
+      "arm": "maestro_llm",
+      "name": "FL-MAESTRO LLM agents",
+      "mean_diff": 11.858200000000004,
+      "sd_diff": 14.3942516877398,
+      "ci95": [
+        3.5466766666666705,
+        21.33896833333334
+      ],
+      "t": 2.471444905350684,
+      "p_t": 0.03862334570353759,
+      "p_wilcoxon": 0.0390625,
+      "base_ahead": 7,
+      "n": 9,
+      "diffs": {
+        "fashion_mnist/17": 35.943,
+        "fashion_mnist/42": 15.569,
+        "fashion_mnist/2026": 33.243,
+        "femnist/17": 12.449,
+        "femnist/42": 4.774,
+        "femnist/2026": 7.651,
+        "mnist/17": -4.983,
+        "mnist/42": -2.163,
+        "mnist/2026": 4.241
+      },
+      "p_holm": 0.03862334570353759,
+      "significant": true
+    }
+  ],
+  "cost": {
+    "topo_complete": {
+      "comm_gb": {
+        "mean_new": 0.14458708355555555,
+        "mean_ref": 0.22060360499999998,
+        "mean_diff": -0.07601652144444444,
+        "ratio_of_means": 0.655415778702055,
+        "t": -5.184785567589817,
+        "p_t": 0.0008378348409295005,
+        "p_wilcoxon": 0.00390625,
+        "lower_in": 9,
+        "n": 9
+      },
+      "wall_min": {
+        "mean_new": 19.933828442592592,
+        "mean_ref": 27.67208009444444,
+        "mean_diff": -7.73825165185185,
+        "ratio_of_means": 0.7203588734406197,
+        "t": -10.082700362289998,
+        "p_t": 7.981699818628118e-06,
+        "p_wilcoxon": 0.00390625,
+        "lower_in": 9,
+        "n": 9
+      },
+      "wait_worker_min": {
+        "mean_new": 36.354644444444446,
+        "mean_ref": 68.14267962962964,
+        "mean_diff": -31.78803518518519,
+        "ratio_of_means": 0.5335077023979669,
+        "t": -7.265954321291853,
+        "p_t": 8.670006668553876e-05,
+        "p_wilcoxon": 0.00390625,
+        "lower_in": 9,
+        "n": 9
+      }
+    },
+    "maestro_llm": {
+      "comm_gb": {
+        "mean_new": 0.14458708355555555,
+        "mean_ref": 0.20065069811111108,
+        "mean_diff": -0.05606361455555556,
+        "ratio_of_means": 0.720590981823995,
+        "t": -2.4829244408349043,
+        "p_t": 0.03793831936225714,
+        "p_wilcoxon": 0.01953125,
+        "lower_in": 7,
+        "n": 9
+      },
+      "wall_min": {
+        "mean_new": 19.933828442592592,
+        "mean_ref": 31.903815283333333,
+        "mean_diff": -11.969986840740741,
+        "ratio_of_means": 0.6248101760107072,
+        "t": -14.593689225213328,
+        "p_t": 4.766805483080169e-07,
+        "p_wilcoxon": 0.00390625,
+        "lower_in": 9,
+        "n": 9
+      },
+      "wait_worker_min": {
+        "mean_new": 36.354644444444446,
+        "mean_ref": 57.62677407407408,
+        "mean_diff": -21.272129629629628,
+        "ratio_of_means": 0.6308637786615262,
+        "t": -3.575692499603009,
+        "p_t": 0.007233473397803628,
+        "p_wilcoxon": 0.00390625,
+        "lower_in": 9,
+        "n": 9
+      }
+    }
+  },
+  "deployed_configs": {
+    "slm_direct": {
+      "mesh, 129770 params": 6,
+      "mesh, 133150 params": 3
+    },
+    "topo_complete": {
+      "mesh, 32794 params": 3,
+      "mesh, 28810 params": 3,
+      "mesh, 35518 params": 3
+    },
+    "maestro_llm": {
+      "mesh, 32794 params": 3,
+      "bidirectional_ring, 28810 params": 1,
+      "mesh, 28810 params": 1,
+      "star, 28810 params": 1,
+      "mesh, 35518 params": 3
+    }
+  },
+  "holm_over": 2
+}

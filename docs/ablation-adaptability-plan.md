@@ -74,6 +74,10 @@ experiment and discarded (no result written); C was relaunched with the three pl
   2026-12-12 09:00) to leave time for the presentation; only seeds whose three arms all finished are
   analysed, n ≤ 3, reported descriptively (per-seed differences, no significance claim).
 
+Deviation, logged 2026-12-12 11:10 (before any E test accuracy was read): on 2026-12-11 20:45 the user
+asked not to stop E at the Sat 09:00 cut-off, so the cut-off was removed and all 9 runs complete. The
+analysis is unchanged: every seed whose three arms finished (expected: all 3), reported descriptively.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

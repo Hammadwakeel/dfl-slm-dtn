@@ -78,6 +78,12 @@ Deviation, logged 2026-12-12 11:10 (before any E test accuracy was read): on 202
 asked not to stop E at the Sat 09:00 cut-off, so the cut-off was removed and all 9 runs complete. The
 analysis is unchanged: every seed whose three arms finished (expected: all 3), reported descriptively.
 
+- **F. CIFAR-10 vs. literature baselines (written 2026-12-12 12:20, before any of its data).** Complete
+  graph (`topo_complete`) and FL-MAESTRO LLM agents (`maestro_llm`), the two strongest baselines at α = 0.5,
+  on CIFAR-10 `dirichlet_a05`, seeds 17, 42, 2026, same protocol and tag `interleaved-2026-12`, paired with
+  E's SLM Agent runs. Selected as the strongest two (stated as a selection, not all eight). n = 3:
+  descriptive only (per-seed paired differences, mean ± SD; no significance claim). No cut-off.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

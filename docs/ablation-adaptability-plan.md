@@ -84,6 +84,20 @@ analysis is unchanged: every seed whose three arms finished (expected: all 3), r
   E's SLM Agent runs. Selected as the strongest two (stated as a selection, not all eight). n = 3:
   descriptive only (per-seed paired differences, mean ± SD; no significance claim). No cut-off.
 
+Bug found 2026-12-12 16:05 (from F's first validation numbers, before any F test accuracy was read): the
+SLM Agent prompt describes `large` as "more accurate on images, about 4x the parameters". That holds for
+MNIST, Fashion-MNIST and FEMNIST (baseline ~29-36k parameters, large 130,570), but on CIFAR-10 the baseline
+CNN has 324,394 parameters, so `large` is 2.5x *smaller*. The prompt also states the true counts, but the
+fixed sentence is wrong for CIFAR-10. E's SLM Agent (and the fixed control, which freezes the SLM Agent's
+choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are unaffected.
+
+- **G. CIFAR-10 SLM Agent re-run with the corrected prompt (written 2026-12-12 16:10, before its data).**
+  After F finishes: the model description is generated from the dataset's actual parameter counts (no fixed
+  "4x"/"more accurate" claim); regression test; deploy; then SLM Agent on CIFAR-10 `dirichlet_a05`, seeds
+  17, 42, 2026, same protocol, tag `promptfix-2026-12`. E's SLM Agent and fixed runs are kept and reported
+  as "with the wrong model description", never mixed with G. G is compared with E's random control and
+  F's baselines per seed, descriptively (n = 3).
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

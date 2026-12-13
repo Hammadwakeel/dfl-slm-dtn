@@ -167,3 +167,16 @@ def test_ablation_config_may_set_its_own_compression() -> None:
     assert AblationConfig(label="full", architecture={}, topology="mesh", aggregation="fedavg",
                           sync_mode="semi_sync").compression is None
     assert GoalRequest(dataset="mnist", decision_policy="direct_random").decision_policy == "direct_random"
+
+
+def test_prompt_states_true_model_sizes_and_allowed_batches_for_cifar10() -> None:
+    # CIFAR-10's baseline CNN (324,394 parameters) is bigger than the 3-block "large" CNN (130,570):
+    # the prompt must not claim the large model is ~4x bigger, and must list only the allowed batch size.
+    assert "4x" not in slm_direct.SYSTEM_PROMPT and "32 or 64" not in slm_direct.SYSTEM_PROMPT
+    goal = default_goal(**{**FAIR, "dataset": "cifar10"}, decision_policy="slm_direct")
+    state = after_baseline(0.69)
+    text = slm_direct.state_text(goal, direct_history(goal, state), 324394, 130570, mean_out_degree, 1, {}, (8,))
+    assert "small 324394 parameters, large 130570 parameters (large has 2.5x fewer parameters than small)" in text
+    assert "Allowed batch sizes: 8." in text
+    text = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 1, {}, (32, 64))
+    assert "(large has 3.7x the parameters of small)" in text and "Allowed batch sizes: 32, 64." in text

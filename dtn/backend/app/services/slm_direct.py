@@ -39,13 +39,14 @@ SYSTEM_PROMPT = (
     "test a cheaper graph or a tuning change, one change at a time; the cheaper graph is worth keeping only if "
     "its measured accuracy is within 0.005 of the best.\n"
     "Options:\n"
-    "- model: small (the baseline model) or large (3 conv layers 16-64-64, kernel 5; more accurate on images, "
-    "about 4x the parameters).\n"
+    "- model: small (the baseline model of this task) or large (3 conv layers 16-64-64, kernel 5). Their "
+    "parameter counts for this task are listed under Model sizes; the large model is not always the bigger one.\n"
     "- topology, with models each worker sends per round: directed_ring 1, chain 1.75, star 1.75 (through one "
     "hub), bidirectional_ring 2, exponential 3 (worker i sends to i+1, i+2, i+4), mesh 7.\n"
     "- aggregation: fedavg, uniform, metropolis, trimmed_mean.\n"
     "- sync_mode: sync, semi_sync, async.\n"
-    "- lr_factor (times the baseline learning rate): 0.3, 1.0, 3.0. batch_size: 32 or 64.\n"
+    "- lr_factor (times the baseline learning rate): 0.3, 1.0, 3.0. batch_size: one of the allowed batch sizes "
+    "listed for the task.\n"
     "Use the measured trials: keep what raised accuracy, change what did not. Never repeat a trained "
     "configuration. Answer finish when another trial is unlikely to gain at least 0.005 validation accuracy.\n"
     "Reply with JSON only: {\"action\": \"train\" or \"finish\", \"model\": ..., \"topology\": ..., "
@@ -128,14 +129,25 @@ def trial_cost_mb(parameters: int, topology: str, rounds: int, degree: Callable[
     return rounds * workers * degree(topology) * parameters * BYTES_PER_PARAMETER / 1e6
 
 
+def model_sizes_text(params_small: int, params_large: int) -> str:
+    """Both models' parameter counts and which is bigger, from the task's actual architectures."""
+    if params_large >= params_small:
+        ratio = f"large has {params_large / max(params_small, 1):.1f}x the parameters of small"
+    else:
+        ratio = f"large has {params_small / max(params_large, 1):.1f}x fewer parameters than small"
+    return f"Model sizes: small {params_small} parameters, large {params_large} parameters ({ratio})."
+
+
 def state_text(goal: dict[str, Any], history: list[dict[str, Any]], params_small: int, params_large: int,
-               degree: Callable[[str], float], trial: int, cluster: dict[str, Any]) -> str:
+               degree: Callable[[str], float], trial: int, cluster: dict[str, Any],
+               batch_sizes: tuple[int, ...] = (32, 64)) -> str:
     rounds = int(goal["rounds"])
     lines = [
         f"Task: {goal['dataset']} images, non-IID split {goal['dataset_split']}, {rounds} rounds x "
         f"{goal['local_epochs']} local epochs per trial. Trial {trial + 1} of {TRIALS}.",
         f"Cluster: {cluster.get('workers_ready')} workers ready, minimum free memory {cluster.get('min_free_mb')} MB.",
-        f"Model sizes: small {params_small} parameters, large {params_large} parameters.",
+        model_sizes_text(params_small, params_large),
+        f"Allowed batch sizes: {', '.join(str(b) for b in batch_sizes)}.",
         "Data one trial sends (MB, int8): "
         + "; ".join(
             f"{name} small {trial_cost_mb(params_small, name, rounds, degree):.0f} / large "
@@ -207,7 +219,8 @@ def propose(
 
     Returns {"finish": bool, "params", "why", "calls", "models", "repairs"}.
     """
-    user = state_text(goal, history, params_small, params_large, degree, trial, cluster)
+    user = state_text(goal, history, params_small, params_large, degree, trial, cluster,
+                      tuple(legal.get("batch_size") or (32, 64)))
     trained = {_key(item["params"]) for item in history}
     calls, models, repairs_all = 0, set(), []
     note = ""

@@ -98,6 +98,13 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   as "with the wrong model description", never mixed with G. G is compared with E's random control and
   F's baselines per seed, descriptively (n = 3).
 
+- **H. CIFAR-10 SLM Agent repeat (written 2026-12-13, after G's results were seen).** G gave 84.88 on seed 42
+  but ~75 on seeds 17 and 2026; the SLM is sampled without a fixed temperature or seed, so the same seed can
+  lead to a different search. H repeats G exactly (same code, prompt, seeds 17, 42, 2026, protocol), tag
+  `repeat-2026-12`, run once. Because it was decided after seeing G, H never replaces G: both are reported,
+  per seed, and as a pooled n = 6 (mean ± SD over all six runs). It is a variability check of the SLM
+  Agent's search, not a chance to pick the better run.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

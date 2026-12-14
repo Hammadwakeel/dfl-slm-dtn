@@ -1049,6 +1049,10 @@ export interface SupervisorGoal {
   measure_each_step?: boolean;
   /** Omitted = dataset default (flip_shift for CIFAR-10, none for MNIST). */
   augmentation?: "none" | "flip_shift";
+  /** Who decides each step: "slm" (step-by-step agent) or a whole-configuration policy such as slm_direct. */
+  decision_policy?: string;
+  /** A fixed list of configurations to retrain (ablation runs); no agent decisions. */
+  ablation_configs?: unknown[] | null;
 }
 
 export interface SupervisorExperiment {
@@ -1124,6 +1128,8 @@ export interface SupervisorCounters {
   slm_repairs: number;
   fallback_decisions: number;
   rule_decisions: number;
+  /** Decisions of a whole-configuration policy (source policy_*), e.g. the SLM Agent. */
+  policy_decisions?: number;
 }
 
 export interface SupervisorState {

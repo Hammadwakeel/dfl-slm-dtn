@@ -159,6 +159,39 @@ describe("baseline architecture", () => {
   });
 });
 
+describe("whole-configuration trials", () => {
+  function directRun(ablation: boolean): SupervisorRun {
+    const run = runFixture();
+    run.goal = { ...run.goal, decision_policy: "slm_direct", ...(ablation ? { ablation_configs: [{}] } : {}) };
+    run.state.experiments = [
+      experiment("baseline_training", { group_id: "base", topology: "directed_ring", architecture: "baseline", parameter_count: 28810, validation_accuracy: 0.7536 }),
+      experiment("ablation_training", { group_id: "t1", topology: "mesh", architecture: "large-cnn3-lr1x-bs64", parameter_count: 129770, validation_accuracy: 0.9028,
+        hyperparameters: { optimizer: "adam", learning_rate: 0.001, batch_size: 64 } }),
+      experiment("ablation_training", { group_id: "t2", topology: "mesh", architecture: "large-cnn3-lr3x-bs64", parameter_count: 129770, validation_accuracy: 0.8973,
+        hyperparameters: { optimizer: "adam", learning_rate: 0.003, batch_size: 64 } }),
+    ];
+    run.events = [1, 2].map((id) => ({ id, event_type: "decision", message: `ablation_training chosen by policy_slm_direct: SLM Agent: trial ${id}`,
+      details: { step: "ablation_training", arguments: {}, source: "policy_slm_direct" }, created_at: "2026-12-10T04:00:00+00:00" }));
+    return run;
+  }
+
+  it("shows each SLM Agent trial as an action, kept only when it beats the best so far", () => {
+    const [first, second] = deriveAgentActions(directRun(false));
+    expect(first.module).toBe("configuration");
+    expect(first.source).toBe("policy_slm_direct");
+    expect(first.before.topology).toBe("directed_ring");
+    expect(first.after).toMatchObject({ topology: "mesh", architecture: "large-cnn3-lr1x-bs64", parameter_count: 129770 });
+    expect(first.outcome).toBe("kept");
+    expect(second.before.architecture).toBe("large-cnn3-lr1x-bs64");
+    expect(second.after.hyperparameters?.learning_rate).toBe(0.003);
+    expect(second.outcome).toBe("not_kept");
+  });
+
+  it("keeps fixed ablation retrains out of the agent's actions", () => {
+    expect(deriveAgentActions(directRun(true))).toHaveLength(0);
+  });
+});
+
 describe("graphStats", () => {
   it("counts links, messages, peers per worker and hops", () => {
     const nodes = ["a", "b", "c", "d"];

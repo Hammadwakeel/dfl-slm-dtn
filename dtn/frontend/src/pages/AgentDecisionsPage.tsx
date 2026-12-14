@@ -50,6 +50,7 @@ const STEP_TITLES: Record<string, string> = {
   prune_model: "Pruning + fine-tune",
   train_final: "Final DFL training",
   continue_training: "Continued DFL training",
+  ablation_training: "Configuration trial",
 };
 const TOPOLOGY_NAMES: Record<string, string> = {
   directed_ring: "Directed ring",
@@ -77,6 +78,10 @@ const SOURCE_NAMES: Record<string, string> = {
   slm_repaired: "SLM after repair",
   fallback: "Fallback policy",
   rule: "Rule",
+  policy_slm_direct: "SLM Agent",
+  policy_direct_random: "Random configuration",
+  policy_direct_fixed: "Fixed configuration",
+  policy_maestro_llm: "FL-MAESTRO LLM agents",
 };
 const OUTCOME_NAMES: Record<ActionOutcome, string> = {
   kept: "Kept",
@@ -297,7 +302,7 @@ function ActionCard({ action, nodes, attempts = [] }: { action: AgentAction; nod
         </section>
       </div>
       {unchangedNote(action) && <p className="decision-unchanged">{unchangedNote(action)}</p>}
-      {(action.module === "topology" || action.module === "learned_topology") && <TopologyLegend />}
+      {(action.module === "topology" || action.module === "learned_topology" || action.module === "configuration") && <TopologyLegend />}
       <AccuracyCompare action={action} />
       {action.module === "architecture" && <ArchitectureDiff before={action.before} after={action.after} />}
       {action.module === "architecture" && <NasSelection group={action.group} />}
@@ -354,6 +359,15 @@ function ModuleView({ action, side, nodes }: { action: AgentAction; side: "befor
       return <HyperparameterView config={config} other={other} />;
     case "pruning":
       return <ArchitectureView config={config} other={other} reference={action.before.parameter_count} />;
+    case "configuration":
+      return (
+        <>
+          <TopologyGraph config={config} other={other} side={side} nodes={nodes} />
+          <p className="decision-caption">{TOPOLOGY_NAMES[config.topology] ?? config.topology}</p>
+          <TrainingView config={config} />
+          <HyperparameterView config={config} other={other} />
+        </>
+      );
     default:
       return <TrainingView config={config} />;
   }

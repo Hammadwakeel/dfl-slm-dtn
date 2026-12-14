@@ -16,7 +16,9 @@ export type ModuleKind =
   | "aggregation"
   | "sync"
   | "pruning"
-  | "training";
+  | "training"
+  /** A whole configuration (model, topology, lr, batch, ...) chosen in one decision. */
+  | "configuration";
 
 export interface Hyperparameters {
   optimizer: string;
@@ -154,8 +156,11 @@ export function deriveAgentActions(
       }
       return;
     }
-    if (SKIPPED.has(experiment.step)) return;
-    const module = STEP_MODULES[experiment.step];
+    // Whole-configuration policies (SLM Agent, random configuration, ...) record each trial as
+    // ablation_training; only a fixed ablation list (goal.ablation_configs) is not an agent action.
+    const wholeConfiguration = experiment.step === "ablation_training" && !run.goal.ablation_configs?.length;
+    if (SKIPPED.has(experiment.step) && !wholeConfiguration) return;
+    const module: ModuleKind | undefined = wholeConfiguration ? "configuration" : STEP_MODULES[experiment.step];
     if (!module) return;
 
     const decision = takeDecision(experiment.step);
@@ -183,6 +188,18 @@ export function deriveAgentActions(
       // The master records the requested model; trust it only when it names the trained one.
       const recorded = architectureOf(group ?? undefined, "architecture");
       after.architecture_detail = recorded && recorded.id === experiment.architecture ? recorded : before.architecture_detail;
+    }
+    if (module === "configuration") {
+      const trial = experiment as SupervisorExperiment & { aggregation?: string | null; sync_mode?: string | null };
+      const recorded = architectureOf(group ?? undefined, "architecture");
+      after.topology = experiment.topology ?? before.topology;
+      after.aggregation = trial.aggregation ?? before.aggregation;
+      after.sync_mode = trial.sync_mode ?? before.sync_mode;
+      after.architecture = experiment.architecture ?? before.architecture;
+      after.parameter_count = experiment.parameter_count ?? before.parameter_count;
+      after.architecture_detail = recorded && recorded.id === experiment.architecture ? recorded : null;
+      after.hyperparameters = experiment.hyperparameters ?? trainingOf(recorded) ?? before.hyperparameters;
+      after.senders = null;
     }
     if (module === "pruning") {
       const ratio = experiment.pruning?.ratio;
@@ -218,7 +235,7 @@ export function deriveAgentActions(
     } else {
       afterAccuracy = accuracyOf(experiment);
       if (module === "pruning") outcome = experiment.pruning?.accepted === false ? "reverted" : "kept";
-      else if (module === "learned_topology") outcome = afterAccuracy !== null && (best === null || afterAccuracy > best) ? "kept" : "not_kept";
+      else if (module === "learned_topology" || module === "configuration") outcome = afterAccuracy !== null && (best === null || afterAccuracy > best) ? "kept" : "not_kept";
       else outcome = "applied";
     }
 

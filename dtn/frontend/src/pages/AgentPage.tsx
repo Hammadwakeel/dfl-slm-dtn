@@ -340,6 +340,10 @@ function RunPanel({ token, run, onChanged }: { token: string; run: SupervisorRun
   const [panelError, setPanelError] = useState("");
   const isActive = ACTIVE_STATUSES.has(run.status);
   const counters = run.state.counters ?? { slm_decisions: 0, slm_repairs: 0, fallback_decisions: 0, rule_decisions: 0 };
+  // The SLM Agent (slm_direct) records its SLM calls as policy decisions; other policies are not SLM calls.
+  const policyDecisions = counters.policy_decisions ?? 0;
+  const slmPolicy = run.goal.decision_policy === "slm_direct";
+  const slmCount = counters.slm_decisions + counters.slm_repairs + (slmPolicy ? policyDecisions : 0);
   const best = run.state.best;
   const experimentsUsed = run.state.experiments?.length ?? 0;
   const current = stageIndex(run);
@@ -407,8 +411,11 @@ function RunPanel({ token, run, onChanged }: { token: string; run: SupervisorRun
         </div>
         <div className="metric">
           <span>Decisions</span>
-          <strong>{counters.slm_decisions + counters.slm_repairs} SLM</strong>
-          <small>{counters.slm_repairs} repaired · {counters.fallback_decisions} fallback · {counters.rule_decisions} rule</small>
+          <strong>{slmCount} SLM</strong>
+          <small>
+            {counters.slm_repairs} repaired · {counters.fallback_decisions} fallback · {counters.rule_decisions} rule
+            {!slmPolicy && policyDecisions > 0 ? ` · ${policyDecisions} policy` : ""}
+          </small>
         </div>
         <div className="metric">
           <span>Now</span>

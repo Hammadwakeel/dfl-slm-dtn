@@ -119,6 +119,9 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     α = 0.5 and 0.1 (large ≈ 4× the baseline), but the old hint that `large` is "more accurate on images" is
     gone, so the SLM Agent gets slightly less guidance than in the α = 0.5 and 0.1 runs.
   - Every cell is reported, including losses; a failed run stops the chain, is fixed and resumed.
+  - Deviation, logged 2026-12-14 16:30 (before any I result): the user dropped `direct_fixed` from part I.
+    The campaign was stopped during its first run (MNIST seed 17, SLM Agent) and relaunched with four arms;
+    that run was resumed, not restarted. Part I is now 4 × 3 × 3 = 36 runs, Holm over 3 comparisons.
 
 ---
 

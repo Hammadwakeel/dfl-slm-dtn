@@ -130,6 +130,11 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     FEMNIST FL-MAESTRO seed 17 run was created (no run was cut). The backend was restarted on 111c2fd and the
     chain resumed; the 26 finished runs were kept. 111c2fd only adds CIFAR-100 branches; MNIST,
     Fashion-MNIST and FEMNIST code paths are unchanged. Each run records its code version.
+  - Result, logged 2026-12-15 05:20 (all 36 runs completed at 05:12, none failed;
+    `docs/evidence/slm-agent-adapt-stats-a07-2026-12.md`): primary gain difference, SLM Agent minus
+    complete graph +1.20 [+0.56, +1.91], 9/9, p_Holm 0.026 (win); minus random configuration +4.37
+    [+2.13, +6.84], 9/9, p_Holm 0.026 (win); minus FL-MAESTRO LLM agents +0.68 [+0.04, +1.22], 8/9,
+    p_Holm 0.065 (not detected). Secondary best test accuracy is Holm-significant against all three.
 
 - **J. CIFAR-100 across non-IID levels (written 2026-12-15 00:55, before any of its data).** Requested by
   the user to test on a harder, 100-class dataset. Starts after part I ends.

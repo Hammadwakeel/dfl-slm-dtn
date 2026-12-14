@@ -24,9 +24,11 @@ from common.pruning import PASS_THROUGH_LAYERS, PRUNABLE_LAYERS
 
 from app.services import slm_direct
 
-DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist")
+DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist", "cifar100")
+# 32x32 RGB datasets: flip/shift augmentation, extended NAS space and a fixed batch size.
+RGB_DATASETS = ("cifar10", "cifar100")
 # Native image size of each supported dataset (preprocessing must not resize them).
-DATASET_IMAGE_SIZES = {"mnist": 28, "cifar10": 32, "fashion_mnist": 28, "femnist": 28}
+DATASET_IMAGE_SIZES = {"mnist": 28, "cifar10": 32, "fashion_mnist": 28, "femnist": 28, "cifar100": 32}
 DATASET_SPLITS = ("stratified", "dirichlet_a01", "dirichlet_a03", "dirichlet_a05", "dirichlet_a07", "dirichlet_a09")
 TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential", "learned")
 AGGREGATIONS = ("fedavg", "uniform", "metropolis", "trimmed_mean")
@@ -296,7 +298,7 @@ def default_goal(**overrides: Any) -> dict[str, Any]:
 # Training-input augmentation per dataset: flip/shift is the standard CIFAR-10 recipe
 # (it lowers local over-fitting on small non-IID shards); a flipped digit is another
 # symbol, so MNIST trains on the raw images.
-DEFAULT_AUGMENTATION = {"mnist": "none", "cifar10": "flip_shift", "fashion_mnist": "none", "femnist": "none"}
+DEFAULT_AUGMENTATION = {"mnist": "none", "cifar10": "flip_shift", "fashion_mnist": "none", "femnist": "none", "cifar100": "flip_shift"}
 
 
 # NAS v2 scores candidates on the shared validation split, searches a larger space
@@ -319,7 +321,7 @@ def nas_parameters(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, Any
         return parameters
     parameters.update(
         objective="federated",
-        search_space="extended" if goal["dataset"] == "cifar10" else "compact",
+        search_space="extended" if goal["dataset"] in RGB_DATASETS else "compact",
         augmentation=run_augmentation(goal),
         federated_rounds=COST_AWARE_NAS_FEDERATED_ROUNDS if goal.get("cost_aware") else NAS_FEDERATED_ROUNDS,
         federated_epochs=NAS_FEDERATED_EPOCHS,
@@ -1001,8 +1003,8 @@ def _config_architecture(base: dict[str, Any], lr_factor: float, batch_size: int
 
 
 def config_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple]:
-    # CIFAR-10 on an 8 GB Jetson keeps its deployed batch size, as in the HPO grid.
-    batches = (_baseline_batch(state),) if goal.get("dataset") == "cifar10" else CONFIG_BATCH_SIZES
+    # CIFAR-10/100 on an 8 GB Jetson keep their deployed batch size, as in the HPO grid.
+    batches = (_baseline_batch(state),) if goal.get("dataset") in RGB_DATASETS else CONFIG_BATCH_SIZES
     return {
         "topology": CONFIG_TOPOLOGIES,
         "aggregation": AGGREGATIONS,

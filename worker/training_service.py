@@ -43,7 +43,7 @@ from worker.aggregation import (
 )
 from common.auth import is_authorized
 from common.cifar_model import build_cifar10_model, compile_cifar10_model, model_size_bytes
-from common.dataset_nas import smoke_test_architecture
+from common.dataset_nas import MEMORY_CONSTRAINED_DATASETS, smoke_test_architecture
 from common.model_design import (
     AUGMENTATIONS,
     MAX_MODEL_PARAMETERS,
@@ -2771,7 +2771,7 @@ def make_handler(config: WorkerConfig, trainer: WorkerTrainer) -> type[BaseHTTPR
                             )
                         ]
                         epochs = 1
-                    if dataset_name == "cifar10":
+                    if dataset_name in MEMORY_CONSTRAINED_DATASETS:
                         images, labels, shard_classes = load_dataset_shard(shard_path)
                         if shard_classes != class_names:
                             raise ValueError("NAS shard classes do not match installed dataset metadata")
@@ -2790,7 +2790,7 @@ def make_handler(config: WorkerConfig, trainer: WorkerTrainer) -> type[BaseHTTPR
                                 epochs=epochs,
                                 cancel_event=nas_cancel_event,
                                 reuse_tensorflow_runtime=True,
-                                memory_constrained=dataset_name == "cifar10",
+                                memory_constrained=dataset_name in MEMORY_CONSTRAINED_DATASETS,
                                 global_validation=load_global_validation(dataset_path),
                                 augmentation=search_augmentation,
                             )

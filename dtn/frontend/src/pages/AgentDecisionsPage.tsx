@@ -96,6 +96,7 @@ const DATASET_NAMES: Record<string, string> = {
   fashion_mnist: "Fashion-MNIST",
   femnist: "FEMNIST",
   cifar10: "CIFAR-10",
+  cifar100: "CIFAR-100",
 };
 
 /** Every action the agent selected, with the configuration before and after it. */

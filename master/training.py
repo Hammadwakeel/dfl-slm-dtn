@@ -25,6 +25,7 @@ from urllib.request import Request, urlopen
 from common.dataset_nas import (
     CIFAR_INITIAL_POPULATION_SIZE,
     MAX_DATASET_NAS_PARAMETERS,
+    MEMORY_CONSTRAINED_DATASETS,
     extended_initial_population,
     mutate_extended_population,
     FINAL_EPOCHS,
@@ -116,6 +117,15 @@ OPTIMIZATION_ARCHITECTURES: dict[str, str | dict[str, Any]] = {
         head_units=64,
         dropout=0.2,
     ),
+    "cifar100": build_dataset_architecture(
+        input_shape=(32, 32, 3),
+        num_classes=100,
+        channels=(32, 64, 64),
+        kernel_size=3,
+        block_type="conv2d",
+        head_units=64,
+        dropout=0.2,
+    ),
     "fashion_mnist": build_dataset_architecture(
         input_shape=(28, 28, 1),
         num_classes=10,
@@ -154,6 +164,7 @@ NAS_FEDERATED_TIE_TOLERANCE = 0.005
 NAS_DATASET_INPUTS = {
     "mnist": ((28, 28, 1), 10),
     "cifar10": ((32, 32, 3), 10),
+    "cifar100": ((32, 32, 3), 100),
     "fashion_mnist": ((28, 28, 1), 10),
     "femnist": ((28, 28, 1), 62),
 }
@@ -907,7 +918,7 @@ class TrainingCoordinator:
         if search_space not in NAS_SEARCH_SPACES:
             raise ValueError(f"NAS search space must be one of {', '.join(NAS_SEARCH_SPACES)}")
         if search_space == "extended" and dataset_name not in NAS_DATASET_INPUTS:
-            raise ValueError("The extended NAS space supports only mnist and cifar10")
+            raise ValueError(f"The extended NAS space supports only {', '.join(NAS_DATASET_INPUTS)}")
         if augmentation not in TRAINING_AUGMENTATIONS:
             raise ValueError(f"augmentation must be one of {', '.join(TRAINING_AUGMENTATIONS)}")
         if not 1 <= federated_rounds <= 20 or not 1 <= federated_epochs <= 5:
@@ -997,7 +1008,7 @@ class TrainingCoordinator:
         if not isinstance(architectures, list) or len(architectures) > NAS_MAX_SEED_ARCHITECTURES:
             raise ValueError(f"Provide at most {NAS_MAX_SEED_ARCHITECTURES} seed architectures")
         if dataset_name not in NAS_DATASET_INPUTS:
-            raise ValueError("Seed architectures support only mnist and cifar10")
+            raise ValueError(f"Seed architectures support only {', '.join(NAS_DATASET_INPUTS)}")
         input_shape, class_count = NAS_DATASET_INPUTS[dataset_name]
         checked: list[dict[str, Any]] = []
         for index, architecture in enumerate(architectures, start=1):
@@ -1060,7 +1071,7 @@ class TrainingCoordinator:
             architecture,
             input_shape=tuple(int(value) for value in input_shape),
             num_classes=len(classes),
-            memory_constrained=dataset_name == "cifar10",
+            memory_constrained=dataset_name in MEMORY_CONSTRAINED_DATASETS,
         )
         with self._lock:
             if self._active_group_id is not None:
@@ -1107,7 +1118,7 @@ class TrainingCoordinator:
         try:
             base = group["base_architecture"]
             candidates = group["hpo_candidates"]
-            epochs = MEMORY_CONSTRAINED_HPO_EPOCHS if group["dataset_name"] == "cifar10" else HPO_EPOCHS
+            epochs = MEMORY_CONSTRAINED_HPO_EPOCHS if group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS else HPO_EPOCHS
             payload = {
                 "dataset_name": group["dataset_name"],
                 "seed": group["seed"],
@@ -2309,10 +2320,10 @@ class TrainingCoordinator:
                         num_classes=class_count_hint,
                         size=(
                             CIFAR_INITIAL_POPULATION_SIZE
-                            if group["dataset_name"] == "cifar10"
+                            if group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS
                             else INITIAL_POPULATION_SIZE
                         ),
-                        memory_constrained=group["dataset_name"] == "cifar10",
+                        memory_constrained=group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS,
                     )
                 known = {item["id"] for item in population}
                 seeds_to_add = [item for item in seed_designs if item["id"] not in known]
@@ -2370,7 +2381,7 @@ class TrainingCoordinator:
                             input_shape=input_shape,
                             num_classes=len(class_names),
                             size=FINAL_POPULATION_SIZE - 2,
-                            memory_constrained=group["dataset_name"] == "cifar10",
+                            memory_constrained=group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS,
                         )
 
                 with self._lock:
@@ -2386,7 +2397,7 @@ class TrainingCoordinator:
                                 else 1
                                 if smoke_test
                                 else CIFAR_INITIAL_POPULATION_SIZE
-                                if group["dataset_name"] == "cifar10"
+                                if group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS
                                 else INITIAL_POPULATION_SIZE
                             ),
                         }
@@ -2494,10 +2505,10 @@ class TrainingCoordinator:
                             num_classes=len(class_names),
                             size=(
                                 CIFAR_INITIAL_POPULATION_SIZE
-                                if group["dataset_name"] == "cifar10"
+                                if group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS
                                 else INITIAL_POPULATION_SIZE
                             ),
-                            memory_constrained=group["dataset_name"] == "cifar10",
+                            memory_constrained=group["dataset_name"] in MEMORY_CONSTRAINED_DATASETS,
                         )
                 measured = aggregate_worker_candidates(
                     searches,

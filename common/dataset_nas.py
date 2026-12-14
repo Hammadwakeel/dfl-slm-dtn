@@ -15,6 +15,8 @@ INITIAL_POPULATION_SIZE = 8
 # space (two blocks of <= 32 channels, three candidates) used ~1 of its 10 minutes
 # and could only find ~3k-parameter models.
 CIFAR_INITIAL_POPULATION_SIZE = 6
+# 32x32 RGB datasets that train with the memory-constrained settings above.
+MEMORY_CONSTRAINED_DATASETS = frozenset({"cifar10", "cifar100"})
 MEMORY_CONSTRAINED_MAX_PARAMETERS = 150_000
 MEMORY_CONSTRAINED_CHANNELS = (16, 32, 64)
 MEMORY_CONSTRAINED_DROPOUT = (0.0, 0.2, 0.35)

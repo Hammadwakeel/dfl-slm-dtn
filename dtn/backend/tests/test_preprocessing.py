@@ -158,6 +158,41 @@ def test_official_mnist_test_split_is_preserved(tmp_path):
         assert np.all(archive["images"] == 1)
 
 
+def test_official_cifar100_rgb_npz_keeps_its_test_split(tmp_path):
+    dataset_path = tmp_path / "cifar100"
+    dataset_path.mkdir()
+    classes = [f"class{i}" for i in range(100)]
+    (dataset_path / "metadata.json").write_text(
+        json.dumps(
+            {
+                "dataset_name": "cifar100",
+                "classes": classes,
+                "source_split_policy": {"type": "official_cifar100_npz"},
+                "source_split_counts": {"train": 1000, "test": 200},
+            }
+        ),
+        encoding="utf-8",
+    )
+    rng = np.random.default_rng(0)
+    np.savez_compressed(
+        dataset_path / "cifar100.npz",
+        x_train=rng.integers(0, 255, (1000, 32, 32, 3), dtype=np.uint8),
+        y_train=np.tile(np.arange(100, dtype=np.int64), 10),
+        x_test=np.full((200, 32, 32, 3), 255, dtype=np.uint8),
+        y_test=np.tile(np.arange(100, dtype=np.int64), 2),
+    )
+
+    report = preprocess_image_dataset(
+        dataset_path,
+        target_size=(32, 32),
+        validation_fraction=0.1,
+        seed=42,
+    )
+
+    assert report["split_method"] == "official_cifar100_train_validation_test"
+    assert report["official_test_set_preserved"] is True
+
+
 def test_official_cifar10_test_split_is_preserved(tmp_path, monkeypatch):
     dataset_path = tmp_path / "cifar10"
     dataset_path.mkdir()

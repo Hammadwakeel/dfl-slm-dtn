@@ -41,7 +41,7 @@ class AblationConfig(BaseModel):
 
 
 class GoalRequest(BaseModel):
-    dataset: Literal["mnist", "cifar10", "fashion_mnist", "femnist"]
+    dataset: Literal["mnist", "cifar10", "fashion_mnist", "femnist", "cifar100"]
     target_accuracy: float = Field(0.95, ge=0.1, le=0.999)
     max_experiments: int = Field(6, ge=1, le=20)
     time_budget_minutes: int = Field(480, ge=10, le=2880)
@@ -104,7 +104,7 @@ class QuestionRequest(BaseModel):
 
 
 class EvaluateRequest(BaseModel):
-    dataset: Literal["mnist", "cifar10", "fashion_mnist", "femnist"]
+    dataset: Literal["mnist", "cifar10", "fashion_mnist", "femnist", "cifar100"]
     # Only score models from this master run id (all workers' newest otherwise).
     run_id: str | None = Field(None, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._-]+$")
 

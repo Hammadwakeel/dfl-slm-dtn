@@ -30,6 +30,11 @@ SAMPLE_ARCHIVES = {
         "policy": {"type": "official_femnist_npz"},
         "image_shape": (60_001, 28, 28),
     },
+    "cifar100": {
+        "filename": "cifar100.npz",
+        "policy": {"type": "official_cifar100_npz"},
+        "image_shape": (50_000, 32, 32, 3),
+    },
 }
 
 

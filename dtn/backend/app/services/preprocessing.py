@@ -27,6 +27,7 @@ DIRICHLET_ALPHAS = {
 OFFICIAL_NPZ_DATASETS = {
     "fashion_mnist": ("fashion_mnist.npz", 28, 1),
     "femnist": ("femnist.npz", 28, 1),
+    "cifar100": ("cifar100.npz", 32, 3),
 }
 SPLIT_STRATEGIES = frozenset({"stratified", *DIRICHLET_ALPHAS})
 
@@ -451,7 +452,7 @@ def _load_official_npz(
     dataset_path: Path,
     name: str,
 ) -> tuple[dict[str, Any], np.ndarray, np.ndarray]:
-    """Fashion-MNIST / FEMNIST: fixed NPZ arrays with the train/test counts in metadata."""
+    """Fashion-MNIST / FEMNIST / CIFAR-100: fixed NPZ arrays with the train/test counts in metadata."""
     filename, size, channels = OFFICIAL_NPZ_DATASETS[name]
     try:
         metadata = json.loads((dataset_path / "metadata.json").read_text(encoding="utf-8"))

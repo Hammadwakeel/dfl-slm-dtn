@@ -1031,7 +1031,7 @@ export async function deleteSlmConversation(token: string, conversationId: strin
 export type SupervisorRunStatus = "queued" | "running" | "stopping" | "completed" | "failed" | "stopped";
 
 export interface SupervisorGoal {
-  dataset: "mnist" | "cifar10" | "fashion_mnist" | "femnist";
+  dataset: "mnist" | "cifar10" | "fashion_mnist" | "femnist" | "cifar100";
   target_accuracy: number;
   max_experiments: number;
   time_budget_minutes: number;

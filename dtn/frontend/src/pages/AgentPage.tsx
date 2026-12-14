@@ -211,6 +211,7 @@ function GoalForm({
             <option value="cifar10">CIFAR-10</option>
             <option value="fashion_mnist">Fashion-MNIST</option>
             <option value="femnist">FEMNIST</option>
+            <option value="cifar100">CIFAR-100</option>
           </select>
         </label>
         <label>

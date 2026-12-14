@@ -122,6 +122,30 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   - Deviation, logged 2026-12-14 16:30 (before any I result): the user dropped `direct_fixed` from part I.
     The campaign was stopped during its first run (MNIST seed 17, SLM Agent) and relaunched with four arms;
     that run was resumed, not restarted. Part I is now 4 × 3 × 3 = 36 runs, Holm over 3 comparisons.
+  - Interim look, logged 2026-12-15 00:55: at 00:40, at the user's request, the test accuracies of the
+    finished MNIST and Fashion-MNIST runs (6 of the 9 cells) were read while FEMNIST was still running. Nothing
+    was changed: the FEMNIST runs, arms, seeds and the analysis above stay exactly as written.
+
+- **J. CIFAR-100 across non-IID levels (written 2026-12-15 00:55, before any of its data).** Requested by
+  the user to test on a harder, 100-class dataset. Starts after part I ends.
+  - **Data:** official CIFAR-100 (`cifar-100-python.tar.gz`, MD5 eb9058c3a382ffc7106e4002c42a8d85), 100 fine
+    labels, official 50,000 / 10,000 train/test split, prepared by `scripts/prepare_cifar100_dataset.py`.
+    Handled exactly like CIFAR-10: flip/shift augmentation, the memory-constrained settings on the Jetsons,
+    the batch size fixed to the baseline's.
+  - **Initial model:** the CIFAR-10 baseline CNN (6 conv layers, batch 8, Adam 1e-3, seed 42) with a 100-unit
+    output layer, 347,524 parameters. The SLM Agent's `large` model has 136,420 parameters here (2.5×
+    smaller than the baseline, as on CIFAR-10); the prompt states both true counts (commit 4d20525).
+  - **Arms:** SLM Agent, complete graph, FL-MAESTRO LLM agents, `direct_random` (no fixed control).
+  - **Grid:** `dirichlet_a01`, `dirichlet_a05`, `dirichlet_a07` × seeds 17, 42, 2026 × 4 arms = 36 runs;
+    20 rounds × 5 epochs (as CIFAR-10); max 7 experiments; tag `cifar100-2026-12`; one launch, order
+    α → seed → arm (arms interleaved per seed).
+  - **Primary:** gain over own initial model, SLM Agent vs. each of the 3 other arms, paired over the 9
+    (α, seed) cells; paired t-test, Holm over 3; Wilcoxon; 95% bootstrap CI (10,000 resamples, seed 0).
+    A win is claimed only with a Holm-significant positive difference.
+  - **Secondary (descriptive):** per-α mean ± SD of best test accuracy and gain (n = 3 per α, no per-α
+    significance claim), data sent, wall-clock, the SLM Agent's chosen configurations.
+  - Every cell is reported, including losses; a failed run is fixed and resumed. Test accuracy is read only
+    after all 36 runs finish.
 
 ---
 

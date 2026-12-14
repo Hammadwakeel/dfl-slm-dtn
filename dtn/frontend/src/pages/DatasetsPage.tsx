@@ -29,13 +29,14 @@ type SplitStrategy =
   | "dirichlet_a09";
 type Normalization = "standard" | "minmax" | "none";
 
-const OFFICIAL_DATASETS = new Set(["mnist", "cifar10", "fashion_mnist", "femnist"]);
-const DATASET_ORDER = ["mnist", "cifar10", "fashion_mnist", "femnist"];
+const OFFICIAL_DATASETS = new Set(["mnist", "cifar10", "fashion_mnist", "femnist", "cifar100"]);
+const DATASET_ORDER = ["mnist", "cifar10", "fashion_mnist", "femnist", "cifar100"];
 const DATASET_LABELS: Record<string, string> = {
   mnist: "MNIST",
   cifar10: "CIFAR-10",
   fashion_mnist: "Fashion-MNIST",
   femnist: "FEMNIST",
+  cifar100: "CIFAR-100",
 };
 
 function datasetLabel(datasetName: string): string {

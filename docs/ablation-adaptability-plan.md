@@ -125,6 +125,11 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   - Interim look, logged 2026-12-15 00:55: at 00:40, at the user's request, the test accuracies of the
     finished MNIST and Fashion-MNIST runs (6 of the 9 cells) were read while FEMNIST was still running. Nothing
     was changed: the FEMNIST runs, arms, seeds and the analysis above stay exactly as written.
+  - Restart, logged 2026-12-15 01:05: committing part J's CIFAR-100 support (111c2fd) moved the checkout away
+    from the backend's commit (c45e93f), so the campaign's code check stopped the chain at 00:59, before the
+    FEMNIST FL-MAESTRO seed 17 run was created (no run was cut). The backend was restarted on 111c2fd and the
+    chain resumed; the 26 finished runs were kept. 111c2fd only adds CIFAR-100 branches; MNIST,
+    Fashion-MNIST and FEMNIST code paths are unchanged. Each run records its code version.
 
 - **J. CIFAR-100 across non-IID levels (written 2026-12-15 00:55, before any of its data).** Requested by
   the user to test on a harder, 100-class dataset. Starts after part I ends.

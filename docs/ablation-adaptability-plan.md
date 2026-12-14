@@ -105,6 +105,21 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   per seed, and as a pooled n = 6 (mean ± SD over all six runs). It is a variability check of the SLM
   Agent's search, not a chance to pick the better run.
 
+- **I. Weaker non-IID data (α = 0.7) (written 2026-12-14, before any of its data).** Requested by the user to
+  complete the α sweep (0.1, 0.5, 0.7). Same five arms as C + D: SLM Agent, complete graph, FL-MAESTRO LLM
+  agents, `direct_random`, `direct_fixed`; MNIST, Fashion-MNIST, FEMNIST; seeds 17, 42, 2026;
+  `dirichlet_a07`; budgets 5×3, 10×5, 15×5; max 7 experiments; tag `adapt-2026-12`; arms interleaved per
+  seed (one launch). 5 × 3 × 3 = 45 runs. `direct_fixed` keeps the α = 0.5 configuration (large, mesh,
+  FedAvg, semi-sync, lr ×1, batch 64).
+  - **Primary:** gain over own initial model, SLM Agent vs. each of the 4 other arms, paired over the 9 cells;
+    paired t-test, Holm over 4; Wilcoxon; 95% bootstrap CI. **Secondary (descriptive):** best test accuracy,
+    data sent, wall-clock, the SLM Agent's chosen configurations, and the trend over α = 0.1, 0.5, 0.7.
+  - **Disclosed difference:** these runs use the current SLM Agent prompt, which states each task's true
+    model sizes (commit 4d20525). For MNIST, Fashion-MNIST and FEMNIST the sizes given are the same as at
+    α = 0.5 and 0.1 (large ≈ 4× the baseline), but the old hint that `large` is "more accurate on images" is
+    gone, so the SLM Agent gets slightly less guidance than in the α = 0.5 and 0.1 runs.
+  - Every cell is reported, including losses; a failed run stops the chain, is fixed and resumed.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

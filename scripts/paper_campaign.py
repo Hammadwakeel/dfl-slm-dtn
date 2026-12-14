@@ -426,7 +426,7 @@ def write_report(path: Path, dataset: str, goal: dict[str, Any], runs: list[dict
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--dataset", choices=("mnist", "cifar10", "fashion_mnist", "femnist"), required=True)
+    parser.add_argument("--dataset", choices=("mnist", "cifar10", "cifar100", "fashion_mnist", "femnist"), required=True)
     parser.add_argument("--split", default="dirichlet_a03", choices=("dirichlet_a01", "dirichlet_a03", "dirichlet_a05", "dirichlet_a07", "dirichlet_a09"))
     parser.add_argument("--measure-each-step", action="store_true", help="fair budget: measure every step")
     parser.add_argument("--rounds", type=int, default=10)

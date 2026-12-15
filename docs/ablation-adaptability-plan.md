@@ -156,6 +156,24 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     significance claim), data sent, wall-clock, the SLM Agent's chosen configurations.
   - Every cell is reported, including losses; a failed run is fixed and resumed. Test accuracy is read only
     after all 36 runs finish.
+  - Launch fixes, logged 2026-12-15 05:30: two dataset lists missed cifar100 (the campaign's `--dataset`
+    choices, 73c57bb; the action schema, fe81a5b). The first launch stopped before creating a run; the second
+    run stopped at `prepare_data` before any training. Neither is counted; the campaign started at 05:28.
+  - Interim look, logged 2026-12-15 13:50: at the user's request the test accuracies of the 3 finished
+    α = 0.1 seed 17 runs were read. Nothing in the arms, seeds or analysis changes because of them.
+  - SLM service fault and re-run, logged 2026-12-15 13:55 (approved by the user, decided before the re-run):
+    the master's Ollama unloaded the model after 15 min idle (`DFL_OLLAMA_KEEP_ALIVE=15m`), and CIFAR-100
+    trainings take ~40 min, so a decision call had to reload the model (~2 min on the Jetson) and hit the
+    120 s timeout (HTTP 502). FL-MAESTRO then used its default configuration: 2 of 3 decisions of the
+    α = 0.1 seed 17 FL-MAESTRO run (a515cb8e). The SLM Agent's runs had no failed call; complete graph and
+    random configuration make no SLM calls. Fix: stop the chain between runs, set the keep-alive to -1 (model
+    stays loaded), restart the master service, and re-run that FL-MAESTRO cell. The faulty run stays in the
+    evidence file, marked `excluded_slm_service_error`, and is reported. Rule from now on: any run with a
+    decision that fell back because the SLM service failed is re-run once after a fix.
+  - Part I disclosure and sensitivity check (same decision): in part I, three FL-MAESTRO runs (MNIST seed 42,
+    FEMNIST seeds 17 and 2026) had one such fallback decision each. Part I's pre-registered statistics stay as
+    they are (240153e). After part J, these 3 cells are re-run with the fix (tag `keepalive-2026-12`), and
+    part I is re-analysed with them as a sensitivity analysis, reported next to the original.
 
 ---
 

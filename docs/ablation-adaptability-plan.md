@@ -174,6 +174,18 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     FEMNIST seeds 17 and 2026) had one such fallback decision each. Part I's pre-registered statistics stay as
     they are (240153e). After part J, these 3 cells are re-run with the fix (tag `keepalive-2026-12`), and
     part I is re-analysed with them as a sensitivity analysis, reported next to the original.
+  - The keep-alive fix was itself broken, logged 2026-12-16 15:55: the master sends `keep_alive` as a string,
+    and Ollama rejects the string "-1" ("missing unit in duration", HTTP 400 in 2 ms), so from 2026-12-15
+    14:48 every SLM call failed. The warm-up check had called Ollama directly with the number -1, not
+    through the master, so it missed this. Every decision of five runs fell back: FL-MAESTRO seed 17
+    (the re-run bb86a046), seed 42 and seed 2026, and SLM Agent seeds 42 and 2026 (all α = 0.1).
+    Complete graph and random configuration make no SLM calls and are kept. Fix: the same stop between
+    runs, `DFL_OLLAMA_KEEP_ALIVE=24h` (a valid duration; the model stays loaded), master restart, and a
+    check through the master's own `/agent/model` route before resuming. The five runs are marked
+    `excluded_slm_service_error` and re-run under the rule above; FL-MAESTRO seed 17 is re-run a second
+    time because its first re-run never reached the SLM. All excluded runs stay in the evidence files and
+    are reported. The master's acceptance of "-1" is a code bug, fixed only after part J ends (no code
+    change mid-campaign).
 
 ---
 

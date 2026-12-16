@@ -186,6 +186,16 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     time because its first re-run never reached the SLM. All excluded runs stay in the evidence files and
     are reported. The master's acceptance of "-1" is a code bug, fixed only after part J ends (no code
     change mid-campaign).
+  - Part J stopped, logged 2026-12-16 16:35: the user decided to drop CIFAR-10 and CIFAR-100 from the paper
+    and to stop part J. Decided after seeing the CIFAR-10 results (parts E–H) and the finished α = 0.1 runs of
+    part J. Part J ends after the running α = 0.1 seed 2026 random-configuration run; the α = 0.5 and 0.7 cells
+    are not run and no part J statistics are computed. All CIFAR evidence (parts E–H, the part J runs
+    including the excluded ones) stays in `docs/evidence/`. The paper's claims are limited to MNIST,
+    Fashion-MNIST and FEMNIST. Recommended (not yet decided by the user): since CIFAR runs were made and
+    dropped, the paper's limitations section says the method was also tried on CIFAR-10/100, where it
+    underperformed the complete graph.
+  - The part I sensitivity re-runs (3 FL-MAESTRO cells, tag `keepalive-2026-12`) now run right after part J
+    stops, once the master's SLM route is checked to work.
 
 ---
 

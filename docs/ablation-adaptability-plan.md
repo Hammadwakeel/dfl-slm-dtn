@@ -197,6 +197,41 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   - The part I sensitivity re-runs (3 FL-MAESTRO cells, tag `keepalive-2026-12`) now run right after part J
     stops, once the master's SLM route is checked to work.
 
+- **K, L, M. Consistency, second SLM and the digital twin's feedback (written 2026-12-16 18:10, before any
+  of their data).** Requested by the user for the paper (MNIST, Fashion-MNIST, FEMNIST only). All at
+  α = 0.5 (`dirichlet_a05`), seeds 17, 42, 2026, budgets 5×3, 10×5, 15×5, max 7 experiments, the
+  current SLM Agent prompt (true model sizes, 4d20525). The α = 0.5 SLM Agent runs of 2026-12-10 used the
+  older prompt, so new Qwen runs are made in the same window instead of reusing them.
+  - **Arms.**
+    - `slm_direct`: the SLM Agent as in the paper (Qwen3.5 4B).
+    - `slm_direct_phi`: the same agent, prompt and code with Phi-4-mini 3.8B (Ollama `phi4-mini`) as the
+      model. The master switches models between runs and unloads the other one (`switch_model`).
+    - `slm_direct_notwin`: the same agent without the digital twin's feedback. The SLM sees the goal, the
+      legal space, the model sizes, the trial number and which configurations were already trained (so it
+      does not repeat one), but no measured result (no validation accuracy, data sent or minutes) and no
+      cluster state. Everything else is unchanged, including the supervisor's selection of the deployed
+      model by validation accuracy, the budget and the finish rule.
+  - **Runs.** Launch 1, tag `r1-2026-12`: the three arms interleaved per (dataset, seed) cell, 27 runs.
+    Launches 2 and 3, tags `r2-2026-12` and `r3-2026-12`: `slm_direct` only, 9 runs each. 45 runs in total.
+  - **K. Consistency (descriptive).** Over the three `slm_direct` runs per cell (r1, r2, r3): the deployed
+    configuration (all six settings identical, and per setting), the within-cell SD of gain and of best
+    test accuracy, pooled over cells, and the intraclass correlation of gain. Compared with the paper's
+    differences between arms; no significance test.
+  - **L. Second SLM.** Primary: gain of `slm_direct_phi` minus gain of `slm_direct` (r1, same launch),
+    paired over the 9 cells; two-sided paired t-test, Wilcoxon, 95% bootstrap CI (10,000 resamples,
+    seed 0). Also reported: the same difference against the mean of r1–r3, Phi-4-mini's fallback and
+    repair counts, decision latency, and its gain next to the α = 0.5 baselines (descriptive, different
+    week).
+  - **M. Digital twin's feedback.** Primary: gain of `slm_direct` (r1) minus gain of `slm_direct_notwin`,
+    paired over the 9 cells; same tests. Also against the mean of r1–r3, and the configurations chosen.
+  - L and M are Holm-corrected together (2 comparisons). A difference is claimed only when Holm-significant;
+    otherwise "not detected" (for L this supports "comparable", stated with its CI, not as equivalence).
+  - Any run with a fallback decision because the SLM service failed is re-run once after a fix. Every cell
+    is reported. Test accuracy is read only after all 45 runs finish.
+  - Code needed before launch (written after the part I sensitivity re-runs end, tested, committed, deployed):
+    the `slm_direct_notwin` policy in the backend, the two arms in `scripts/slm_compare_campaign.py`, and
+    Phi-4-mini pulled on the master and checked through the master's `/agent/model` route.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

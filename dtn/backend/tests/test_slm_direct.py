@@ -180,3 +180,49 @@ def test_prompt_states_true_model_sizes_and_allowed_batches_for_cifar10() -> Non
     assert "Allowed batch sizes: 8." in text
     text = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 1, {}, (32, 64))
     assert "(large has 3.7x the parameters of small)" in text and "Allowed batch sizes: 32, 64." in text
+
+
+# Plan part M: the SLM Agent without the digital twin's feedback (no measured results, no cluster state).
+def test_notwin_prompt_lists_trained_configurations_without_measurements() -> None:
+    goal = default_goal(**FAIR, decision_policy="slm_direct_notwin")
+    state = after_baseline(0.70)
+    state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.8123,
+                                 "search_params": CONFIG, "comm_mb": 44.0})
+    cluster = {"workers_ready": 8, "min_free_mb": 1234}
+    with_twin = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 2, cluster)
+    without = slm_direct.state_text(goal, direct_history(goal, state), 35518, 133150, mean_out_degree, 2, cluster,
+                                    twin=False)
+    assert "0.8123" in with_twin and "Cluster: 8 workers ready" in with_twin
+    for hidden in ("0.8123", "0.7000", "Cluster", "1234", "Measured", "Best so far", "44 MB", "changed vs best"):
+        assert hidden not in without
+    assert "No measurements are available" in without
+    assert "trial 1: model=large, topology=exponential" in without and "- baseline: model=small" in without
+    # the static task description (model sizes, per-topology data cost) is the same in both
+    assert slm_direct.model_sizes_text(35518, 133150) in without and "Data one trial sends" in without
+
+
+def test_router_accepts_slm_direct_notwin() -> None:
+    goal = GoalRequest(dataset="mnist", target_accuracy=0.99, decision_policy="slm_direct_notwin")
+    assert goal.decision_policy == "slm_direct_notwin"
+
+
+def test_notwin_run_trains_like_the_slm_agent_but_never_shows_results(sessions) -> None:  # noqa: F811
+    cluster = FakeCluster()
+    cluster.model_report = {"architecture": BASE}
+    slm = FakeSLM([answer({"action": "train", **CONFIG, "reason": "first"}),
+                   answer({"action": "train", **CONFIG, "topology": "mesh"}),
+                   answer({"action": "finish", "reason": "enough"})])
+    supervisor = make_supervisor(sessions, cluster, slm)
+    run = supervisor.create_run(default_goal(**FAIR, decision_policy="slm_direct_notwin"))
+
+    finished = run_until_done(supervisor, run["id"], ticks=300)
+
+    assert finished["status"] == "completed" and len(slm.calls) == 3
+    experiments = finished["state"]["experiments"]
+    assert [item["search_params"]["topology"] for item in experiments[1:]] == ["exponential", "mesh"]
+    trainings = [a["parameters"] for a in cluster.actions if a["action"] == "start_training"]
+    assert all(t.get("compression") == "int8" for t in trainings[1:])
+    for messages, _tools in slm.calls:
+        user = messages[-1]["content"]
+        assert "No measurements are available" in user and "Measured" not in user and "Cluster" not in user
+    assert slm.calls[0][0][0]["content"] == slm_direct.SYSTEM_PROMPT

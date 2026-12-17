@@ -343,7 +343,7 @@ function RunPanel({ token, run, onChanged }: { token: string; run: SupervisorRun
   const counters = run.state.counters ?? { slm_decisions: 0, slm_repairs: 0, fallback_decisions: 0, rule_decisions: 0 };
   // The SLM Agent (slm_direct) records its SLM calls as policy decisions; other policies are not SLM calls.
   const policyDecisions = counters.policy_decisions ?? 0;
-  const slmPolicy = run.goal.decision_policy === "slm_direct";
+  const slmPolicy = run.goal.decision_policy === "slm_direct" || run.goal.decision_policy === "slm_direct_notwin";
   const slmCount = counters.slm_decisions + counters.slm_repairs + (slmPolicy ? policyDecisions : 0);
   const best = run.state.best;
   const experimentsUsed = run.state.experiments?.length ?? 0;

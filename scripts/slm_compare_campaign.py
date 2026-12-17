@@ -41,6 +41,10 @@ MASTER = "hammad@192.168.11.15"
 ENV_FILE = "/etc/dfl-slm-master.env"
 SERVICE = "dfl-slm-master"
 MODELS = {"base": "qwen3.5:4b", "tuned": "qwen3.5-dfl:4b"}
+# Second SLM (plan part L): the SLM Agent unchanged, with Phi-4-mini 3.8B as its model.
+PHI_MODEL = "phi4-mini"
+# The Ollama options the master sends (num_ctx), so a warm-up loads the model exactly as the agent's calls will.
+MASTER_NUM_CTX = 4096
 # Cost-aware SLM agent (docs/cost-aware-plan.md): the base model with the cost-aware goal.
 COST_AWARE = {"costaware": "base"}
 # Non-language baseline arms: the supervisor picks steps with a fixed sequence, a seeded
@@ -51,10 +55,13 @@ POLICIES = ("fixed", "random", "rules", "greedy")
 LITERATURE = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox")
 # SLM Agent choosing whole configurations itself, no sweeps (docs/slm-direct-plan.md).
 DIRECT = ("slm_direct",)
+# Plan parts L and M: the SLM Agent with a second model, and without the digital twin's feedback.
+DIRECT_VARIANTS = {"slm_direct_phi": ("slm_direct", PHI_MODEL), "slm_direct_notwin": ("slm_direct_notwin", MODELS["base"])}
 # Decision-maker ablation of the SLM Agent: its configuration space without the SLM (no language model).
 DIRECT_CONTROLS = ("direct_random", "direct_fixed")
 POLICIES = (*POLICIES, *LITERATURE, *DIRECT, *DIRECT_CONTROLS)
-ARMS = (*MODELS, *COST_AWARE, *POLICIES)
+ARM_POLICY = {arm: policy for arm, (policy, _model) in DIRECT_VARIANTS.items()}
+ARMS = (*MODELS, *COST_AWARE, *POLICIES, *DIRECT_VARIANTS)
 # rounds x local epochs per dataset (the same for the baseline and every compared model)
 BUDGETS = {
     "mnist": {"rounds": 5, "local_epochs": 3, "time_budget": 360},
@@ -108,6 +115,7 @@ def switch_model(model: str) -> None:
     if model not in ssh("ollama list"):
         raise RuntimeError(f"{model} is not installed in Ollama on the master")
     if current_model() == model:
+        warm_model(model)
         return
     log(f"switching the master SLM to {model}")
     ssh(f"sudo -n sed -i 's|^SLM_MODEL_NAME=.*|SLM_MODEL_NAME={model}|' {ENV_FILE} && sudo -n systemctl restart {SERVICE}")
@@ -122,10 +130,27 @@ def switch_model(model: str) -> None:
         time.sleep(5)
         state = ssh(probe + "; true")
         if f"SLM_MODEL_NAME={model}\n" in state and "http=000" not in state:
-            # unload the previous model so only one 4B model holds Jetson memory
-            ssh("ollama stop qwen3.5:4b >/dev/null 2>&1; ollama stop qwen3.5-dfl:4b >/dev/null 2>&1; true")
+            # unload every other model so only one ~4B model holds Jetson memory
+            ssh(f"for m in $(ollama ps | awk 'NR>1 {{print $1}}'); do [ \"$m\" = \"{model}\" ] || ollama stop \"$m\"; done; true")
+            warm_model(model)
             return
     raise RuntimeError(f"the master did not restart with {model}")
+
+
+def warm_model(model: str) -> None:
+    """Load ``model`` before the run, with the master's own options and keep-alive, and check that it answers.
+
+    The master's calls time out after 120 s and a cold load on the Jetson takes about as long (plan part J,
+    2026-12-15), so a model switch must never leave the first decision of a run to load the model.
+    """
+    body = ('{"model": "%s", "messages": [{"role": "user", "content": "OK"}], "stream": false, "think": false, '
+            '"keep_alive": "24h", "options": {"num_ctx": %d, "num_predict": 1}}' % (model, MASTER_NUM_CTX))
+    out = ssh(f"curl -s -m 600 localhost:11434/api/chat -d '{body}'; true")
+    if '"done":true' not in out.replace(" ", ""):
+        raise RuntimeError(f"warm-up of {model} failed: {out[:200]}")
+    loaded = ssh("ollama ps")
+    if model not in loaded:
+        raise RuntimeError(f"{model} is not loaded after the warm-up")
 
 
 def report_path(dataset: str, split: str, arm: str, max_experiments: int = MAX_EXPERIMENTS, tag: str = "") -> Path:
@@ -148,6 +173,10 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
     elif arm in DIRECT:
         switch_model(MODELS["base"])
         who = f"SLM Agent, direct configuration ({MODELS['base']})"
+    elif arm in DIRECT_VARIANTS:
+        policy, model = DIRECT_VARIANTS[arm]
+        switch_model(model)
+        who = f"SLM Agent variant {arm} (policy {policy}, {model})"
     elif arm == "maestro_llm":
         # FL-MAESTRO's agents run on the same on-device base model as the base SLM arm.
         switch_model(MODELS["base"])
@@ -156,7 +185,7 @@ def run_arm(dataset: str, split: str, seed: int, arm: str, max_experiments: int 
         who = f"{arm} policy (no SLM)"
     log(f"{dataset} {split} seed {seed}: {who}, {budget['rounds']} rounds x {budget['local_epochs']} epochs, max {max_experiments} experiments")
     return paper_campaign.main([
-        "--decision-policy", arm if arm in POLICIES else "slm",
+        "--decision-policy", ARM_POLICY.get(arm, arm if arm in POLICIES else "slm"),
         "--dataset", dataset, "--split", split, "--measure-each-step",
         "--rounds", str(budget["rounds"]), "--local-epochs", str(budget["local_epochs"]),
         "--target", str(TARGET), "--seeds", str(seed),

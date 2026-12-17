@@ -80,6 +80,7 @@ class GoalRequest(BaseModel):
     decision_policy: Literal[
         "slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
         "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct", "direct_random", "direct_fixed",
+        "slm_direct_notwin",
     ] = "slm"
     # Mean link bandwidth between the Jetsons, measured before the run; maestro_rules needs it.
     link_bandwidth_mbps: float | None = Field(None, gt=0, le=100_000)

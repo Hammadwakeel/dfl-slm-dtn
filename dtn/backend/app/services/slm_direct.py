@@ -140,12 +140,15 @@ def model_sizes_text(params_small: int, params_large: int) -> str:
 
 def state_text(goal: dict[str, Any], history: list[dict[str, Any]], params_small: int, params_large: int,
                degree: Callable[[str], float], trial: int, cluster: dict[str, Any],
-               batch_sizes: tuple[int, ...] = (32, 64)) -> str:
+               batch_sizes: tuple[int, ...] = (32, 64), twin: bool = True) -> str:
+    """The SLM Agent's view of the run. ``twin=False`` (slm_direct_notwin, plan part M) removes the digital
+    twin's feedback: the cluster state and every measured result; only which configurations were trained."""
     rounds = int(goal["rounds"])
     lines = [
         f"Task: {goal['dataset']} images, non-IID split {goal['dataset_split']}, {rounds} rounds x "
         f"{goal['local_epochs']} local epochs per trial. Trial {trial + 1} of {TRIALS}.",
-        f"Cluster: {cluster.get('workers_ready')} workers ready, minimum free memory {cluster.get('min_free_mb')} MB.",
+        *([f"Cluster: {cluster.get('workers_ready')} workers ready, minimum free memory {cluster.get('min_free_mb')} MB."]
+          if twin else []),
         model_sizes_text(params_small, params_large),
         f"Allowed batch sizes: {', '.join(str(b) for b in batch_sizes)}.",
         "Data one trial sends (MB, int8): "
@@ -155,8 +158,16 @@ def state_text(goal: dict[str, Any], history: list[dict[str, Any]], params_small
             for name in TOPOLOGIES
         )
         + ".",
-        "Measured (validation accuracy, data sent, minutes):",
     ]
+    if not twin:
+        lines.append("No measurements are available. Configurations already trained (do not repeat them):")
+        for index, item in enumerate(history):
+            p = item["params"]
+            label = "baseline" if index == 0 else f"trial {index}"
+            lines.append(f"- {label}: model={p['model']}, topology={p['topology']}, aggregation={p['aggregation']}, "
+                         f"sync_mode={p['sync_mode']}, lr_factor={float(p['lr_factor']):g}, batch_size={p['batch_size']}")
+        return "\n".join(lines)
+    lines.append("Measured (validation accuracy, data sent, minutes):")
     best: dict[str, Any] | None = None
     for index, item in enumerate(history):
         label = "baseline (float32)" if index == 0 else f"trial {index}"
@@ -214,13 +225,14 @@ def propose(
     degree: Callable[[str], float],
     trial: int,
     cluster: dict[str, Any],
+    twin: bool = True,
 ) -> dict[str, Any]:
     """One SLM call (one retry if the answer repeats a trained configuration).
 
     Returns {"finish": bool, "params", "why", "calls", "models", "repairs"}.
     """
     user = state_text(goal, history, params_small, params_large, degree, trial, cluster,
-                      tuple(legal.get("batch_size") or (32, 64)))
+                      tuple(legal.get("batch_size") or (32, 64)), twin)
     trained = {_key(item["params"]) for item in history}
     calls, models, repairs_all = 0, set(), []
     note = ""

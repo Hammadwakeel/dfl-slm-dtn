@@ -758,7 +758,7 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # and a pruned deployed model would change the compared accuracy for one arm only.
 DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
                      "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct",
-                     "direct_random", "direct_fixed")
+                     "direct_random", "direct_fixed", "slm_direct_notwin")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -880,13 +880,13 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
 CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
-                   "fedprox", "slm_direct", "direct_random", "direct_fixed")
+                   "fedprox", "slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
 CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
-                 "fedprox": 3, "slm_direct": 3, "direct_random": 2, "direct_fixed": 1}
+                 "fedprox": 3, "slm_direct": 3, "direct_random": 2, "direct_fixed": 1, "slm_direct_notwin": 3}
 # Decision-maker ablation of the SLM Agent (docs/ablation-adaptability-plan.md, rev 2): the same
 # configuration space, int8 exchange and selection, with the SLM replaced by
 # * direct_random: a seeded uniform draw from the SLM Agent's space, 2 trials (the SLM Agent
@@ -894,7 +894,9 @@ CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring
 # * direct_fixed: one trial of the SLM Agent's most frequent first choice, without feedback.
 DIRECT_FIXED_CONFIG = {"model": "large", "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync",
                        "lr_factor": 1.0, "batch_size": 64}
-DIRECT_POLICIES = ("slm_direct", "direct_random", "direct_fixed")
+DIRECT_POLICIES = ("slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin")
+# The SLM Agent and its digital-twin ablation (plan part M: no measured results, no cluster state).
+SLM_DIRECT_POLICIES = ("slm_direct", "slm_direct_notwin")
 # FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
 # term in local training. Trial 1 uses mu = 0.01 (FL-MAESTRO's setting); trials 2-3 tune mu over
 # the FedProx paper's grid with the learning rate and batch size, by TPE.
@@ -1178,9 +1180,9 @@ def config_policy_decision(
     base = state.get("baseline_architecture")
     if not isinstance(base, dict):
         raise ValueError("a configuration policy needs the trained baseline architecture")
-    if policy in ("maestro_llm", "slm_direct") and proposal is None:
+    if policy in ("maestro_llm", *SLM_DIRECT_POLICIES) and proposal is None:
         return None
-    if policy == "slm_direct" and proposal.get("finish"):
+    if policy in SLM_DIRECT_POLICIES and proposal.get("finish"):
         why = str(proposal.get("why") or "SLM Agent: finish.")
         return Decision("finish_workflow", {"outcome": "no_worthwhile_action", "summary": why[:300]}, why, source)
     extra: dict[str, Any] = {}
@@ -1214,7 +1216,7 @@ def config_policy_decision(
     elif policy == "maestro_llm":
         params = {name: proposal["params"][name] for name in CONFIG_PARAMS}
         why = str(proposal.get("why") or "FL-MAESTRO agents.")
-    elif policy == "slm_direct":
+    elif policy in SLM_DIRECT_POLICIES:
         params = {name: proposal["params"][name] for name in (*CONFIG_PARAMS, "model")}
         why = str(proposal.get("why") or "SLM Agent.")
         base = slm_direct.model_architecture(base, str(params["model"]))

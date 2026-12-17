@@ -1525,7 +1525,7 @@ class Supervisor:
         if decision is None:
             if goal.get("decision_policy") == "maestro_llm":
                 decision = self._maestro_decision(run_id, goal, state, minutes_left)
-            elif goal.get("decision_policy") == "slm_direct":
+            elif goal.get("decision_policy") in ("slm_direct", "slm_direct_notwin"):
                 decision = self._direct_decision(run_id, goal, state, minutes_left)
             elif goal.get("decision_policy", "slm") != "slm":
                 decision = policy_decision(goal, state)
@@ -1600,6 +1600,7 @@ class Supervisor:
                 self._model_call, goal, direct_history(goal, state), legal, defaults,
                 int(base.get("parameter_count") or 0), slm_direct.large_parameter_count(base), mean_out_degree,
                 trial, {"workers_ready": cluster["workers_ready"], "min_free_mb": cluster["min_free_mb"]},
+                twin=goal.get("decision_policy") != "slm_direct_notwin",
             )
         except Exception as error:  # noqa: BLE001
             self._event(run_id, "warning", f"SLM unavailable for the configuration: {error}")

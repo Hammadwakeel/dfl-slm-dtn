@@ -231,6 +231,16 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
   - Code needed before launch (written after the part I sensitivity re-runs end, tested, committed, deployed):
     the `slm_direct_notwin` policy in the backend, the two arms in `scripts/slm_compare_campaign.py`, and
     Phi-4-mini pulled on the master and checked through the master's `/agent/model` route.
+  - **Result (2026-12-18 07:00; `scripts/klm_stats.py`, `docs/evidence/slm-agent-klm-stats-2026-12.md`).**
+    45/45 runs completed on code e285984, 0 fallback decisions, no re-runs needed.
+    L: Phi-4-mini gains 6.28 points less than Qwen (95% CI [-7.73, -4.90], Holm p < 0.001, 0/9 cells
+    ahead): a difference is claimed; Phi often repeats a trained configuration and its stated reason does
+    not match its action. M: the twin's feedback adds +0.76 points of gain (CI [-0.09, +1.75], Holm
+    p = 0.167): not detected. Against the mean of r1–r3 the difference is +0.63 (p = 0.046, secondary, not
+    corrected). K: topology, sync mode and model size were identical in all 3 repeats in 9/9 cells;
+    the full configuration in 1/9 (learning rate and batch size vary); within-cell SD of best test
+    accuracy 0.18 points. Exploratory (not pre-registered): with the twin's feedback the agent stops
+    after 2 configurations instead of 3 (9/9 cells) and saves 3.9 min per run at the same accuracy.
 
 ---
 

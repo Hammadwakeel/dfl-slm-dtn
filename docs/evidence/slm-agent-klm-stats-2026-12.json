@@ -1,0 +1,700 @@
+{
+ "K": {
+  "config_identical_cells": 1,
+  "per_setting_identical_cells": {
+   "topology": 9,
+   "aggregation": 8,
+   "sync_mode": 9,
+   "lr_factor": 2,
+   "batch_size": 3,
+   "model": 9
+  },
+  "n_cells": 9,
+  "pooled_within_cell_sd_gain": 0.9631555574141577,
+  "pooled_within_cell_sd_acc": 0.18108017152222647,
+  "icc1_gain": 0.955519682794214
+ },
+ "L": {
+  "mean_diff": -6.281922222222221,
+  "sd_diff": 2.339920495859732,
+  "ci95": [
+   -7.7311,
+   -4.898903055555553
+  ],
+  "t": -8.05402008316627,
+  "p_t": 4.160188248688001e-05,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -6.286,
+   "fashion_mnist/42": -9.658,
+   "fashion_mnist/2026": -6.44,
+   "femnist/17": -6.324,
+   "femnist/42": -7.371,
+   "femnist/2026": -9.49,
+   "mnist/17": -3.877,
+   "mnist/42": -3.817,
+   "mnist/2026": -3.274
+  },
+  "p_holm": 8.320376497376002e-05,
+  "significant": true
+ },
+ "M": {
+  "mean_diff": 0.7620888888888875,
+  "sd_diff": 1.505460953864669,
+  "ci95": [
+   -0.09390083333333743,
+   1.7518147222222225
+  ],
+  "t": 1.5186489299490544,
+  "p_t": 0.16733272482380684,
+  "p_wilcoxon": 0.25,
+  "base_ahead": 5,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 1.287,
+   "fashion_mnist/42": 3.944,
+   "fashion_mnist/2026": -1.243,
+   "femnist/17": 0.184,
+   "femnist/42": -0.014,
+   "femnist/2026": 1.476,
+   "mnist/17": 1.525,
+   "mnist/42": -0.051,
+   "mnist/2026": -0.25
+  },
+  "p_holm": 0.16733272482380684,
+  "significant": false
+ },
+ "L_vs_mean_r1_r3": {
+  "mean_diff": -6.151414814814815,
+  "sd_diff": 2.1166014293169195,
+  "ci95": [
+   -7.455170370370372,
+   -4.8617929629629595
+  ],
+  "t": -8.718809403053315,
+  "p_t": 2.3387654771567527e-05,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -5.718,
+   "fashion_mnist/42": -7.619,
+   "fashion_mnist/2026": -7.339,
+   "femnist/17": -6.151,
+   "femnist/42": -7.946,
+   "femnist/2026": -9.395,
+   "mnist/17": -3.707,
+   "mnist/42": -4.369,
+   "mnist/2026": -3.119
+  }
+ },
+ "M_vs_mean_r1_r3": {
+  "mean_diff": 0.6315814814814817,
+  "sd_diff": 0.8022112097389741,
+  "ci95": [
+   0.15238768518518553,
+   1.1351725925925942
+  ],
+  "t": 2.361902229041356,
+  "p_t": 0.04582196179687245,
+  "p_wilcoxon": 0.0390625,
+  "base_ahead": 7,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 0.72,
+   "fashion_mnist/42": 1.905,
+   "fashion_mnist/2026": -0.343,
+   "femnist/17": 0.01,
+   "femnist/42": 0.561,
+   "femnist/2026": 1.381,
+   "mnist/17": 1.355,
+   "mnist/42": 0.5,
+   "mnist/2026": -0.405
+  }
+ },
+ "L_best_acc": {
+  "mean_diff": -5.76552222222222,
+  "sd_diff": 2.1763055919250975,
+  "ci95": [
+   -7.093436666666664,
+   -4.448207777777775
+  ],
+  "t": -7.947673677282892,
+  "p_t": 4.577914065180273e-05,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -5.464,
+   "fashion_mnist/42": -6.85,
+   "fashion_mnist/2026": -6.0,
+   "femnist/17": -6.908,
+   "femnist/42": -7.927,
+   "femnist/2026": -8.974,
+   "mnist/17": -3.506,
+   "mnist/42": -3.94,
+   "mnist/2026": -2.321
+  }
+ },
+ "M_best_acc": {
+  "mean_diff": 0.18579999999999725,
+  "sd_diff": 0.31820942396478574,
+  "ci95": [
+   0.007863611111107009,
+   0.3999999999999978
+  ],
+  "t": 1.7516765941591843,
+  "p_t": 0.11793156898825807,
+  "p_wilcoxon": 0.1640625,
+  "base_ahead": 5,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 0.206,
+   "fashion_mnist/42": 0.402,
+   "fashion_mnist/2026": -0.164,
+   "femnist/17": 0.241,
+   "femnist/42": 0.284,
+   "femnist/2026": 0.86,
+   "mnist/17": -0.069,
+   "mnist/42": -0.079,
+   "mnist/2026": -0.01
+  }
+ },
+ "exploratory_trained_configs_r1_minus_notwin": {
+  "mean_diff": -1.0,
+  "sd_diff": 0.0,
+  "ci95": [
+   -1.0,
+   -1.0
+  ],
+  "t": -Infinity,
+  "p_t": 0.0,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -1.0,
+   "fashion_mnist/42": -1.0,
+   "fashion_mnist/2026": -1.0,
+   "femnist/17": -1.0,
+   "femnist/42": -1.0,
+   "femnist/2026": -1.0,
+   "mnist/17": -1.0,
+   "mnist/42": -1.0,
+   "mnist/2026": -1.0
+  }
+ },
+ "exploratory_minutes_r1_minus_notwin": {
+  "mean_diff": -3.9066346499999987,
+  "sd_diff": 1.2037571812169958,
+  "ci95": [
+   -4.602514185416665,
+   -3.124484012962962
+  ],
+  "t": -9.736103038779964,
+  "p_t": 1.0360353297882685e-05,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -1.509,
+   "fashion_mnist/42": -3.33,
+   "fashion_mnist/2026": -4.365,
+   "femnist/17": -3.498,
+   "femnist/42": -3.1,
+   "femnist/2026": -4.437,
+   "mnist/17": -4.365,
+   "mnist/42": -5.622,
+   "mnist/2026": -4.933
+  }
+ },
+ "summary": {
+  "slm_direct r1": {
+   "acc": 90.78454444444444,
+   "gain": 10.72503333333333,
+   "trained": 2,
+   "minutes": 17.268320403703704,
+   "fallback": 0,
+   "repeats": 0
+  },
+  "slm_direct_phi": {
+   "acc": 85.01902222222222,
+   "gain": 4.4431111111111115,
+   "trained": 1,
+   "minutes": 14.30596205,
+   "fallback": 0,
+   "repeats": 2
+  },
+  "slm_direct_notwin": {
+   "acc": 90.59874444444445,
+   "gain": 9.962944444444444,
+   "trained": 3,
+   "minutes": 21.1749550537037,
+   "fallback": 0,
+   "repeats": 0
+  }
+ },
+ "cells": {
+  "fashion_mnist/17": {
+   "qwen_r1_r2_r3_acc": [
+    90.74,
+    90.64,
+    90.44
+   ],
+   "phi_acc": 85.27,
+   "notwin_acc": 90.53,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "fashion_mnist/42": {
+   "qwen_r1_r2_r3_acc": [
+    90.06,
+    90.13,
+    89.92
+   ],
+   "phi_acc": 83.21,
+   "notwin_acc": 89.66,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "trimmed_mean",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "fashion_mnist/2026": {
+   "qwen_r1_r2_r3_acc": [
+    90.32,
+    90.6,
+    90.76
+   ],
+   "phi_acc": 84.32,
+   "notwin_acc": 90.48,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "femnist/17": {
+   "qwen_r1_r2_r3_acc": [
+    82.93,
+    83.32,
+    82.92
+   ],
+   "phi_acc": 76.02,
+   "notwin_acc": 82.69,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "femnist/42": {
+   "qwen_r1_r2_r3_acc": [
+    83.19,
+    83.84,
+    83.36
+   ],
+   "phi_acc": 75.26,
+   "notwin_acc": 82.91,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "femnist/2026": {
+   "qwen_r1_r2_r3_acc": [
+    82.8,
+    82.59,
+    82.45
+   ],
+   "phi_acc": 73.82,
+   "notwin_acc": 81.94,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "mnist/17": {
+   "qwen_r1_r2_r3_acc": [
+    98.83,
+    98.9,
+    98.97
+   ],
+   "phi_acc": 95.33,
+   "notwin_acc": 98.9,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "mnist/42": {
+   "qwen_r1_r2_r3_acc": [
+    99.11,
+    99.09,
+    99.03
+   ],
+   "phi_acc": 95.17,
+   "notwin_acc": 99.19,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "small"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "mnist/2026": {
+   "qwen_r1_r2_r3_acc": [
+    99.08,
+    99.25,
+    99.25
+   ],
+   "phi_acc": 96.76,
+   "notwin_acc": 99.09,
+   "qwen_configs": [
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    },
+    {
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64,
+     "model": "large"
+    }
+   ],
+   "phi_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "small"
+   },
+   "notwin_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  }
+ }
+}

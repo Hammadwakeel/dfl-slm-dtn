@@ -48,7 +48,20 @@ difference is constant (-1 in all 9 cells) and its t-test is degenerate; read it
 Phi-4-mini's 1 configuration includes 2 runs where it repeated a trained configuration twice and the
 default configuration was trained again.
 
-Decision latency and repair counts are not stored in the evidence files and are not reported.
+## SLM overhead per decision (from the backend's decision trace, slm-agent-klm-traces-2026-12.json)
+
+| Arm | Runs | Decisions | Model(s) seen | Calls / decision | Second call (repeat) | Repairs | Latency median (s) | Latency p95 (s) | SLM time / run (s) | Share of run time |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| SLM Agent (Qwen), r1-r3 | 27 | 78 | qwen3.5:4b | 1.10 | 8 | 9 | 9.4 | 17.8 | 29.7 | 3.0% |
+| Phi-4-mini, r1 | 9 | 18 | phi4-mini | 2.00 | 18 | 14 | 10.4 | 16.8 | 24.4 | 2.8% |
+| No twin feedback, r1 | 9 | 27 | qwen3.5:4b | 1.00 | 0 | 0 | 9.1 | 9.8 | 27.5 | 2.2% |
+
+Latency is the backend's wall-clock for the whole decision (prompt, master route, Ollama on the master
+Jetson, parsing), including a second call when the answer repeated a trained configuration.
+
+Memory on the master Jetson (8 GB, measured 2026-12-19 with `ollama ps` after the campaign): Qwen3.5 4B
+loaded with a 4,096-token context takes 3.1 GB, 100% on the GPU; the master used 5.9 of 7.6 GB in all.
+Phi-4-mini's weights are 2.5 GB on disk (not measured loaded).
 
 ## Cells (best test accuracy, %)
 

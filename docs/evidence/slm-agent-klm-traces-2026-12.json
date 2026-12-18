@@ -1,0 +1,2277 @@
+[
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 17,
+  "run_id": "8bad10e2-1a4c-4bfc-b15e-fe84aecc7ce3",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9668.7
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10012.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10180.3
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 42,
+  "run_id": "50c974d7-0c5c-46de-a635-bf80274ea70c",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8982.2
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9154.4
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9702.3
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 2026,
+  "run_id": "2d0d973e-4e0f-4e37-a51d-f3bbedf01ca2",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8452.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 17304.1
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9465.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "run_id": "fc5ba3b0-88a3-42a0-8574-12e3b300fda1",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9362.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9743.4
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10402.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "run_id": "9d7ba51a-6677-4cb4-b5af-62bd97f7fc68",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9164.3
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "trimmed_mean",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 17278.2
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9730.0
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "run_id": "f5bca2ca-c245-4e27-8de1-e88c69db02d4",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8978.5
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9437.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9859.0
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 17,
+  "run_id": "40423ae7-87ee-4778-b14a-316e94b5270f",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9251.7
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9264.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9860.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 42,
+  "run_id": "dc41c820-80c8-472d-8a74-0e6c64be3c27",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8784.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "lr_factor: '3' -> 1.0",
+     "batch_size: '64' -> 32"
+    ],
+    "latency_ms": 10955.1
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9383.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 2026,
+  "run_id": "262bf358-3123-4629-9ef7-2d19cf293087",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9244.2
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8512.7
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9906.5
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "mnist",
+  "seed": 17,
+  "run_id": "e6e28aaa-565c-4c6d-8d1a-02f8e8fd67ad",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9795.5
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "repeat"
+    ],
+    "latency_ms": 18675.5
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "mnist",
+  "seed": 42,
+  "run_id": "fa5373ad-cbfc-4abd-bc82-4153c70a0ff0",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9845.6
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9149.3
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10185.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "mnist",
+  "seed": 2026,
+  "run_id": "33125321-6e53-4b57-87fc-d9a260d4d4cf",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8364.5
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9632.7
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9542.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "run_id": "8109b243-2e8b-419c-b1e0-cfe2f9e2ca83",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8471.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9081.6
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10128.0
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "run_id": "66419898-d6f1-4ffc-a1af-e46bc4a7c82a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9107.3
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9074.2
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10698.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "run_id": "2868e1af-c251-4267-ad69-93933268b02a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8355.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9164.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10201.5
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "femnist",
+  "seed": 17,
+  "run_id": "c81f4e71-1c51-4b92-91bd-1c2786bdd7bb",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9105.0
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "lr_factor: '3' -> 1.0",
+     "batch_size: '64' -> 32"
+    ],
+    "latency_ms": 10956.7
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10223.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "femnist",
+  "seed": 42,
+  "run_id": "17eed33c-537f-412b-aa02-6399c530f719",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9447.7
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 17640.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9741.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r2-2026-12",
+  "dataset": "femnist",
+  "seed": 2026,
+  "run_id": "47d78449-1ef7-48fd-8fd5-f970a3eb243a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8258.0
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 17561.1
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9928.0
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "mnist",
+  "seed": 17,
+  "run_id": "9a2c0216-e388-4a5b-882c-ff8dfb6a2b74",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8660.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "lr_factor: '1.0' -> 1.0",
+     "batch_size: '32' -> 32"
+    ],
+    "latency_ms": 18860.1
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9313.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "mnist",
+  "seed": 42,
+  "run_id": "34034f81-f035-41a4-95c5-9890c72085cd",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9768.6
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "repeat"
+    ],
+    "latency_ms": 19870.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "mnist",
+  "seed": 2026,
+  "run_id": "76df7dc8-ba0c-4e15-8ebe-ce29d2a7c8a7",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8296.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8358.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9703.8
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "run_id": "301fc9ad-248c-466e-b432-864709719f90",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8378.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8994.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9355.3
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "run_id": "a8ed1cb6-a11e-4051-b8aa-d9d7e2f50d4b",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8423.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8856.5
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9351.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "run_id": "7e0b1d46-1344-4360-98ec-746fe0acf57a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8279.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9064.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10008.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "femnist",
+  "seed": 17,
+  "run_id": "2e0807fa-2edd-499f-8c19-e451262dcf86",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8160.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9054.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9957.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "femnist",
+  "seed": 42,
+  "run_id": "720700d4-a0d7-47b4-bae2-a435607ae48b",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8366.2
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8889.6
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10007.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct",
+  "tag": "r3-2026-12",
+  "dataset": "femnist",
+  "seed": 2026,
+  "run_id": "3bf3b076-e46f-4e43-b784-eb711c049848",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9096.0
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [
+     "repeat"
+    ],
+    "latency_ms": 19949.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 17,
+  "run_id": "66779222-34ef-4d2b-88ca-6e015c0622e9",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 16730.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9889.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 42,
+  "run_id": "65041677-ddc9-4446-be94-313a9a71a9a5",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [
+     "model: None -> 'small'",
+     "topology: None -> 'directed_ring'",
+     "aggregation: None -> 'fedavg'",
+     "sync_mode: None -> 'semi_sync'",
+     "lr_factor: None -> 1.0",
+     "batch_size: None -> 32",
+     "repeat"
+    ],
+    "latency_ms": 10172.9
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 10345.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 2026,
+  "run_id": "ccaa20c7-81d6-4622-969f-c818772f9193",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [
+     "model: None -> 'small'",
+     "topology: None -> 'directed_ring'",
+     "aggregation: None -> 'fedavg'",
+     "sync_mode: None -> 'semi_sync'",
+     "lr_factor: None -> 1.0",
+     "batch_size: None -> 32",
+     "repeat"
+    ],
+    "latency_ms": 11115.3
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9466.6
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "run_id": "1a935f9f-2130-4e06-949c-fb724d13c696",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 14371.4
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9912.8
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "run_id": "e6dfd801-9383-45cd-8e6a-46b7fba382c7",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 15665.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9406.9
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "run_id": "dbd0032d-8971-46ac-9ebc-540c52602876",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 17057.2
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 10400.8
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 17,
+  "run_id": "1b326f7b-b500-48f1-b65e-9a340580e59a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 15292.8
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9452.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 42,
+  "run_id": "2c7b957e-4afd-4c52-9d02-ccf54a3cf1a8",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 15227.0
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 9913.1
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_phi",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 2026,
+  "run_id": "b06d6190-d5b5-40d4-8d95-5aa2945ed311",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "directed_ring",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 15490.0
+   },
+   {
+    "finish": true,
+    "params": null,
+    "calls": 2,
+    "models": [
+     "phi4-mini"
+    ],
+    "repairs": [],
+    "latency_ms": 10004.3
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 17,
+  "run_id": "56bf1ee1-bdb2-4218-8cd3-affdb5eef568",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9521.7
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8942.2
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8248.8
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 42,
+  "run_id": "eb61de1d-e518-4fc6-9022-bd42b25298f2",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9840.8
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 10251.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8895.5
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "mnist",
+  "seed": 2026,
+  "run_id": "74d35f5d-2b48-46c7-ace0-98c22c43bd2b",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8926.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9062.7
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8959.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 17,
+  "run_id": "a78ef71a-4fef-4b7a-bdcc-e60ab8e76d1a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9317.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9108.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8846.6
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 42,
+  "run_id": "6718aa4f-937b-444f-a476-274f17282d60",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9052.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9360.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9808.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "fashion_mnist",
+  "seed": 2026,
+  "run_id": "c048c1c0-4037-4d31-82cb-2825ec8eeaa7",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8918.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8900.1
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9130.4
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 17,
+  "run_id": "64c728f0-80b3-4032-ba26-fe0f52fea2d5",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8873.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8986.6
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8357.5
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 42,
+  "run_id": "6d9d3bf7-3b62-4000-9f16-aa7fda97c41a",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9802.9
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9749.8
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9580.7
+   }
+  ]
+ },
+ {
+  "arm": "slm_direct_notwin",
+  "tag": "r1-2026-12",
+  "dataset": "femnist",
+  "seed": 2026,
+  "run_id": "42934e08-4a69-47e0-8292-68a66c831538",
+  "trace": [
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8966.5
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "small",
+     "topology": "mesh",
+     "aggregation": "fedavg",
+     "sync_mode": "semi_sync",
+     "lr_factor": 3.0,
+     "batch_size": 64
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 9108.4
+   },
+   {
+    "finish": false,
+    "params": {
+     "model": "large",
+     "topology": "exponential",
+     "aggregation": "fedavg",
+     "sync_mode": "sync",
+     "lr_factor": 1.0,
+     "batch_size": 32
+    },
+    "calls": 1,
+    "models": [
+     "qwen3.5:4b"
+    ],
+    "repairs": [],
+    "latency_ms": 8904.4
+   }
+  ]
+ }
+]

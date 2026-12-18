@@ -241,6 +241,13 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     the full configuration in 1/9 (learning rate and batch size vary); within-cell SD of best test
     accuracy 0.18 points. Exploratory (not pre-registered): with the twin's feedback the agent stops
     after 2 configurations instead of 3 (9/9 cells) and saves 3.9 min per run at the same accuracy.
+  - **Overhead (2026-12-19; completes L's pre-registered latency and repair counts).** The backend's
+    per-decision trace (`direct_trace`) was copied into `docs/evidence/slm-agent-klm-traces-2026-12.json`
+    (`scripts/klm_traces.py`; 45 runs, 123 decisions). It confirms every Phi run was answered by phi4-mini
+    and every other run by qwen3.5:4b. Qwen: median 9.4 s per decision (p95 17.8 s), 1.10 calls per
+    decision, 3.0% of a run's wall-clock. Phi-4-mini: every one of its 18 decisions repeated a trained
+    configuration and needed the second call (median 10.4 s). Qwen3.5 4B takes 3.1 GB of the master
+    Jetson's 8 GB, all on the GPU. No new runs.
 
 ---
 

@@ -1115,7 +1115,7 @@ def test_rag_reply_falls_back_to_rule_based_suggestion_when_slm_is_unavailable(
 
 @pytest.mark.parametrize(
     ("name", "value"),
-    [("DFL_OLLAMA_NUM_CTX", "1024"), ("DFL_OLLAMA_KEEP_ALIVE", "forever")],
+    [("DFL_OLLAMA_NUM_CTX", "1024"), ("DFL_OLLAMA_KEEP_ALIVE", "forever"), ("DFL_OLLAMA_KEEP_ALIVE", "-1")],
 )
 def test_service_config_rejects_invalid_ollama_limits(monkeypatch, name: str, value: str) -> None:
     monkeypatch.setenv("DFL_API_TOKEN", "slm-test-token-that-is-at-least-32-characters")

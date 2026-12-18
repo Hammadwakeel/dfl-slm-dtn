@@ -128,8 +128,9 @@ class ServiceConfig:
         if not 2048 <= context_tokens <= 32768:
             raise ValueError("DFL_OLLAMA_NUM_CTX must be between 2048 and 32768")
         keep_alive = os.environ.get("DFL_OLLAMA_KEEP_ALIVE", "15m").strip()
-        if not re.fullmatch(r"-1|0|[1-9][0-9]*[smh]", keep_alive):
-            raise ValueError("DFL_OLLAMA_KEEP_ALIVE must look like 15m, 1h, 0, or -1")
+        # Ollama rejects the string "-1" (it accepts -1 only as a number), and this value is sent as a string.
+        if not re.fullmatch(r"0|[1-9][0-9]*[smh]", keep_alive):
+            raise ValueError("DFL_OLLAMA_KEEP_ALIVE must look like 15m, 24h or 0 (a unit is required; -1 is rejected)")
         model = os.environ.get("SLM_MODEL_NAME", "qwen3.5:4b").strip()
         if not model:
             raise ValueError("SLM_MODEL_NAME must not be empty")

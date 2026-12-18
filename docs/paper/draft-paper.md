@@ -127,6 +127,25 @@ The gain comes from the topology and the model. int8 costs no accuracy and cuts 
 Source: `slm-agent-controls-stats-interleaved-2026-12.md`. The same agent code with each configuration
 drawn at random gains 3.87 points less (95% CI [2.39, 5.49], 9/9 cells, Holm p = 0.003).
 
+### 6.3b Equal menu: SLM Agent vs. TPE over the same choices (N)
+
+Source: `slm-agent-eqmenu-stats-2026-12.md` (plan part N, pre-registered, single comparison). TPE gets the
+SLM Agent's whole menu, large model included, the same int8 exchange, selection and 3 trials, run
+interleaved with the SLM Agent (9 cells, α = 0.5).
+
+| | SLM Agent | TPE, same menu |
+|---|---:|---:|
+| Gain (pts) | 10.53 | 4.29 |
+| Best test accuracy (%) | 90.89 | 84.69 |
+| Configurations trained per run | 2.0 | 3.0 |
+| Wall-clock per run (min) | 17.2 | 21.7 |
+
+- The SLM Agent gains 6.24 points more (95% CI [+3.49, +9.26], p = 0.004, ahead in 9/9 cells) with one
+  trial fewer and 4.5 min less per run.
+- TPE found the large model in 5/9 cells but the mesh in none; the SLM Agent chose large + mesh in 9/9.
+  With 3 trials in a space of 2,592 configurations, a search procedure cannot find what the SLM's prior
+  knowledge picks first. The SLM Agent's advantage is therefore not explained by its menu alone.
+
 ### 6.4 Adaptability to the degree of non-IID data
 
 Sources: `slm-agent-adapt-stats-a01-2026-12.md`, `slm-agent-adapt-stats-a07-2026-12.md`,
@@ -218,7 +237,8 @@ Qwen3.5 4B occupies 3.1 GB of the master's 8 GB, all on the GPU (4,096-token con
 - **Model menu.** The SLM Agent may choose the large model; the literature arms keep the baseline CNN.
   The large model is worth 2.34 points (6.2), more than the SLM Agent's gain over the complete graph
   (+1.27). The comparison in 6.1 is therefore between methods as designed, not at an equal menu. The
-  decision ablation (6.3) is the equal-menu control: random choices from the same menu lose 3.87 points.
+  equal-menu controls answer this: random choices from the same menu lose 3.87 points (6.3) and TPE over
+  the same menu loses 6.24 points (6.3b).
 - **Exchange precision.** The SLM Agent exchanges int8, the baselines float32; the component ablation
   shows int8 does not change accuracy (6.2).
 - **Same-week comparisons only.** Arms of one comparison were run interleaved in the same window.

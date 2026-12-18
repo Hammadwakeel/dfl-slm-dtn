@@ -267,6 +267,11 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     configurations trained, data sent and wall-clock (descriptive); the configurations TPE chose.
   - Any run with an SLM-service fallback is re-run once after a fix. Every cell is reported. Test accuracy
     is read only after all 18 runs finish.
+  - **Result (2026-12-19 07:15; `scripts/eqmenu_stats.py`, `docs/evidence/slm-agent-eqmenu-stats-2026-12.md`).**
+    18/18 runs completed on bbdc63a, 0 fallbacks. The SLM Agent's gain exceeds equal-menu TPE's by 6.24
+    points (95% CI [+3.49, +9.26], p = 0.004, 9/9 cells): a difference is claimed. It also trained one
+    configuration fewer per run (2 vs. 3) and took 4.5 min less. TPE reached the large model in 5/9 cells
+    but the mesh in none; the SLM Agent chose large + mesh in 9/9.
 
 ---
 

@@ -1,0 +1,320 @@
+{
+ "primary_gain": {
+  "mean_diff": 6.2423777777777785,
+  "sd_diff": 4.72804721708069,
+  "ci95": [
+   3.493324444444445,
+   9.260436666666669
+  ],
+  "t": 3.9608600492988124,
+  "p_t": 0.004172002853390602,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 9,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 7.337,
+   "fashion_mnist/42": 10.681,
+   "fashion_mnist/2026": 8.448,
+   "femnist/17": 7.021,
+   "femnist/42": 2.969,
+   "femnist/2026": 14.954,
+   "mnist/17": 1.93,
+   "mnist/42": 0.803,
+   "mnist/2026": 2.039
+  }
+ },
+ "best_acc": {
+  "mean_diff": 6.198766666666665,
+  "sd_diff": 4.786035278808546,
+  "ci95": [
+   3.3252627777777772,
+   9.194515277777777
+  ],
+  "t": 3.885533414753564,
+  "p_t": 0.004638387180976666,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 9,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 6.343,
+   "fashion_mnist/42": 11.445,
+   "fashion_mnist/2026": 9.576,
+   "femnist/17": 7.029,
+   "femnist/42": 4.049,
+   "femnist/2026": 13.986,
+   "mnist/17": 0.616,
+   "mnist/42": 0.834,
+   "mnist/2026": 1.91
+  }
+ },
+ "vs_mean_of_4_slm_runs": {
+  "mean_diff": 6.288663888888889,
+  "sd_diff": 4.86877214762471,
+  "ci95": [
+   3.423069444444444,
+   9.386705763888887
+  ],
+  "t": 3.874897221442304,
+  "p_t": 0.004708624079497358,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 9,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": 7.151,
+   "fashion_mnist/42": 11.179,
+   "fashion_mnist/2026": 8.959,
+   "femnist/17": 6.757,
+   "femnist/42": 3.387,
+   "femnist/2026": 15.023,
+   "mnist/17": 1.207,
+   "mnist/42": 0.92,
+   "mnist/2026": 2.014
+  }
+ },
+ "trained": {
+  "mean_diff": -1.0,
+  "sd_diff": 0.0,
+  "ci95": [
+   -1.0,
+   -1.0
+  ],
+  "t": -Infinity,
+  "p_t": 0.0,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -1.0,
+   "fashion_mnist/42": -1.0,
+   "fashion_mnist/2026": -1.0,
+   "femnist/17": -1.0,
+   "femnist/42": -1.0,
+   "femnist/2026": -1.0,
+   "mnist/17": -1.0,
+   "mnist/42": -1.0,
+   "mnist/2026": -1.0
+  }
+ },
+ "minutes": {
+  "mean_diff": -4.529715499999999,
+  "sd_diff": 2.576122522559388,
+  "ci95": [
+   -6.141787298425926,
+   -2.984622696296295
+  ],
+  "t": -5.275038893142057,
+  "p_t": 0.0007507001494491967,
+  "p_wilcoxon": 0.00390625,
+  "base_ahead": 0,
+  "n": 9,
+  "diffs": {
+   "fashion_mnist/17": -1.314,
+   "fashion_mnist/42": -5.352,
+   "fashion_mnist/2026": -1.517,
+   "femnist/17": -8.938,
+   "femnist/42": -3.415,
+   "femnist/2026": -2.95,
+   "mnist/17": -5.93,
+   "mnist/42": -4.057,
+   "mnist/2026": -7.294
+  }
+ },
+ "summary": {
+  "slm_direct": {
+   "acc": 90.88582222222222,
+   "gain": 10.532811111111112,
+   "trained": 2,
+   "minutes": 17.18411244814815,
+   "fallback": 0
+  },
+  "direct_tpe": {
+   "acc": 84.68705555555556,
+   "gain": 4.2904333333333335,
+   "trained": 3,
+   "minutes": 21.713827948148147,
+   "fallback": 0
+  }
+ },
+ "cells": {
+  "fashion_mnist/17": {
+   "slm_acc": 90.79,
+   "tpe_acc": 84.45,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "bidirectional_ring",
+    "aggregation": "metropolis",
+    "sync_mode": "sync",
+    "lr_factor": 0.3,
+    "batch_size": 32,
+    "model": "small"
+   }
+  },
+  "fashion_mnist/42": {
+   "slm_acc": 90.15,
+   "tpe_acc": 78.71,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "chain",
+    "aggregation": "metropolis",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "small"
+   }
+  },
+  "fashion_mnist/2026": {
+   "slm_acc": 90.71,
+   "tpe_acc": 81.13,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "bidirectional_ring",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 3.0,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "femnist/17": {
+   "slm_acc": 83.25,
+   "tpe_acc": 76.22,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 3.0,
+    "batch_size": 64,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "bidirectional_ring",
+    "aggregation": "uniform",
+    "sync_mode": "async",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   }
+  },
+  "femnist/42": {
+   "slm_acc": 83.24,
+   "tpe_acc": 79.19,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "exponential",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 0.3,
+    "batch_size": 64,
+    "model": "large"
+   }
+  },
+  "femnist/2026": {
+   "slm_acc": 82.69,
+   "tpe_acc": 68.71,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "small"
+   }
+  },
+  "mnist/17": {
+   "slm_acc": 98.93,
+   "tpe_acc": 98.31,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 3.0,
+    "batch_size": 64,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "exponential",
+    "aggregation": "metropolis",
+    "sync_mode": "sync",
+    "lr_factor": 3.0,
+    "batch_size": 32,
+    "model": "large"
+   }
+  },
+  "mnist/42": {
+   "slm_acc": 99.1,
+   "tpe_acc": 98.27,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "exponential",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 3.0,
+    "batch_size": 64,
+    "model": "small"
+   }
+  },
+  "mnist/2026": {
+   "slm_acc": 99.11,
+   "tpe_acc": 97.2,
+   "slm_config": {
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64,
+    "model": "large"
+   },
+   "tpe_config": {
+    "topology": "chain",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32,
+    "model": "small"
+   }
+  }
+ }
+}

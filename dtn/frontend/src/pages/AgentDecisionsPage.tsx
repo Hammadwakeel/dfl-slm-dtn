@@ -81,6 +81,7 @@ const SOURCE_NAMES: Record<string, string> = {
   policy_slm_direct: "SLM Agent",
   policy_slm_direct_notwin: "SLM Agent (no twin feedback)",
   policy_direct_random: "Random configuration",
+  policy_direct_tpe: "TPE over the SLM Agent's menu",
   policy_direct_fixed: "Fixed configuration",
   policy_maestro_llm: "FL-MAESTRO LLM agents",
 };

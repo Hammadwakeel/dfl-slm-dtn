@@ -79,7 +79,7 @@ class GoalRequest(BaseModel):
     # configurations (FL-MAESTRO's RuleBasedJoint, TPE and random configuration search).
     decision_policy: Literal[
         "slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
-        "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct", "direct_random", "direct_fixed",
+        "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct", "direct_random", "direct_fixed", "direct_tpe",
         "slm_direct_notwin",
     ] = "slm"
     # Mean link bandwidth between the Jetsons, measured before the run; maestro_rules needs it.

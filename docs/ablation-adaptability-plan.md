@@ -249,6 +249,25 @@ choice) chose `large` in 3/3 seeds. MNIST / Fashion-MNIST / FEMNIST results are 
     configuration and needed the second call (median 10.4 s). Qwen3.5 4B takes 3.1 GB of the master
     Jetson's 8 GB, all on the GPU. No new runs.
 
+- **N. Equal-menu search baseline (written 2026-12-19, before any of its data).** Why: the literature
+  arms search only the baseline CNN, while the SLM Agent may also choose the large model, which the
+  component ablation credits with 2.34 points. A reviewer can ask whether the SLM Agent only wins because
+  of its menu. The random-configuration control (part B) has the same menu but no search; this adds a
+  model-guided search with the same menu.
+  - **Arm `direct_tpe`.** The SLM Agent's code, space (model included), int8 exchange and selection;
+    each configuration is chosen by Optuna's multivariate TPE (as `bo_tpe`: the baseline as its one
+    start-up observation, seeded per cell), never repeating a trained configuration; 3 trials, the
+    budget of every literature arm (the SLM Agent may use up to 3).
+  - **Runs.** α = 0.5, MNIST, Fashion-MNIST, FEMNIST × seeds 17, 42, 2026, max 7 experiments, interleaved
+    with a fresh `slm_direct` run per cell (tag `eqmenu-2026-12`), 18 runs.
+  - **Primary.** Gain of `slm_direct` minus gain of `direct_tpe` (same tag), paired over 9 cells;
+    two-sided paired t-test (single comparison, no correction), Wilcoxon, 95% bootstrap CI (10,000
+    resamples, seed 0). A difference is claimed only when p < 0.05; otherwise "not detected".
+  - **Secondary.** Best test accuracy; against the mean of the `slm_direct` runs r1–r3 and eqmenu;
+    configurations trained, data sent and wall-clock (descriptive); the configurations TPE chose.
+  - Any run with an SLM-service fallback is re-run once after a fix. Every cell is reported. Test accuracy
+    is read only after all 18 runs finish.
+
 ---
 
 ## Revision 1 (2026-12-09, superseded): the step-choosing SLM agent

@@ -58,7 +58,7 @@ DIRECT = ("slm_direct",)
 # Plan parts L and M: the SLM Agent with a second model, and without the digital twin's feedback.
 DIRECT_VARIANTS = {"slm_direct_phi": ("slm_direct", PHI_MODEL), "slm_direct_notwin": ("slm_direct_notwin", MODELS["base"])}
 # Decision-maker ablation of the SLM Agent: its configuration space without the SLM (no language model).
-DIRECT_CONTROLS = ("direct_random", "direct_fixed")
+DIRECT_CONTROLS = ("direct_random", "direct_fixed", "direct_tpe")
 POLICIES = (*POLICIES, *LITERATURE, *DIRECT, *DIRECT_CONTROLS)
 ARM_POLICY = {arm: policy for arm, (policy, _model) in DIRECT_VARIANTS.items()}
 ARMS = (*MODELS, *COST_AWARE, *POLICIES, *DIRECT_VARIANTS)

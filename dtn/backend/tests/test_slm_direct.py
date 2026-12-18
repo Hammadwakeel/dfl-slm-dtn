@@ -158,6 +158,28 @@ def test_random_control_draws_from_the_same_space_without_repeats() -> None:
     assert config_policy_decision(goal, state, 600).step == "finish_workflow"  # 2 trials
 
 
+def test_equal_menu_tpe_searches_the_slm_agents_space_with_the_model() -> None:
+    goal = default_goal(**FAIR, decision_policy="direct_tpe")
+    assert run_compression(goal) == {"compression": "int8"}
+    assert GoalRequest(dataset="mnist", decision_policy="direct_tpe").decision_policy == "direct_tpe"
+    state = after_baseline()
+    first = config_policy_decision(goal, state, 600)
+    again = config_policy_decision(goal, after_baseline(), 600)
+    assert first.arguments["search_params"] == again.arguments["search_params"]  # seeded
+    legal = direct_space(goal, state)
+    assert set(first.arguments["search_params"]) == set(legal)  # the model is searched too
+    seen = []
+    for _ in range(3):
+        decision = config_policy_decision(goal, state, 600)
+        assert decision.step == ABLATION_STEP
+        params = decision.arguments["search_params"]
+        assert all(params[k] in legal[k] for k in legal) and params not in seen
+        seen.append(params)
+        state["experiments"].append({"step": ABLATION_STEP, "status": "completed", "validation_accuracy": 0.9,
+                                     "search_params": params})
+    assert config_policy_decision(goal, state, 600).step == "finish_workflow"  # 3 trials
+
+
 def test_ablation_config_may_set_its_own_compression() -> None:
     from app.routers.supervisor import AblationConfig
 

@@ -758,7 +758,7 @@ def fallback_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # and a pruned deployed model would change the compared accuracy for one arm only.
 DECISION_POLICIES = ("slm", "fixed", "random", "rules", "greedy", "maestro_rules", "bo_tpe", "config_random",
                      "topo_ring", "topo_complete", "hyperband", "maestro_llm", "fedprox", "slm_direct",
-                     "direct_random", "direct_fixed", "slm_direct_notwin")
+                     "direct_random", "direct_fixed", "slm_direct_notwin", "direct_tpe")
 # Fixed sequence: the supervisor's own built-in default order (fallback_decision), so the
 # baseline is the system without any decision-making, not an order chosen for this study.
 FIXED_ORDER = ("run_nas", "run_hpo", "learn_topology", "optimize_topology", "optimize_aggregation", "optimize_sync")
@@ -880,13 +880,14 @@ def policy_decision(goal: dict[str, Any], state: dict[str, Any]) -> Decision:
 # Fixed before any of their runs (docs/baselines-plan.md, "Literature baselines").
 # ---------------------------------------------------------------------------------------
 CONFIG_POLICIES = ("maestro_rules", "bo_tpe", "config_random", "topo_ring", "topo_complete", "hyperband", "maestro_llm",
-                   "fedprox", "slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin")
+                   "fedprox", "slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin", "direct_tpe")
 # Every arm gets the same budget: the baseline plus 3 full trainings. A fixed-structure method
 # (FL-MAESTRO rules, the literature topologies) trains its own configuration first, then uses
 # the other 2 trainings to tune the learning rate and batch size over the same HPO grid with
 # TPE, its structure fixed: baselines get the same tuning budget as the searched arms.
 CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring": 3, "topo_complete": 3, "maestro_llm": 3,
-                 "fedprox": 3, "slm_direct": 3, "direct_random": 2, "direct_fixed": 1, "slm_direct_notwin": 3}
+                 "fedprox": 3, "slm_direct": 3, "direct_random": 2, "direct_fixed": 1, "slm_direct_notwin": 3,
+                 "direct_tpe": 3}
 # Decision-maker ablation of the SLM Agent (docs/ablation-adaptability-plan.md, rev 2): the same
 # configuration space, int8 exchange and selection, with the SLM replaced by
 # * direct_random: a seeded uniform draw from the SLM Agent's space, 2 trials (the SLM Agent
@@ -894,7 +895,9 @@ CONFIG_TRIALS = {"maestro_rules": 3, "bo_tpe": 3, "config_random": 3, "topo_ring
 # * direct_fixed: one trial of the SLM Agent's most frequent first choice, without feedback.
 DIRECT_FIXED_CONFIG = {"model": "large", "topology": "mesh", "aggregation": "fedavg", "sync_mode": "semi_sync",
                        "lr_factor": 1.0, "batch_size": 64}
-DIRECT_POLICIES = ("slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin")
+# * direct_tpe (plan part N, equal menu): TPE over the SLM Agent's whole space, large model included,
+#   3 trials as every literature arm.
+DIRECT_POLICIES = ("slm_direct", "direct_random", "direct_fixed", "slm_direct_notwin", "direct_tpe")
 # The SLM Agent and its digital-twin ablation (plan part M: no measured results, no cluster state).
 SLM_DIRECT_POLICIES = ("slm_direct", "slm_direct_notwin")
 # FedProx (Li et al., MLSys 2020): the baseline's topology, aggregation and sync with a proximal
@@ -1045,6 +1048,38 @@ def direct_random_config(goal: dict[str, Any], state: dict[str, Any], trial: int
         if tuple(sorted(params.items())) not in trained:
             return params
     raise ValueError("no untrained configuration left in the SLM Agent's space")
+
+
+def direct_tpe_config(goal: dict[str, Any], state: dict[str, Any], trial: int) -> dict[str, Any]:
+    """TPE (as bo_tpe) over the SLM Agent's whole space, the model included; never a trained configuration.
+
+    Rebuilt from the run's history at every decision, so it is deterministic for (goal, history, trial).
+    """
+    import optuna
+    from optuna.distributions import CategoricalDistribution
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    space = direct_space(goal, state)
+    distributions = {name: CategoricalDistribution(list(values)) for name, values in space.items()}
+    sampler = optuna.samplers.TPESampler(seed=policy_seed(goal, 3000 + trial) % (2**32),
+                                         n_startup_trials=TPE_STARTUP_TRIALS, multivariate=True)
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+    known: dict[tuple, float] = {}
+    for item in direct_history(goal, state):
+        params = item["params"]
+        if any(params.get(name) not in values for name, values in space.items()):
+            continue
+        params = {name: params[name] for name in space}
+        study.add_trial(optuna.trial.create_trial(params=params, distributions=distributions, value=item["accuracy"]))
+        known.setdefault(tuple(params[n] for n in space), item["accuracy"])
+    for _ in range(CONFIG_MAX_DRAWS):
+        proposal = study.ask(distributions)
+        params = dict(proposal.params)
+        key = tuple(params[n] for n in space)
+        if key not in known:
+            return params
+        study.tell(proposal, known[key])
+    raise RuntimeError("no untried configuration found")
 
 
 def direct_space(goal: dict[str, Any], state: dict[str, Any]) -> dict[str, tuple]:
@@ -1223,6 +1258,10 @@ def config_policy_decision(
     elif policy == "direct_fixed":
         params = dict(DIRECT_FIXED_CONFIG)
         why = "Fixed configuration (the SLM Agent's most frequent first choice), no feedback."
+        base = slm_direct.model_architecture(base, str(params["model"]))
+    elif policy == "direct_tpe":
+        params = direct_tpe_config(goal, state, done)
+        why = f"TPE over the SLM Agent's space {done + 1}/{trials}: " + ", ".join(f"{k}={v}" for k, v in params.items()) + "."
         base = slm_direct.model_architecture(base, str(params["model"]))
     elif policy == "direct_random":
         params = direct_random_config(goal, state, done)

@@ -23,11 +23,14 @@ DIRICHLET_ALPHAS = {
     "dirichlet_a09": 0.9,
 }
 # Fixed NPZ datasets with an official (or fixed seeded) train/test split:
-# name -> (archive file, image height/width, channels).
+# name -> (archive file, (image height, image width), channels). UCI HAR stores each
+# 128-step window of its 9 inertial signals as a 128x9 one-channel "image".
 OFFICIAL_NPZ_DATASETS = {
-    "fashion_mnist": ("fashion_mnist.npz", 28, 1),
-    "femnist": ("femnist.npz", 28, 1),
-    "cifar100": ("cifar100.npz", 32, 3),
+    "fashion_mnist": ("fashion_mnist.npz", (28, 28), 1),
+    "femnist": ("femnist.npz", (28, 28), 1),
+    "cifar100": ("cifar100.npz", (32, 32), 3),
+    "uci_har": ("uci_har.npz", (128, 9), 1),
+    "gtsrb": ("gtsrb.npz", (32, 32), 3),
 }
 SPLIT_STRATEGIES = frozenset({"stratified", *DIRICHLET_ALPHAS})
 
@@ -452,7 +455,7 @@ def _load_official_npz(
     dataset_path: Path,
     name: str,
 ) -> tuple[dict[str, Any], np.ndarray, np.ndarray]:
-    """Fashion-MNIST / FEMNIST / CIFAR-100: fixed NPZ arrays with the train/test counts in metadata."""
+    """Fashion-MNIST / FEMNIST / CIFAR-100 / UCI HAR / GTSRB: fixed NPZ arrays with the train/test counts in metadata."""
     filename, size, channels = OFFICIAL_NPZ_DATASETS[name]
     try:
         metadata = json.loads((dataset_path / "metadata.json").read_text(encoding="utf-8"))
@@ -465,7 +468,7 @@ def _load_official_npz(
         raise PreprocessingError(f"Official {name} archive or metadata is invalid") from error
     classes = metadata.get("classes")
     counts = metadata.get("source_split_counts") or {}
-    shape = (size, size) if channels == 1 else (size, size, channels)
+    shape = size if channels == 1 else (*size, channels)
     if (
         metadata.get("dataset_name") != name
         or not isinstance(classes, list)
@@ -531,8 +534,8 @@ def preprocess_image_dataset(
         name = source_split_policy["type"][len("official_"):-len("_npz")]
         validation, images, labels = _load_official_npz(dataset_path, name)
         size = OFFICIAL_NPZ_DATASETS[name][1]
-        if target_size != (size, size):
-            raise PreprocessingError(f"The fixed official {name} dataset uses {size}x{size} images")
+        if tuple(target_size) != size:
+            raise PreprocessingError(f"The fixed official {name} dataset uses {size[0]}x{size[1]} images")
     else:
         validation = validate_images(dataset_path)
         images, labels = resize_images(validation, target_size)

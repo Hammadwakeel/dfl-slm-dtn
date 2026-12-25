@@ -24,11 +24,19 @@ from common.pruning import PASS_THROUGH_LAYERS, PRUNABLE_LAYERS
 
 from app.services import slm_direct
 
-DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist", "cifar100")
-# 32x32 RGB datasets: flip/shift augmentation, extended NAS space and a fixed batch size.
-RGB_DATASETS = ("cifar10", "cifar100")
-# Native image size of each supported dataset (preprocessing must not resize them).
-DATASET_IMAGE_SIZES = {"mnist": 28, "cifar10": 32, "fashion_mnist": 28, "femnist": 28, "cifar100": 32}
+DATASETS = ("mnist", "cifar10", "fashion_mnist", "femnist", "cifar100", "uci_har", "gtsrb")
+# 32x32 RGB datasets: extended NAS space (augmentation is set per dataset below).
+RGB_DATASETS = ("cifar10", "cifar100", "gtsrb")
+# Native (height, width) of each supported dataset (preprocessing must not resize them).
+DATASET_IMAGE_SIZES = {
+    "mnist": (28, 28),
+    "cifar10": (32, 32),
+    "fashion_mnist": (28, 28),
+    "femnist": (28, 28),
+    "cifar100": (32, 32),
+    "uci_har": (128, 9),
+    "gtsrb": (32, 32),
+}
 DATASET_SPLITS = ("stratified", "dirichlet_a01", "dirichlet_a03", "dirichlet_a05", "dirichlet_a07", "dirichlet_a09")
 TOPOLOGIES = ("directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential", "learned")
 AGGREGATIONS = ("fedavg", "uniform", "metropolis", "trimmed_mean")
@@ -297,8 +305,18 @@ def default_goal(**overrides: Any) -> dict[str, Any]:
 
 # Training-input augmentation per dataset: flip/shift is the standard CIFAR-10 recipe
 # (it lowers local over-fitting on small non-IID shards); a flipped digit is another
-# symbol, so MNIST trains on the raw images.
-DEFAULT_AUGMENTATION = {"mnist": "none", "cifar10": "flip_shift", "fashion_mnist": "none", "femnist": "none", "cifar100": "flip_shift"}
+# symbol, so MNIST trains on the raw images. A mirrored traffic sign can be another sign
+# (keep left / keep right) and a shifted sensor window mixes signals, so GTSRB and UCI HAR
+# also train on the raw inputs.
+DEFAULT_AUGMENTATION = {
+    "mnist": "none",
+    "cifar10": "flip_shift",
+    "fashion_mnist": "none",
+    "femnist": "none",
+    "cifar100": "flip_shift",
+    "uci_har": "none",
+    "gtsrb": "none",
+}
 
 
 # NAS v2 scores candidates on the shared validation split, searches a larger space

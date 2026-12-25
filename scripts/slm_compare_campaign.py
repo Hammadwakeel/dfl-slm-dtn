@@ -69,6 +69,8 @@ BUDGETS = {
     "femnist": {"rounds": 15, "local_epochs": 5, "time_budget": 720},
     "cifar10": {"rounds": 20, "local_epochs": 5, "time_budget": 1080},
     "cifar100": {"rounds": 20, "local_epochs": 5, "time_budget": 1080},
+    "uci_har": {"rounds": 10, "local_epochs": 5, "time_budget": 480},
+    "gtsrb": {"rounds": 15, "local_epochs": 5, "time_budget": 720},
 }
 SEEDS = (17, 42, 2026)
 MAX_EXPERIMENTS = 16

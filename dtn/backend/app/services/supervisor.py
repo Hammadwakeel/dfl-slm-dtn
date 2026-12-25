@@ -688,8 +688,8 @@ class Supervisor:
                 "dataset_name": goal["dataset"],
                 "dataset_split": goal["dataset_split"],
                 "target_size": {
-                    "height": DATASET_IMAGE_SIZES[goal["dataset"]],
-                    "width": DATASET_IMAGE_SIZES[goal["dataset"]],
+                    "height": DATASET_IMAGE_SIZES[goal["dataset"]][0],
+                    "width": DATASET_IMAGE_SIZES[goal["dataset"]][1],
                 },
                 "replace_existing": True,
                 "seed": int(goal["seed"]),

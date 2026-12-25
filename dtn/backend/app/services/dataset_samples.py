@@ -35,6 +35,16 @@ SAMPLE_ARCHIVES = {
         "policy": {"type": "official_cifar100_npz"},
         "image_shape": (50_000, 32, 32, 3),
     },
+    "uci_har": {
+        "filename": "uci_har.npz",
+        "policy": {"type": "official_uci_har_npz"},
+        "image_shape": (7_352, 128, 9),
+    },
+    "gtsrb": {
+        "filename": "gtsrb.npz",
+        "policy": {"type": "official_gtsrb_npz"},
+        "image_shape": (39_209, 32, 32, 3),
+    },
 }
 
 

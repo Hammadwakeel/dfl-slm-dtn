@@ -294,17 +294,19 @@ Fig.~\ref{fig:best} shows the best validation accuracy reached so far after each
 \label{fig:ablrounds}
 \end{figure*}
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/twin_decision.png}
+\caption{One SLM decision in the digital twin (Fashion-MNIST, $\alpha=0.5$, seed 42): the configuration before (directed ring, baseline CNN) and after (mesh, large CNN, batch 64); validation accuracy rose from 75.4\% to 90.3\%.}
+\label{fig:decision}
+\end{figure*}
+
 Each deployed configuration was retrained with one component reverted (Figs.~\ref{fig:abl} and~\ref{fig:ablrounds}). The mesh topology contributes most ($+5.60$ points, 95\% CI $[3.96,7.03]$, Holm $p<0.001$; $+7.84$ on FEMNIST) and the large model $+2.34$ points ($[1.29,3.38]$, $p=0.010$); both are lower in 9/9 cells when removed. int8 exchange costs no accuracy ($-0.11$, within the 0.22-point run-to-run noise) but cuts the data to a quarter; the learning-rate and batch choices are within noise. By the final round, reverting the mesh to a ring costs most, followed by the small model, while int8 exchange and hyperparameter tuning stay within run-to-run noise.
 
 \subsection{Does the SLM's decision matter?}
 With the same code and menu but configurations drawn at random, the gain is 3.87 points lower at $\alpha=0.5$ (95\% CI $[2.39,5.49]$, 9/9 cells, Holm $p=0.003$). In an equal-menu control, TPE over the \slm{}'s full space (large model and int8 included, three trials) gains 6.24 points less ($[3.49,9.26]$, $p=0.004$, 9/9 cells) while using one trial more: TPE found the large model in 5/9 cells but the mesh in none, whereas the \slm{} chose large model and mesh in 9/9. With three trials in 864 configurations, a search procedure cannot find what the SLM's prior knowledge selects first, so the advantage is not explained by the menu alone.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/twin_decision.png}
-\caption{One SLM decision in the digital twin (Fashion-MNIST, $\alpha=0.5$, seed 42): the configuration before (directed ring, baseline CNN) and after (mesh, large CNN, batch 64); validation accuracy rose from 75.4\% to 90.3\%.}
-\label{fig:decision}
-\end{figure*}
+
 
 Fig.~\ref{fig:decision} shows one such decision as recorded by the twin. The SLM changed the topology, the model and the batch size together in one trial, raising validation accuracy by 14.9 points; its next trial tested a $3\times$ learning rate, which lowered validation accuracy to 89.7\%, so the twin kept the first configuration and the SLM finished the run.
 

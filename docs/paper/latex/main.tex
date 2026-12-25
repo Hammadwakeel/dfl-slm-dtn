@@ -22,7 +22,7 @@
 
 \begin{frontmatter}
 
-\title{Agentic Decentralized Federated Learning with Recursive Feedback on Device SLM-Orchestrated Digital Twin in Collaborative Physical AI Networks}
+\title{Agentic Decentralized Federated Learning with Recursive Feedback on device SLM-Orchestrated Digital Twin in Collaborative Physical AI Networks}
 
 \author[a]{Hammad Wakeel}
 \affiliation[a]{organization={Department and University},
@@ -144,7 +144,7 @@ Eight Jetson Orin Nano workers and one master Jetson share one Wi-Fi network. Ea
 The model is not fixed in advance: in every trial the SLM decides it from the context it receives (the task, the parameter counts of the candidate models and the measured trials). The candidates are the task's baseline CNN (32,794 parameters on MNIST, 28,810 on Fashion-MNIST and 35,518 on FEMNIST) and a deeper three-block CNN (16--64--64 channels, kernel 5, about 130k parameters) whose structure came from architecture search (the NAS block in Fig.~\ref{fig:arch}) on validation data in earlier runs; this prior knowledge is disclosed. Together with the other settings, the SLM chooses among 2 models $\times$ 6 topologies $\times$ 4 aggregation rules $\times$ 3 sync modes $\times$ 3 learning-rate factors $\times$ 2 batch sizes (864 configurations).
 
 \subsection{Prompt, decision and validation}
-The system prompt states the objective (highest validation accuracy; the cheaper configuration within 0.005), one literature fact (sparse graphs lose accuracy under non-IID data~\cite{koloskova2020unified}; the exponential graph sends 3/7 of the mesh's data but mixes more slowly~\cite{ying2021exponential}) and a strategy (measure the most promising configuration first, then change one setting at a time). The user message lists the task, the parameter counts of both models and every measured trial, labelled with the settings it changed and its accuracy difference to the best so far. The SLM answers in JSON with the fields model, topology, aggregation, sync\_mode, lr\_factor, batch\_size and reason, or with \texttt{finish}.
+The system prompt states the objective (highest validation accuracy; the cheaper configuration within 0.005), two literature facts (sparse graphs lose accuracy under non-IID data~\cite{koloskova2020unified}; the exponential graph sends 3/7 of the mesh's data but mixes more slowly~\cite{ying2021exponential}) and a strategy (measure the most promising configuration first, then change one setting at a time). The user message lists the task, the parameter counts of both models and every measured trial, labelled with the settings it changed and its accuracy difference to the best so far. The SLM answers in JSON with the fields model, topology, aggregation, sync\_mode, lr\_factor, batch\_size and reason, or with \texttt{finish}.
 
 \subsection{Safe execution and early stopping}
 Illegal values are replaced by the baseline's value; a configuration already trained triggers one more question and a second repeat ends the run; if the SLM is unreachable, the baseline configuration is trained and logged as a fallback. The SLM is told to answer \texttt{finish} when another trial is unlikely to raise validation accuracy by at least 0.005, so the run can stop early and save the rest of the budget when the measured results stop improving. Every training after the initial one exchanges int8-quantized weights, which cuts the bytes per round by about $4\times$.
@@ -240,8 +240,8 @@ Method & Accuracy$\uparrow$ & Macro-F1$\uparrow$ & GB$\downarrow$ & Min$\downarr
 Complete graph & 89.57$\pm$0.17 & 83.47$\pm$0.44 & 0.221 & 22.6\\
 FL-MAESTRO LLM & 89.14$\pm$0.21 & 83.00$\pm$0.56 & 0.222 & 27.6\\
 Hyperband & 87.04$\pm$1.63 & 80.63$\pm$2.34 & 0.129 & 28.8\\
-TPE & 83.96$\pm$2.04 & 76.63$\pm$1.74 & 0.087 & 22.9\\
 Random search & 83.74$\pm$1.42 & 76.32$\pm$2.29 & 0.081 & 21.6\\
+TPE & 83.96$\pm$2.04 & 76.63$\pm$1.74 & 0.087 & 22.9\\
 Ring & 83.02$\pm$0.80 & 75.75$\pm$1.03 & 0.070 & 23.1\\
 FL-MAESTRO rules & 82.71$\pm$0.93 & 75.71$\pm$1.48 & 0.063 & 21.9\\
 FedProx & 81.30$\pm$0.26 & 73.82$\pm$0.90 & \textbf{0.040} & 32.3\\

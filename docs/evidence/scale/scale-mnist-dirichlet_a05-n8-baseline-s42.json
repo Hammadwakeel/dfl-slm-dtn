@@ -1,0 +1,106 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a05",
+ "seed": 42,
+ "nodes": 8,
+ "arm": "baseline",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-01408f727fdc4543aaa4fe14dd58cd1a",
+ "shard_sizes": [
+  5358,
+  5175,
+  4020,
+  6423,
+  6814,
+  12489,
+  9631,
+  4091
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.75,
+  "star": 1.75,
+  "bidirectional_ring": 2.0,
+  "exponential": 3.0,
+  "mesh": 7.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.9371561926987831,
+   "validation_std": 0.049256376310612596,
+   "comm_mb": 4.93348,
+   "minutes": 1.1642660780705567,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 13.68,
+     "sum_compute_s": 65.2,
+     "mb": 0.99
+    },
+    {
+     "round": 2,
+     "max_compute_s": 13.87,
+     "sum_compute_s": 63.1,
+     "mb": 0.99
+    },
+    {
+     "round": 3,
+     "max_compute_s": 13.73,
+     "sum_compute_s": 62.9,
+     "mb": 0.99
+    },
+    {
+     "round": 4,
+     "max_compute_s": 13.72,
+     "sum_compute_s": 68.7,
+     "mb": 0.99
+    },
+    {
+     "round": 5,
+     "max_compute_s": 13.83,
+     "sum_compute_s": 65.1,
+     "mb": 0.99
+    }
+   ],
+   "label": "baseline"
+  }
+ ],
+ "decisions": [],
+ "selected": "baseline",
+ "best_validation_accuracy": 0.9371561926987831,
+ "test_accuracy": 0.9392499999999999,
+ "test_std": 0.045066756040345296,
+ "macro_f1": 0.9356324843957453,
+ "deployed_node": "node7",
+ "deployed_test_accuracy": 0.9811,
+ "deployed_macro_f1": 0.9809248855188942,
+ "comm_mb_total": 4.93348,
+ "minutes_total": 1.1642660780705567,
+ "pc_seconds": 350.8,
+ "log": [
+  "20:12:11 mnist dirichlet_a05 seed 42: 8 virtual nodes, shard sizes 4020-12489, arm baseline, budget 5x3, data run-01408f727fdc4543aaa4fe14dd58cd1a",
+  "20:12:11 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "20:13:18   round 1/5: 65s compute, 1.0 MB",
+  "20:14:22   round 2/5: 63s compute, 1.0 MB",
+  "20:15:25   round 3/5: 63s compute, 1.0 MB",
+  "20:16:34   round 4/5: 69s compute, 1.0 MB",
+  "20:17:40   round 5/5: 65s compute, 1.0 MB",
+  "20:17:46 baseline: validation 0.9372, 4.9 MB, 1.2 min",
+  "20:17:53 selected baseline: validation 0.9372, test 0.9392, macro-F1 0.9356"
+ ]
+}

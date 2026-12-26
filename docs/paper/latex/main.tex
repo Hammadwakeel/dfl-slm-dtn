@@ -29,7 +29,7 @@
             country={Country}}
 
 \begin{abstract}
-Decentralized federated learning (DFL) lets edge devices train a shared model by exchanging models with their peers, without a central server and without sharing raw data. A real deployment, however, depends on several coupled choices: the model, the peer topology, the aggregation rule, the synchronization mode and the training hyperparameters. Under non-IID data these choices change accuracy and communication cost strongly, and every trial trains the whole cluster, so only a few trials fit in a budget. This paper proposes the \slm{}, in which a small language model (Qwen3.5 4B, not fine-tuned) running on a Jetson device acts as the decision layer of a digital twin network (DTN) of eight Jetson Orin Nano workers. The twin mirrors the cluster, validates and executes every answer, exchanges int8 models and evaluates every model independently on shared validation and test splits; the SLM reads the measured accuracy, data and time of every trial and answers with a whole configuration, without search or sweeps. On MNIST, Fashion-MNIST and FEMNIST at a Dirichlet concentration of $\alpha=0.5$, and against eight literature baselines at an equal training budget (81 runs on the physical cluster), the \slm{} reaches the highest mean test accuracy of $90.83\pm0.34\%$ and a Macro-F1 score of $85.60\pm0.34\%$, and is first in 9 of 9 (dataset, seed) cells. Its test accuracy is significantly higher than that of every baseline, and its gain over the initial model is significantly larger than that of six of the eight. It sends $0.65\times$ the data and uses $0.78\times$ the wall-clock of the strongest baseline, partly because it stops early when the measured results stop improving. Pre-registered ablations show that the mesh topology and the larger model produce the accuracy, that int8 exchange costs no accuracy, and that the SLM's decisions beat random configurations from the same menu by 3.87 points. These results support small on-device language models as practical controllers of real DFL deployments.
+Decentralized federated learning (DFL) lets edge devices train a shared model by exchanging models with their peers, without a central server and without sharing raw data. A real deployment, however, depends on several coupled choices: the model, the peer topology, the aggregation rule, the synchronization mode and the training hyperparameters. Under non-IID data these choices change accuracy and communication cost strongly, and every trial trains the whole cluster, so only a few trials fit in a budget. This paper proposes the \slm{}, in which a small language model (Qwen3.5 4B, not fine-tuned) running on the master node of a collaborative physical AI network acts as the decision layer of an SLM-orchestrated digital twin network (DTN) of eight Jetson Orin Nano physical AI nodes. An agentic physical AI coordinator on the master node validates and executes every answer and sends recursive feedback to the nodes, which exchange int8 models peer to peer; the digital twin virtualizes the network and evaluates every model independently on shared validation and test splits. The SLM reads the measured accuracy, data and time of every trial and answers with a whole configuration, without search or sweeps. On MNIST, Fashion-MNIST and FEMNIST at a Dirichlet concentration of $\alpha=0.5$, and against eight literature baselines at an equal training budget (81 runs on the physical cluster), the \slm{} reaches the highest mean test accuracy of $90.83\pm0.34\%$ and a Macro-F1 score of $85.60\pm0.34\%$, and is first in 9 of 9 (dataset, seed) cells. Its test accuracy is significantly higher than that of every baseline, and its gain over the initial model is significantly larger than that of six of the eight. It sends $0.65\times$ the data and uses $0.78\times$ the wall-clock of the strongest baseline, partly because it stops early when the measured results stop improving. Pre-registered ablations show that the mesh topology and the larger model produce the accuracy, that int8 exchange costs no accuracy, and that the SLM's decisions beat random configurations from the same menu by 3.87 points. These results support small on-device language models as practical controllers of real DFL deployments.
 \end{abstract}
 
 \begin{keyword}
@@ -46,12 +46,12 @@ Federated learning (FL)~\cite{mcmahan2017fedavg} trains a shared model while the
 
 Choosing these settings is costly on real hardware. Every trial trains the whole cluster for many rounds, so only a few trials fit in a time or energy budget. Bayesian optimization~\cite{bergstra2011tpe}, random search~\cite{bergstra2012random} and Hyperband~\cite{li2018hyperband} need many trials to be effective, and fixed rules ignore the measured behaviour of the cluster. Large language models (LLMs) have recently been proposed as FL controllers~\cite{wu2026flmaestro,jarczewski2026agentic}, but these systems use server-class models, are evaluated in simulators and do not choose the model itself.
 
-Small language models (SLMs) with a few billion parameters now run on embedded GPUs: a 4-bit 4B model fits on a Jetson Orin Nano and answers in seconds. This raises a practical question: \emph{can a small, not fine-tuned language model running on one device of the cluster choose the configuration of a real DFL deployment well enough to beat established search and agent baselines, at lower cost?} Answering it requires a reliable view of the cluster, a safe way to act on it and measurements independent of what workers report. A digital twin network provides this layer.
+Small language models (SLMs) with a few billion parameters now run on embedded GPUs: a 4-bit 4B model fits on a Jetson Orin Nano and answers in seconds. This raises a practical question: \emph{can a small, not fine-tuned language model running on one device of the cluster choose the configuration of a real DFL deployment well enough to beat established search and agent baselines, at lower cost?} Answering it requires a reliable view of the cluster, a safe way to act on it and measurements independent of what the nodes report. An SLM-orchestrated digital twin network provides this layer.
 
-Motivated by these challenges, this paper proposes the \slm{}, an agentic DFL framework in which Qwen3.5 4B runs on the master Jetson as the decision layer of a DTN of eight Jetson Orin Nano workers. The main contributions are as follows:
+Motivated by these challenges, this paper proposes the \slm{}, an agentic DFL framework in which Qwen3.5 4B runs on the master node as the decision layer of a DTN of eight Jetson Orin Nano physical AI nodes. The main contributions are as follows:
 \begin{itemize}
 \item An SLM-orchestrated DFL framework in which a small, not fine-tuned language model on an edge device chooses the whole configuration of a real DFL cluster (model, topology, aggregation, synchronization, learning rate and batch size) from measured evidence, without search or sweeps.
-\item A digital twin that acts as the control and evidence layer: it mirrors every device, admits and executes actions, validates and repairs the SLM's answers, exchanges int8 models and evaluates every model on shared validation and test splits.
+\item An agentic physical AI coordinator and an SLM-orchestrated digital twin that act as the control and evidence layers: the coordinator validates and executes every answer and sends recursive feedback to the physical AI nodes, and the twin virtualizes every node (monitoring, simulation and global validation), repairs illegal answers and evaluates every model on shared validation and test splits.
 \item An equal-budget comparison on real hardware against eight literature baselines, including FL-MAESTRO LLM agents on the same SLM, with the same initial weights, training length and number of trainings.
 \item A pre-registered ablation and adaptability analysis of which choices produce the accuracy, whether the SLM's decisions matter, how the advantage changes with weaker data skew, and the SLM's consistency and overhead.
 \end{itemize}
@@ -68,36 +68,36 @@ Budgeted configuration search is commonly solved by TPE~\cite{bergstra2011tpe}, 
 FL-MAESTRO~\cite{wu2026flmaestro} orchestrates resource-constrained FL with LLM agents for topology, aggregation and resources plus a coordinator; it is evaluated in a simulator with server-side LLMs and does not choose the model. Jarczewski et al.~\cite{jarczewski2026agentic} describe agentic FL as a position paper without experiments. Outside FL, LLMs have been used to propose hyperparameters from a task description and past results~\cite{zhang2023llmhpo}, and AgentHPO~\cite{liu2025agenthpo} runs an LLM agent that suggests and refines hyperparameters over trials; these use large cloud models on single-machine training. KNEXA-FL~\cite{singh2026knexa} federates LLM clients peer to peer, with pairs chosen by a central bandit matchmaker on GPU servers.
 
 \subsection{Research gap}
-None of these works runs a small model on an edge device of a real DFL cluster, compares its choices with search baselines at the same training budget, or tests whether the language model's decisions add value over random choices from the same menu. The \slm{} addresses this gap with a digital twin that turns the SLM's answers into safe, measured actions on physical hardware.
+None of these works runs a small model on an edge device of a real DFL cluster, compares its choices with search baselines at the same training budget, or tests whether the language model's decisions add value over random choices from the same menu. The \slm{} addresses this gap with an agentic physical AI coordinator and an SLM-orchestrated digital twin that turn the SLM's answers into safe, measured actions on physical hardware.
 
 %=====================================================================
 \section{System model and problem formulation}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/architecture.png}
-\caption{Architecture of the \slm{}: the digital twin (PC) monitors and validates, the on-device SLM coordinator chooses the DFL configuration (topology, model, aggregation and hyperparameters), and eight Jetson Orin Nano workers train peer to peer on non-IID data.}
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{Architecture of the \slm{}. The agentic agent based on the SLM (Qwen3.5 4B) chooses the action and the whole configuration from the coordinator DFL choices (topology, NAS, aggregation, HPO, synchronization, rounds and epochs). The agentic physical AI coordinator on the master node takes the decision, validates and executes it, and sends recursive feedback to the eight physical AI nodes of the collaborative physical AI network, which train peer to peer on non-IID data. The SLM-orchestrated digital twin virtualizes the network (monitoring, simulation and global validation). Jetson photo: SparkFun Electronics, CC BY 2.0.}
 \label{fig:arch}
 \end{figure*}
 
 \subsection{Decentralized network and data heterogeneity}
-Consider $N=8$ Jetson Orin Nano workers $\mathcal{V}=\{1,\dots,8\}$ on one shared Wi-Fi network (about 38\,Mbit/s). Workers exchange models directly over a directed graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$; there is no parameter server. Worker $i$ holds a private dataset $\mathcal{D}_i$ drawn by a Dirichlet($\alpha$) label split~\cite{hsu2019dirichlet}, so that
+Consider a collaborative physical AI network of $N=8$ Jetson Orin Nano physical AI nodes $\mathcal{V}=\{1,\dots,8\}$ on one shared Wi-Fi network (about 38\,Mbit/s). The nodes exchange models directly over a directed graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$; there is no parameter server. Node $i$ holds a private dataset $\mathcal{D}_i$ drawn by a Dirichlet($\alpha$) label split~\cite{hsu2019dirichlet}, so that
 \begin{equation}
 P_i(Y)\neq P_j(Y)\quad\text{for } i\neq j .
 \end{equation}
-A master Jetson dispatches training commands and runs the SLM, and a host PC runs the twin backend (Fig.~\ref{fig:arch}). Raw data never leave the workers.
+A master node hosts the agentic physical AI coordinator, which runs the SLM and dispatches training commands, and a host PC runs the SLM-orchestrated digital twin (Fig.~\ref{fig:arch}). Raw data never leave the nodes.
 
 \subsection{DFL configuration}
-A configuration is $c=(m,T,A,s,\eta,b)$: model $m\in\{\text{small},\text{large}\}$, topology $T$ (directed ring, chain, star, bidirectional ring, exponential, mesh), aggregation rule $A$ (FedAvg, uniform, Metropolis, trimmed mean), synchronization mode $s$ (sync, semi-sync, async), learning-rate factor $\eta\in\{0.3,1,3\}$ and batch size $b\in\{32,64\}$. Each worker runs $E$ local epochs and then averages with its in-neighbours:
+A configuration is $c=(m,T,A,s,\eta,b)$: model $m\in\{\text{small},\text{large}\}$, topology $T$ (directed ring, chain, star, bidirectional ring, exponential, mesh), aggregation rule $A$ (FedAvg, uniform, Metropolis, trimmed mean), synchronization mode $s$ (sync, semi-sync, async), learning-rate factor $\eta\in\{0.3,1,3\}$ and batch size $b\in\{32,64\}$. Each node runs $E$ local epochs and then averages with its in-neighbours:
 \begin{align}
 \tilde\theta_j^{(r)}&=\theta_j^{(r)}-\eta\nabla\mathcal{L}_j\big(\theta_j^{(r)};\mathcal{D}_j\big),\\
 \theta_i^{(r+1)}&=\textstyle\sum_{j\in\mathcal{N}_i\cup\{i\}} W_{ij}\,\tilde\theta_j^{(r)},
 \end{align}
-where $\mathcal{N}_i$ are the in-neighbours of worker $i$ in topology $T$ and $W$ is the mixing matrix of rule $A$ on $T$. Training runs $R$ rounds from the same initial weights $\theta_0$. With eight workers the mesh connects every pair of workers, so it is the complete graph (Fig.~\ref{fig:topo}); the \emph{Complete graph} baseline (Section~\ref{sec:baselines}) uses the same graph with the baseline CNN and float32 exchange.
+where $\mathcal{N}_i$ are the in-neighbours of node $i$ in topology $T$ and $W$ is the mixing matrix of rule $A$ on $T$. Training runs $R$ rounds from the same initial weights $\theta_0$. With eight nodes the mesh connects every pair of nodes, so it is the complete graph (Fig.~\ref{fig:topo}); the \emph{Complete graph} baseline (Section~\ref{sec:baselines}) uses the same graph with the baseline CNN and float32 exchange.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/topologies.pdf}
-\caption{Three of the six topologies the \slm{} can choose on eight workers, with the models each worker sends per round. The mesh is the complete graph.}
+\caption{Three of the six topologies the \slm{} can choose on eight physical AI nodes, with the models each node sends per round. The mesh is the complete graph.}
 \label{fig:topo}
 \end{figure}
 
@@ -106,7 +106,7 @@ After $k$ trials the twin holds the history
 \begin{equation}
 H_k=\{(c_j,v_j,d_j,t_j)\}_{j=0}^{k},
 \end{equation}
-with $v_j$ the global validation accuracy (mean over the eight workers' models on one shared validation split), $d_j$ the data sent and $t_j$ the wall-clock. The \slm{} $\pi$ observes $s_k=\mathrm{Twin}(H_k)$, which also lists the data one trial of each (model, topology) pair would send, and returns
+with $v_j$ the global validation accuracy (mean over the eight nodes' models on one shared validation split), $d_j$ the data sent and $t_j$ the wall-clock. The \slm{} $\pi$ observes $s_k=\mathrm{Twin}(H_k)$, which also lists the data one trial of each (model, topology) pair would send, and returns
 \begin{equation}
 a_k=\pi(s_k)\in\mathcal{C}\cup\{\textsc{finish}\}.
 \end{equation}
@@ -117,7 +117,7 @@ With int8 exchange each parameter costs one byte, so a trial sends approximately
 \begin{equation}
 d(c)=R\sum_{i\in\mathcal{V}}|\mathcal{N}_i^{+}(T)|\,P(m)\ \text{bytes},
 \end{equation}
-where $|\mathcal{N}_i^{+}(T)|$ is worker $i$'s out-degree and $P(m)$ the parameter count (e.g.\ 28,810 for the Fashion-MNIST baseline and 129,770 for the large model). The mesh has out-degree 7 and the directed ring 1, so the mesh sends $7\times$ the data of the ring per round; float32 exchange sends $4\times$ more.
+where $|\mathcal{N}_i^{+}(T)|$ is node $i$'s out-degree and $P(m)$ the parameter count (e.g.\ 28,810 for the Fashion-MNIST baseline and 129,770 for the large model). The mesh has out-degree 7 and the directed ring 1, so the mesh sends $7\times$ the data of the ring per round; float32 exchange sends $4\times$ more.
 
 \subsection{Objective and selection}
 The system seeks the configuration with the highest validation accuracy within $K=3$ trials after a common initial training, at low data and wall-clock:
@@ -131,14 +131,14 @@ Only $c^\star$ is evaluated on the held-out test set; the test set is never used
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/dataflow.png}
-\caption{Overview and data flow of the \slm{}: (1) operator goal; (2) the twin sends the state and the allowed actions to the SLM on the master Jetson; (3) the SLM answers with a configuration and a reason; (4--5) the coordinator dispatches the shards, the initial model and the configuration; (6) workers train and average with their neighbours each round; (7) every worker model is evaluated globally; (8) the accuracy drives the next decision, and the best model is finally installed on all workers.}
+\caption{Overview and data flow of the \slm{}: (1) operator goal; (2) the SLM-orchestrated digital twin sends the state and the allowed actions to the agentic agent based on the SLM on the master node; (3) the SLM answers with an action and a reason; (4--5) the agentic physical AI coordinator sends recursive feedback (shards, initial model and configuration) to the physical AI nodes; (6) the nodes train and average with their neighbours each round; (7) every node model is virtualized and evaluated globally in the twin; (8) the accuracy drives the next decision, and the best model is finally installed on all nodes. Jetson photo: SparkFun Electronics, CC BY 2.0.}
 \label{fig:flow}
 \end{figure*}
 
 The framework follows a repeated observe, decide, validate, train and evaluate cycle. Fig.~\ref{fig:flow} presents the main stages and Algorithm~\ref{alg:run} the complete procedure of one run.
 
-\subsection{Physical testbed and digital twin}
-Eight Jetson Orin Nano workers and one master Jetson share one Wi-Fi network. Each worker runs a training service that trains locally, sends its model to its out-neighbours and averages what it receives. The master serves Qwen3.5 4B (Q4\_K\_M, 4,096-token context) through Ollama. The twin backend on the host PC keeps a live mirror of every device (online state, CPU, GPU, memory and temperature), admits a trial only when all workers are ready, cleans worker memory between experiments, records every action and result, and evaluates every worker model on the global validation and test splits itself rather than trusting worker-reported accuracy.
+\subsection{Collaborative physical AI network and digital twin}
+Eight Jetson Orin Nano physical AI nodes and one master node share one Wi-Fi network. Each node runs a training service that trains locally, sends its model to its out-neighbours and averages what it receives. The master node hosts the agentic physical AI coordinator: it serves Qwen3.5 4B (Q4\_K\_M, 4,096-token context) through Ollama, checks every answer against the action schema, executes it and sends recursive feedback to the nodes. The SLM-orchestrated digital twin on the host PC virtualizes the network: it keeps a live mirror of every node (online state, CPU, GPU, memory and temperature), admits a trial only when all nodes are ready, cleans node memory between experiments, records every action and result, and evaluates every node's model on the global validation and test splits itself rather than trusting node-reported accuracy.
 
 \subsection{Model choice and configuration space}
 The model is not fixed in advance: in every trial the SLM decides it from the context it receives (the task, the parameter counts of the candidate models and the measured trials). The candidates are the task's baseline CNN (32,794 parameters on MNIST, 28,810 on Fashion-MNIST and 35,518 on FEMNIST) and a deeper three-block CNN (16--64--64 channels, kernel 5, about 130k parameters) whose structure came from architecture search (the NAS block in Fig.~\ref{fig:arch}) on validation data in earlier runs; this prior knowledge is disclosed. Together with the other settings, the SLM chooses among 2 models $\times$ 6 topologies $\times$ 4 aggregation rules $\times$ 3 sync modes $\times$ 3 learning-rate factors $\times$ 2 batch sizes (864 configurations).
@@ -153,9 +153,9 @@ Illegal values are replaced by the baseline's value; a configuration already tra
 \caption{One run of the \slm{}}
 \label{alg:run}
 \begin{algorithmic}[1]
-\Require workers $\mathcal{V}$, initial weights $\theta_0$, budget $K=3$
+\Require physical AI nodes $\mathcal{V}$, initial weights $\theta_0$, budget $K=3$
 \Ensure deployed configuration $c^\star$
-\State Install $\theta_0$ on all workers; train the baseline $c_0$ (directed ring, FedAvg, semi-sync, float32)
+\State Install $\theta_0$ on all nodes; train the baseline $c_0$ (directed ring, FedAvg, semi-sync, float32)
 \State Evaluate $v_0$ on the global validation split; record $d_0,t_0$; $H\gets\{(c_0,v_0,d_0,t_0)\}$
 \For{$k=1$ to $K$}
   \State $a_k\gets\pi(\mathrm{Twin}(H))$ \Comment{on-device SLM}
@@ -164,14 +164,14 @@ Illegal values are replaced by the baseline's value; a configuration already tra
   \State Train $a_k$ peer to peer for $R\times E$ with int8 exchange
   \State Evaluate $v_k$; $H\gets H\cup\{(a_k,v_k,d_k,t_k)\}$
 \EndFor
-\State Deploy $c^\star=\arg\max_{c_j\in H} v_j$ on all workers; evaluate once on the test set
+\State Deploy $c^\star=\arg\max_{c_j\in H} v_j$ on all nodes; evaluate once on the test set
 \end{algorithmic}
 \end{algorithm}
 
 %=====================================================================
 \section{Experimental setup}
 \subsection{Datasets and data split}
-MNIST~\cite{lecun1998mnist}, Fashion-MNIST~\cite{xiao2017fashion} and FEMNIST (62 classes)~\cite{caldas2018leaf} are split over the eight workers with Dirichlet $\alpha=0.5$ (main setting) and $\alpha=0.7$ (weak non-IID), seeds 17, 42 and 2026. All three datasets, FEMNIST included, use the same Dirichlet label split, so the degree of skew is controlled identically across tasks; this differs from LEAF's natural per-writer partition of FEMNIST. At $\alpha=0.5$, workers hold 4,681--10,324 MNIST images and at least 100 images of only 7--9 of the 10 classes (Fig.~\ref{fig:split}). A \emph{cell} is one (dataset, seed) pair, so each comparison is paired over 9 cells. Table~\ref{tab:config} summarizes the configuration.
+MNIST~\cite{lecun1998mnist}, Fashion-MNIST~\cite{xiao2017fashion} and FEMNIST (62 classes)~\cite{caldas2018leaf} are split over the eight physical AI nodes with Dirichlet $\alpha=0.5$ (main setting) and $\alpha=0.7$ (weak non-IID), seeds 17, 42 and 2026. All three datasets, FEMNIST included, use the same Dirichlet label split, so the degree of skew is controlled identically across tasks; this differs from LEAF's natural per-writer partition of FEMNIST. At $\alpha=0.5$, nodes hold 4,681--10,324 MNIST images and at least 100 images of only 7--9 of the 10 classes (Fig.~\ref{fig:split}). A \emph{cell} is one (dataset, seed) pair, so each comparison is paired over 9 cells. Table~\ref{tab:config} summarizes the configuration.
 
 \begin{figure}[t]
 \centering
@@ -183,7 +183,7 @@ MNIST~\cite{lecun1998mnist}, Fashion-MNIST~\cite{xiao2017fashion} and FEMNIST (6
 \includegraphics[width=\linewidth]{figures/split_fashion_a05.png}
 \caption{Fashion-MNIST}
 \end{subfigure}
-\caption{Training images per class and worker at Dirichlet $\alpha=0.5$ (seed 42). Each worker holds most of its data in a few classes.}
+\caption{Training images per class and physical AI node at Dirichlet $\alpha=0.5$ (seed 42). Each node holds most of its data in a few classes.}
 \label{fig:split}
 \end{figure}
 
@@ -196,7 +196,7 @@ MNIST~\cite{lecun1998mnist}, Fashion-MNIST~\cite{xiao2017fashion} and FEMNIST (6
 \toprule
 Item & Setting\\
 \midrule
-Workers & 8 Jetson Orin Nano + 1 master\\
+Physical AI nodes & 8 Jetson Orin Nano + 1 master node\\
 Network & shared Wi-Fi ($\approx$38\,Mbit/s)\\
 Datasets & MNIST, Fashion-MNIST, FEMNIST\\
 Data split & Dirichlet $\alpha=0.5$ (main), $\alpha=0.7$\\
@@ -267,7 +267,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:acc} summarize 81 runs. The \slm{} achiev
 \label{fig:cost}
 \end{figure}
 
-The \slm{} sends 0.145\,GB per run, $0.65\times$ the complete graph and FL-MAESTRO LLM agents (lower in 9/9 cells, $p<0.01$), and needs 17.7\,min, the shortest of all methods ($0.78\times$ and $0.64\times$ their wall-clock); its peer waiting is $0.55\times$ that of the complete graph (18.9 vs.\ 34.2 worker-min). Ring, FedProx, FL-MAESTRO rules, TPE and random search send less because they keep sparse graphs, but lose 6.9--9.5 points of accuracy; no method is both more accurate and cheaper (Fig.~\ref{fig:cost}).
+The \slm{} sends 0.145\,GB per run, $0.65\times$ the complete graph and FL-MAESTRO LLM agents (lower in 9/9 cells, $p<0.01$), and needs 17.7\,min, the shortest of all methods ($0.78\times$ and $0.64\times$ their wall-clock); its peer waiting is $0.55\times$ that of the complete graph (18.9 vs.\ 34.2 node-min). Ring, FedProx, FL-MAESTRO rules, TPE and random search send less because they keep sparse graphs, but lose 6.9--9.5 points of accuracy; no method is both more accurate and cheaper (Fig.~\ref{fig:cost}).
 
 \subsection{Learning convergence across trials}
 \begin{figure}[t]
@@ -297,7 +297,7 @@ Fig.~\ref{fig:best} shows the best validation accuracy reached so far after each
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.78\textwidth]{figures/twin_decision.png}
-\caption{One SLM decision in the digital twin (Fashion-MNIST, $\alpha=0.5$, seed 42): the configuration before (directed ring, baseline CNN) and after (mesh, large CNN, batch 64); validation accuracy rose from 75.4\% to 90.3\%.}
+\caption{One SLM decision in the SLM-orchestrated digital twin (Fashion-MNIST, $\alpha=0.5$, seed 42): the configuration before (directed ring, baseline CNN) and after (mesh, large CNN, batch 64); validation accuracy rose from 75.4\% to 90.3\%.}
 \label{fig:decision}
 \end{figure*}
 
@@ -308,7 +308,7 @@ With the same code and menu but configurations drawn at random, the gain is 3.87
 
 
 
-Fig.~\ref{fig:decision} shows one such decision as recorded by the twin. The SLM changed the topology, the model and the batch size together in one trial, raising validation accuracy by 14.9 points; its next trial tested a $3\times$ learning rate, which lowered validation accuracy to 89.7\%, so the twin kept the first configuration and the SLM finished the run.
+Fig.~\ref{fig:decision} shows one such decision as recorded by the SLM-orchestrated digital twin. The SLM changed the topology, the model and the batch size together in one trial, raising validation accuracy by 14.9 points; its next trial tested a $3\times$ learning rate, which lowered validation accuracy to 89.7\%, so the twin kept the first configuration and the SLM finished the run.
 
 \subsection{Adaptability to weaker data skew}
 \begin{table}[t]
@@ -329,21 +329,21 @@ Random configuration & \textbf{+3.87} (0.003) & \textbf{+4.37} (0.026)\\
 
 Table~\ref{tab:alpha} compares the gain at $\alpha=0.5$ and at the weaker skew $\alpha=0.7$. The \slm{}'s gain stays significantly larger than that of the complete graph and of random configurations at $\alpha=0.7$, while the difference to FL-MAESTRO is not significant (+0.68), so we report the two as comparable on gain under weak skew.
 
-\subsection{Consistency, choice of SLM, twin feedback and overhead}
+\subsection{Consistency, choice of SLM, recursive feedback and overhead}
 \emph{Consistency.} Run three times per cell, the \slm{} chose the same topology, synchronization and model size in 9/9 cells (aggregation 8/9); learning rate and batch size varied. The within-cell std of test accuracy was 0.18 points, far below the 1--10-point differences between methods.
 
 \emph{A second SLM.} With Phi-4-mini 3.8B and the same prompt and code, the gain is 6.28 points lower ($[-7.73,-4.90]$, 0/9 cells ahead, Holm $p<0.001$): every Phi-4-mini decision first repeated a trained configuration. The method needs an SLM that follows the measured history; it does not transfer to any small model.
 
-\emph{Twin feedback.} With the measured results removed from the prompt, the accuracy effect is not detected ($+0.76$ points of gain, $[-0.09,1.75]$, $p=0.167$), but with feedback the agent stopped after two trials in 9/9 cells instead of using all three, saving 3.9\,min per run ($-18\%$, exploratory). The first choice therefore comes mainly from the SLM's prior knowledge; the twin's measurements let it stop early.
+\emph{Recursive feedback.} With the twin's measured results removed from the prompt, the accuracy effect is not detected ($+0.76$ points of gain, $[-0.09,1.75]$, $p=0.167$), but with feedback the agent stopped after two trials in 9/9 cells instead of using all three, saving 3.9\,min per run ($-18\%$, exploratory). The first choice therefore comes mainly from the SLM's prior knowledge; the twin's measurements let it stop early.
 
 \emph{Overhead.} The median SLM latency is 9.4\,s per decision (p95 17.8\,s), 1.10 calls per decision and 29.7\,s per run, i.e.\ 3.0\% of the run's wall-clock. Qwen3.5 4B occupies 3.1\,GB of the master's 8\,GB, all on the GPU.
 
 \subsection{Discussion and limitations}
-The study uses one cluster of eight workers on one Wi-Fi network, three image datasets and 9 cells per comparison, so effects of about one point or less can go undetected. The large-model option and the topology fact in the prompt are prior knowledge from earlier runs and the literature; the literature baselines keep the baseline CNN, so the main comparison is between methods as designed, and the equal-menu controls (random configuration, TPE on the same menu) address this asymmetry. The \slm{} exchanges int8 and the baselines float32; the ablation shows int8 does not change accuracy. Decoding uses temperature 0.1 without a fixed seed. Energy was not measured. Orchestration is centralized on a host PC; only the SLM runs on the master Jetson, while training and model exchange are peer to peer.
+The study uses one collaborative physical AI network of eight nodes on one Wi-Fi network, three image datasets and 9 cells per comparison, so effects of about one point or less can go undetected. The large-model option and the topology fact in the prompt are prior knowledge from earlier runs and the literature; the literature baselines keep the baseline CNN, so the main comparison is between methods as designed, and the equal-menu controls (random configuration, TPE on the same menu) address this asymmetry. The \slm{} exchanges int8 and the baselines float32; the ablation shows int8 does not change accuracy. Decoding uses temperature 0.1 without a fixed seed. Energy was not measured. Orchestration is centralized: the digital twin runs on a host PC and the agentic physical AI coordinator with the SLM on the master node, while training and model exchange are peer to peer.
 
 %=====================================================================
 \section{Conclusion}
-This paper presented the \slm{}, an agentic DFL framework in which a small, not fine-tuned language model on a Jetson chooses the whole configuration of a real eight-Jetson DFL cluster through a digital twin network. Unlike search-based tuning or server-side LLM agents, it reads the measured accuracy, data and time of every trial from the twin and answers with a complete configuration, without sweeps. On MNIST, Fashion-MNIST and FEMNIST at $\alpha=0.5$ it achieved a test accuracy of $90.83\pm0.34\%$ and a Macro-F1 of $85.60\pm0.34\%$, the highest of nine methods at an equal training budget and first in 9 of 9 cells, while sending $0.65\times$ the data and using $0.78\times$ the time of the strongest baseline. Ablations showed that the mesh and large-model choices produce the accuracy, that int8 exchange is free, and that the SLM's decisions clearly beat random and TPE choices from the same menu. Future work will let the SLM generate the model architecture itself instead of choosing between candidates, test unseen datasets and larger models, measure energy, decentralize the decision making to every worker and fine-tune the SLM on measured outcomes.
+This paper presented the \slm{}, an agentic DFL framework in which a small, not fine-tuned language model on the master node of a collaborative physical AI network chooses the whole configuration of eight Jetson physical AI nodes through an agentic physical AI coordinator and an SLM-orchestrated digital twin network. Unlike search-based tuning or server-side LLM agents, it reads the measured accuracy, data and time of every trial from the twin and answers with a complete configuration, without sweeps. On MNIST, Fashion-MNIST and FEMNIST at $\alpha=0.5$ it achieved a test accuracy of $90.83\pm0.34\%$ and a Macro-F1 of $85.60\pm0.34\%$, the highest of nine methods at an equal training budget and first in 9 of 9 cells, while sending $0.65\times$ the data and using $0.78\times$ the time of the strongest baseline. Ablations showed that the mesh and large-model choices produce the accuracy, that int8 exchange is free, and that the SLM's decisions clearly beat random and TPE choices from the same menu. Future work will let the SLM generate the model architecture itself instead of choosing between candidates, test unseen datasets and larger models, measure energy, decentralize the decision making to every physical AI node and fine-tune the SLM on measured outcomes.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

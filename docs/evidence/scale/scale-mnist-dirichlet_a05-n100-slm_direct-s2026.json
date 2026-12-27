@@ -1,0 +1,286 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a05",
+ "seed": 2026,
+ "nodes": 100,
+ "arm": "slm_direct",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-d2842d4bc6744e99bb69409ae53d68bf",
+ "shard_sizes": [
+  1112,
+  511,
+  597,
+  987,
+  327,
+  378,
+  254,
+  744,
+  303,
+  977,
+  589,
+  544,
+  348,
+  76,
+  150,
+  351,
+  477,
+  835,
+  599,
+  358,
+  649,
+  971,
+  428,
+  368,
+  351,
+  408,
+  526,
+  523,
+  302,
+  708,
+  579,
+  656,
+  524,
+  585,
+  804,
+  489,
+  531,
+  367,
+  426,
+  343,
+  537,
+  450,
+  665,
+  758,
+  1273,
+  430,
+  550,
+  614,
+  1480,
+  695,
+  326,
+  994,
+  908,
+  268,
+  738,
+  326,
+  215,
+  582,
+  842,
+  484,
+  498,
+  301,
+  288,
+  544,
+  533,
+  345,
+  290,
+  565,
+  184,
+  104,
+  856,
+  331,
+  561,
+  289,
+  450,
+  638,
+  363,
+  670,
+  727,
+  588,
+  1331,
+  332,
+  458,
+  283,
+  477,
+  656,
+  506,
+  276,
+  410,
+  207,
+  733,
+  558,
+  453,
+  555,
+  425,
+  690,
+  970,
+  611,
+  346,
+  409
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.5334839139856642,
+   "validation_std": 0.16194093961913578,
+   "comm_mb": 61.6685,
+   "minutes": 0.5214721907800131,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.37,
+     "sum_compute_s": 146.1,
+     "mb": 12.33
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.17,
+     "sum_compute_s": 154.7,
+     "mb": 12.33
+    },
+    {
+     "round": 3,
+     "max_compute_s": 3.92,
+     "sum_compute_s": 155.5,
+     "mb": 12.33
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.42,
+     "sum_compute_s": 147.1,
+     "mb": 12.33
+    },
+    {
+     "round": 5,
+     "max_compute_s": 3.48,
+     "sum_compute_s": 155.9,
+     "mb": 12.33
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "int8",
+   "accuracy": 0.4172378729788297,
+   "validation_std": 8.975222954472686e-05,
+   "comm_mb": 2108.2545,
+   "minutes": 7.629630527338552,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 3.93,
+     "sum_compute_s": 137.2,
+     "mb": 421.65
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.29,
+     "sum_compute_s": 138.2,
+     "mb": 421.65
+    },
+    {
+     "round": 3,
+     "max_compute_s": 3.51,
+     "sum_compute_s": 148.4,
+     "mb": 421.65
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.3,
+     "sum_compute_s": 139.9,
+     "mb": 421.65
+    },
+    {
+     "round": 5,
+     "max_compute_s": 3.41,
+     "sum_compute_s": 149.0,
+     "mb": 421.65
+    }
+   ],
+   "label": "trial 1"
+  }
+ ],
+ "decisions": [
+  {
+   "finish": false,
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "SLM Agent: Testing the mesh topology with a larger batch size to see if it can improve accuracy over the baseline while keeping data transfer relatively low compared to other dense graphs.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 11.8
+  },
+  {
+   "finish": true,
+   "params": null,
+   "why": "SLM Agent: finish. The baseline configuration achieved the highest validation accuracy of 0.5335, and all tested variations resulted in lower accuracy or were within the noise margin without offering a clear improvement.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 11.0
+  }
+ ],
+ "selected": "baseline",
+ "best_validation_accuracy": 0.5334839139856642,
+ "test_accuracy": 0.540933,
+ "test_std": 0.16333795030855505,
+ "macro_f1": 0.48138474069277676,
+ "deployed_node": "node11",
+ "deployed_test_accuracy": 0.8776,
+ "deployed_macro_f1": 0.8732642686314829,
+ "comm_mb_total": 2169.9230000000002,
+ "minutes_total": 8.151102718118565,
+ "pc_seconds": 1745.6,
+ "log": [
+  "14:25:32 mnist dirichlet_a05 seed 2026: 100 virtual nodes, shard sizes 76-1480, arm slm_direct, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "14:25:32 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "14:28:05   round 1/5: 146s compute, 12.3 MB",
+  "14:30:47   round 2/5: 155s compute, 12.3 MB",
+  "14:33:30   round 3/5: 156s compute, 12.3 MB",
+  "14:36:03   round 4/5: 147s compute, 12.3 MB",
+  "14:38:46   round 5/5: 156s compute, 12.3 MB",
+  "14:39:29 baseline: validation 0.5335, 61.7 MB, 0.5 min",
+  "14:39:41 decision 1: SLM Agent: Testing the mesh topology with a larger batch size to see if it can improve accuracy over the baseline while keeping data transfer relatively low compared to other dense graphs.",
+  "14:39:41 trial 1: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (int8)",
+  "14:42:08   round 1/5: 137s compute, 421.7 MB",
+  "14:44:36   round 2/5: 138s compute, 421.7 MB",
+  "14:47:15   round 3/5: 148s compute, 421.7 MB",
+  "14:49:46   round 4/5: 140s compute, 421.7 MB",
+  "14:52:24   round 5/5: 149s compute, 421.7 MB",
+  "14:53:07 trial 1: validation 0.4172, 2108.3 MB, 7.6 min",
+  "14:53:18 decision 2: SLM Agent: finish. The baseline configuration achieved the highest validation accuracy of 0.5335, and all tested variations resulted in lower accuracy or were within the noise margin without offering a clear improvement.",
+  "14:54:29 selected baseline: validation 0.5335, test 0.5409, macro-F1 0.4814"
+ ]
+}

@@ -435,6 +435,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+# Reported node counts: 8 (simulator check against the testbed), 20 and 100 virtual nodes.
+# Set SCALE_ANY_NODES=1 to run any other count.
+CAMPAIGN_NODES = (8, 20, 100)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dataset", default="mnist", choices=sorted(BUDGETS))
@@ -450,6 +455,9 @@ def main() -> None:
     target = out / f"scale-{args.dataset}-{args.split}-n{args.nodes}-{args.arm}-s{args.seed}.json"
     if target.exists():
         print(f"exists, skipped: {target.name}")
+        return
+    if args.nodes not in CAMPAIGN_NODES and os.environ.get("SCALE_ANY_NODES") != "1":
+        print(f"not in the campaign node counts {CAMPAIGN_NODES}, skipped: {target.name}")
         return
     result = run(args)
     target.write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")

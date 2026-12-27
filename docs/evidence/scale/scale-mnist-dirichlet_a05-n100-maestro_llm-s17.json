@@ -1,0 +1,424 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a05",
+ "seed": 17,
+ "nodes": 100,
+ "arm": "maestro_llm",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-d2842d4bc6744e99bb69409ae53d68bf",
+ "shard_sizes": [
+  302,
+  398,
+  814,
+  1447,
+  360,
+  478,
+  839,
+  450,
+  307,
+  203,
+  711,
+  216,
+  863,
+  322,
+  313,
+  712,
+  402,
+  291,
+  442,
+  410,
+  335,
+  322,
+  985,
+  569,
+  425,
+  600,
+  292,
+  622,
+  355,
+  712,
+  128,
+  549,
+  460,
+  388,
+  880,
+  274,
+  554,
+  737,
+  620,
+  605,
+  635,
+  423,
+  764,
+  589,
+  562,
+  747,
+  489,
+  612,
+  622,
+  762,
+  349,
+  1014,
+  648,
+  546,
+  835,
+  529,
+  147,
+  311,
+  651,
+  348,
+  520,
+  570,
+  285,
+  549,
+  710,
+  832,
+  478,
+  648,
+  298,
+  337,
+  378,
+  1118,
+  948,
+  325,
+  452,
+  314,
+  682,
+  410,
+  205,
+  327,
+  399,
+  264,
+  677,
+  401,
+  280,
+  581,
+  1056,
+  487,
+  574,
+  249,
+  834,
+  360,
+  1006,
+  820,
+  684,
+  427,
+  607,
+  512,
+  214,
+  908
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.5566177696282714,
+   "validation_std": 0.1412071155110466,
+   "comm_mb": 61.6685,
+   "minutes": 0.4759253857828744,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 3.48,
+     "sum_compute_s": 147.2,
+     "mb": 12.33
+    },
+    {
+     "round": 2,
+     "max_compute_s": 3.74,
+     "sum_compute_s": 153.5,
+     "mb": 12.33
+    },
+    {
+     "round": 3,
+     "max_compute_s": 2.5,
+     "sum_compute_s": 145.9,
+     "mb": 12.33
+    },
+    {
+     "round": 4,
+     "max_compute_s": 3.47,
+     "sum_compute_s": 153.4,
+     "mb": 12.33
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.42,
+     "sum_compute_s": 146.6,
+     "mb": 12.33
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "star",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.4842473745624271,
+   "validation_std": 0.10219079446727844,
+   "comm_mb": 122.10363,
+   "minutes": 0.7694112970591023,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 7.91,
+     "sum_compute_s": 154.0,
+     "mb": 24.42
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.58,
+     "sum_compute_s": 147.4,
+     "mb": 24.42
+    },
+    {
+     "round": 3,
+     "max_compute_s": 3.72,
+     "sum_compute_s": 156.4,
+     "mb": 24.42
+    },
+    {
+     "round": 4,
+     "max_compute_s": 3.8,
+     "sum_compute_s": 155.5,
+     "mb": 24.42
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.55,
+     "sum_compute_s": 148.3,
+     "mb": 24.42
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "none",
+   "accuracy": 0.28615269211535255,
+   "validation_std": 0.10659144777283482,
+   "comm_mb": 123.337,
+   "minutes": 0.6780444715747743,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 3.49,
+     "sum_compute_s": 138.6,
+     "mb": 24.67
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.16,
+     "sum_compute_s": 139.3,
+     "mb": 24.67
+    },
+    {
+     "round": 3,
+     "max_compute_s": 2.12,
+     "sum_compute_s": 139.4,
+     "mb": 24.67
+    },
+    {
+     "round": 4,
+     "max_compute_s": 3.66,
+     "sum_compute_s": 148.5,
+     "mb": 24.67
+    },
+    {
+     "round": 5,
+     "max_compute_s": 3.37,
+     "sum_compute_s": 148.9,
+     "mb": 24.67
+    }
+   ],
+   "label": "trial 2"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.5566177696282714,
+   "validation_std": 0.1412071155110466,
+   "comm_mb": 61.6685,
+   "minutes": 0.5138047257764953,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.99,
+     "sum_compute_s": 165.2,
+     "mb": 12.33
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.81,
+     "sum_compute_s": 156.8,
+     "mb": 12.33
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.65,
+     "sum_compute_s": 167.9,
+     "mb": 12.33
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.69,
+     "sum_compute_s": 156.5,
+     "mb": 12.33
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.75,
+     "sum_compute_s": 159.9,
+     "mb": 12.33
+    }
+   ],
+   "label": "trial 3"
+  }
+ ],
+ "decisions": [
+  {
+   "params": {
+    "topology": "star",
+    "aggregation": "fedavg",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "Agents unavailable (SLM call failed: HTTP Error 503: SERVICE UNAVAILABLE): safe default.",
+   "repairs": [
+    "all"
+   ],
+   "latency_s": 295.0
+  },
+  {
+   "params": {
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): ",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [
+    "topology: None -> 'bidirectional_ring'",
+    "aggregation: None -> 'fedavg'",
+    "sync_mode: None -> 'semi_sync'",
+    "lr_factor: None -> 1.0",
+    "batch_size: None -> 64"
+   ],
+   "debate_rounds": 1,
+   "latency_s": 105.8
+  },
+  {
+   "params": {
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'directed_ring' with high confidence (0.95) and a positive expected accuracy delta (+0.012), which aligns with the baseline performance of 0.5566 that outperformed other topologies. The AggregationAgent supports 'fedavg' as it is the only scheme proven to yield positive results in this specific non-IID Dirichlet(\u03b1=0.5) setting, despite Trial 1's lower score being attributed to topology/sync mismatches rather than the aggregation method itself. Regarding resources, the ResourceAgent proposes aggressive changes (async mode, lr_factor=3.0, batch_size=64), but these co",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 96.4
+  }
+ ],
+ "selected": "baseline",
+ "best_validation_accuracy": 0.5566177696282714,
+ "test_accuracy": 0.5652349999999999,
+ "test_std": 0.14370732157757307,
+ "macro_f1": 0.5133520049300933,
+ "deployed_node": "node40",
+ "deployed_test_accuracy": 0.8517,
+ "deployed_macro_f1": 0.810720311072445,
+ "comm_mb_total": 368.77763,
+ "minutes_total": 2.4371858801932462,
+ "pc_seconds": 3934.9,
+ "log": [
+  "09:06:25 mnist dirichlet_a05 seed 17: 100 virtual nodes, shard sizes 128-1447, arm maestro_llm, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "09:06:25 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "09:09:00   round 1/5: 147s compute, 12.3 MB",
+  "09:11:41   round 2/5: 153s compute, 12.3 MB",
+  "09:14:13   round 3/5: 146s compute, 12.3 MB",
+  "09:16:54   round 4/5: 153s compute, 12.3 MB",
+  "09:19:27   round 5/5: 147s compute, 12.3 MB",
+  "09:20:09 baseline: validation 0.5566, 61.7 MB, 0.5 min",
+  "09:25:04 decision 1: Agents unavailable (SLM call failed: HTTP Error 503: SERVICE UNAVAILABLE): safe default.",
+  "09:25:04 trial 1: {\"model\": \"small\", \"topology\": \"star\", \"aggregation\": \"fedavg\", \"sync_mode\": \"sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "09:27:47   round 1/5: 154s compute, 24.4 MB",
+  "09:30:21   round 2/5: 147s compute, 24.4 MB",
+  "09:33:05   round 3/5: 156s compute, 24.4 MB",
+  "09:35:48   round 4/5: 156s compute, 24.4 MB",
+  "09:38:23   round 5/5: 148s compute, 24.4 MB",
+  "09:39:05 trial 1: validation 0.4842, 122.1 MB, 0.8 min",
+  "09:40:51 decision 2: FL-MAESTRO agents (4 calls, 1 debate round(s)): ",
+  "09:40:51 trial 2: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (none)",
+  "09:43:17   round 1/5: 139s compute, 24.7 MB",
+  "09:45:43   round 2/5: 139s compute, 24.7 MB",
+  "09:48:10   round 3/5: 139s compute, 24.7 MB",
+  "09:50:46   round 4/5: 148s compute, 24.7 MB",
+  "09:53:22   round 5/5: 149s compute, 24.7 MB",
+  "09:54:08 trial 2: validation 0.2862, 123.3 MB, 0.7 min",
+  "09:55:44 decision 3: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'directed_ring' with high confidence (0.95) and a positive expected accuracy delta (+0.012), which aligns with the baseline performance of 0.5566 that outperformed other topologies. The AggregationAgent supports 'fedavg' as",
+  "09:55:44 trial 3: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "09:58:37   round 1/5: 165s compute, 12.3 MB",
+  "10:01:21   round 2/5: 157s compute, 12.3 MB",
+  "10:04:16   round 3/5: 168s compute, 12.3 MB",
+  "10:07:00   round 4/5: 157s compute, 12.3 MB",
+  "10:09:47   round 5/5: 160s compute, 12.3 MB",
+  "10:10:35 trial 3: validation 0.5566, 61.7 MB, 0.5 min",
+  "10:11:52 selected baseline: validation 0.5566, test 0.5652, macro-F1 0.5134"
+ ]
+}

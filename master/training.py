@@ -144,6 +144,24 @@ OPTIMIZATION_ARCHITECTURES: dict[str, str | dict[str, Any]] = {
         head_units=64,
         dropout=0.2,
     ),
+    "uci_har": build_dataset_architecture(
+        input_shape=(128, 9, 1),
+        num_classes=6,
+        channels=(32, 64, 64),
+        kernel_size=3,
+        block_type="conv2d",
+        head_units=64,
+        dropout=0.2,
+    ),
+    "gtsrb": build_dataset_architecture(
+        input_shape=(32, 32, 3),
+        num_classes=43,
+        channels=(32, 64, 64),
+        kernel_size=3,
+        block_type="conv2d",
+        head_units=64,
+        dropout=0.2,
+    ),
 }
 
 
@@ -167,6 +185,8 @@ NAS_DATASET_INPUTS = {
     "cifar100": ((32, 32, 3), 100),
     "fashion_mnist": ((28, 28, 1), 10),
     "femnist": ((28, 28, 1), 62),
+    "uci_har": ((128, 9, 1), 6),
+    "gtsrb": ((32, 32, 3), 43),
 }
 
 

@@ -7,7 +7,7 @@
       "additionalProperties": false
     },
     "datasetName": {
-      "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist"]
+      "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist", "uci_har", "gtsrb"]
     },
     "agentInitialModelParameters": {
       "type": "object",
@@ -18,7 +18,7 @@
       "additionalProperties": false
     },
     "preprocessableDatasetName": {
-      "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist"]
+      "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist", "uci_har", "gtsrb"]
     },
     "cnnArchitecture": {
       "type": "object",
@@ -420,7 +420,7 @@
                   "uniqueItems": true,
                   "items": {"type": "number", "enum": [0.1, 0.3, 0.5, 0.7, 0.9]}
                 },
-                "dataset_name": {"type": "string", "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist"]},
+                "dataset_name": {"type": "string", "enum": ["mnist", "cifar10", "cifar100", "fashion_mnist", "femnist", "uci_har", "gtsrb"]},
                 "augmentation": {"enum": ["none", "flip_shift"]},
                 "dimension": {"enum": ["topology", "aggregation", "sync"]},
                 "topology": {"enum": ["directed_ring", "bidirectional_ring", "mesh", "chain", "star", "exponential"]},

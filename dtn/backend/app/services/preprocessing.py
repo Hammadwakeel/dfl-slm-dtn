@@ -15,6 +15,8 @@ SUPPORTED_EXTENSIONS = frozenset(
 )
 MAX_IMAGE_PIXELS = 100_000_000
 MAX_PROCESSED_BYTES = 1024 * 1024 * 1024
+MIN_DIRICHLET_SHARD_ROWS = 10
+MAX_DIRICHLET_REDRAWS = 1000
 DIRICHLET_ALPHAS = {
     "dirichlet_a01": 0.1,
     "dirichlet_a03": 0.3,
@@ -296,19 +298,27 @@ def shard_training_indices(
     if not np.issubdtype(labels_array.dtype, np.integer) or labels_array.min() < 0:
         raise PreprocessingError("Worker shard labels must be non-negative integers")
     rng = np.random.default_rng(seed)
-    shards: list[list[int]] = [[] for _ in range(worker_count)]
     alpha = DIRICHLET_ALPHAS.get(strategy)
-    for label in np.unique(labels_array):
-        indices = rng.permutation(np.flatnonzero(labels_array == label))
-        if alpha is None:
-            groups = np.array_split(indices, worker_count)
-        else:
-            proportions = rng.dirichlet(np.full(worker_count, alpha))
-            counts = rng.multinomial(len(indices), proportions)
-            boundaries = np.cumsum(counts)[:-1]
-            groups = np.split(indices, boundaries)
-        for worker_index, group in enumerate(groups):
-            shards[worker_index].extend(int(index) for index in group)
+    # Redraw a Dirichlet partition that leaves any worker with fewer than
+    # MIN_DIRICHLET_SHARD_ROWS rows (the min_require_size rule of NIID-Bench,
+    # Li et al., ICDE 2022). The first draw is unchanged, so any partition that
+    # already satisfies the minimum is identical to the one drawn before this rule.
+    minimum = min(MIN_DIRICHLET_SHARD_ROWS, labels_array.size // worker_count)
+    for _attempt in range(MAX_DIRICHLET_REDRAWS):
+        shards: list[list[int]] = [[] for _ in range(worker_count)]
+        for label in np.unique(labels_array):
+            indices = rng.permutation(np.flatnonzero(labels_array == label))
+            if alpha is None:
+                groups = np.array_split(indices, worker_count)
+            else:
+                proportions = rng.dirichlet(np.full(worker_count, alpha))
+                counts = rng.multinomial(len(indices), proportions)
+                boundaries = np.cumsum(counts)[:-1]
+                groups = np.split(indices, boundaries)
+            for worker_index, group in enumerate(groups):
+                shards[worker_index].extend(int(index) for index in group)
+        if alpha is None or min(map(len, shards)) >= minimum:
+            break
 
     if any(not shard for shard in shards):
         largest = max(range(worker_count), key=lambda index: len(shards[index]))

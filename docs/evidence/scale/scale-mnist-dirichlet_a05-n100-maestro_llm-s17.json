@@ -135,37 +135,37 @@
    "accuracy": 0.5566177696282714,
    "validation_std": 0.1412071155110466,
    "comm_mb": 61.6685,
-   "minutes": 0.4759253857828744,
+   "minutes": 0.45871489078434236,
    "parameter_count": 32794,
    "rounds": [
     {
      "round": 1,
-     "max_compute_s": 3.48,
-     "sum_compute_s": 147.2,
+     "max_compute_s": 3.49,
+     "sum_compute_s": 140.5,
      "mb": 12.33
     },
     {
      "round": 2,
-     "max_compute_s": 3.74,
-     "sum_compute_s": 153.5,
+     "max_compute_s": 2.92,
+     "sum_compute_s": 142.6,
      "mb": 12.33
     },
     {
      "round": 3,
-     "max_compute_s": 2.5,
-     "sum_compute_s": 145.9,
+     "max_compute_s": 2.38,
+     "sum_compute_s": 144.6,
      "mb": 12.33
     },
     {
      "round": 4,
-     "max_compute_s": 3.47,
-     "sum_compute_s": 153.4,
+     "max_compute_s": 2.44,
+     "sum_compute_s": 143.9,
      "mb": 12.33
     },
     {
      "round": 5,
-     "max_compute_s": 2.42,
-     "sum_compute_s": 146.6,
+     "max_compute_s": 3.35,
+     "sum_compute_s": 143.6,
      "mb": 12.33
     }
    ],
@@ -174,48 +174,48 @@
   {
    "params": {
     "model": "small",
-    "topology": "star",
-    "aggregation": "fedavg",
-    "sync_mode": "sync",
-    "lr_factor": 1.0,
-    "batch_size": 32
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 3.0,
+    "batch_size": 64
    },
    "compression": "none",
-   "accuracy": 0.4842473745624271,
-   "validation_std": 0.10219079446727844,
-   "comm_mb": 122.10363,
-   "minutes": 0.7694112970591023,
+   "accuracy": 0.38789798299716616,
+   "validation_std": 5.551115123125783e-17,
+   "comm_mb": 6105.1815,
+   "minutes": 21.588965931012275,
    "parameter_count": 32794,
    "rounds": [
     {
      "round": 1,
-     "max_compute_s": 7.91,
-     "sum_compute_s": 154.0,
-     "mb": 24.42
+     "max_compute_s": 3.24,
+     "sum_compute_s": 137.5,
+     "mb": 1221.04
     },
     {
      "round": 2,
-     "max_compute_s": 2.58,
-     "sum_compute_s": 147.4,
-     "mb": 24.42
+     "max_compute_s": 3.03,
+     "sum_compute_s": 143.0,
+     "mb": 1221.04
     },
     {
      "round": 3,
-     "max_compute_s": 3.72,
-     "sum_compute_s": 156.4,
-     "mb": 24.42
+     "max_compute_s": 2.4,
+     "sum_compute_s": 140.1,
+     "mb": 1221.04
     },
     {
      "round": 4,
-     "max_compute_s": 3.8,
-     "sum_compute_s": 155.5,
-     "mb": 24.42
+     "max_compute_s": 2.21,
+     "sum_compute_s": 134.6,
+     "mb": 1221.04
     },
     {
      "round": 5,
-     "max_compute_s": 2.55,
-     "sum_compute_s": 148.3,
-     "mb": 24.42
+     "max_compute_s": 3.53,
+     "sum_compute_s": 143.3,
+     "mb": 1221.04
     }
    ],
    "label": "trial 1"
@@ -227,43 +227,43 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "lr_factor": 1.0,
-    "batch_size": 64
+    "batch_size": 32
    },
    "compression": "none",
-   "accuracy": 0.28615269211535255,
-   "validation_std": 0.10659144777283482,
+   "accuracy": 0.5709701616936156,
+   "validation_std": 0.13116454042493533,
    "comm_mb": 123.337,
-   "minutes": 0.6780444715747743,
+   "minutes": 0.6794868165814762,
    "parameter_count": 32794,
    "rounds": [
     {
      "round": 1,
-     "max_compute_s": 3.49,
-     "sum_compute_s": 138.6,
+     "max_compute_s": 3.3,
+     "sum_compute_s": 148.8,
      "mb": 24.67
     },
     {
      "round": 2,
-     "max_compute_s": 2.16,
-     "sum_compute_s": 139.3,
+     "max_compute_s": 3.26,
+     "sum_compute_s": 153.9,
      "mb": 24.67
     },
     {
      "round": 3,
-     "max_compute_s": 2.12,
-     "sum_compute_s": 139.4,
+     "max_compute_s": 2.97,
+     "sum_compute_s": 156.4,
      "mb": 24.67
     },
     {
      "round": 4,
-     "max_compute_s": 3.66,
-     "sum_compute_s": 148.5,
+     "max_compute_s": 2.46,
+     "sum_compute_s": 149.9,
      "mb": 24.67
     },
     {
      "round": 5,
-     "max_compute_s": 3.37,
-     "sum_compute_s": 148.9,
+     "max_compute_s": 2.91,
+     "sum_compute_s": 153.1,
      "mb": 24.67
     }
    ],
@@ -272,48 +272,48 @@
   {
    "params": {
     "model": "small",
-    "topology": "directed_ring",
+    "topology": "bidirectional_ring",
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "lr_factor": 1.0,
     "batch_size": 32
    },
    "compression": "none",
-   "accuracy": 0.5566177696282714,
-   "validation_std": 0.1412071155110466,
-   "comm_mb": 61.6685,
-   "minutes": 0.5138047257764953,
+   "accuracy": 0.5709701616936156,
+   "validation_std": 0.13116454042493533,
+   "comm_mb": 123.337,
+   "minutes": 0.6842386032331871,
    "parameter_count": 32794,
    "rounds": [
     {
      "round": 1,
-     "max_compute_s": 4.99,
-     "sum_compute_s": 165.2,
-     "mb": 12.33
+     "max_compute_s": 3.21,
+     "sum_compute_s": 150.3,
+     "mb": 24.67
     },
     {
      "round": 2,
-     "max_compute_s": 2.81,
-     "sum_compute_s": 156.8,
-     "mb": 12.33
+     "max_compute_s": 2.55,
+     "sum_compute_s": 152.5,
+     "mb": 24.67
     },
     {
      "round": 3,
-     "max_compute_s": 4.65,
-     "sum_compute_s": 167.9,
-     "mb": 12.33
+     "max_compute_s": 3.74,
+     "sum_compute_s": 154.1,
+     "mb": 24.67
     },
     {
      "round": 4,
-     "max_compute_s": 2.69,
-     "sum_compute_s": 156.5,
-     "mb": 12.33
+     "max_compute_s": 3.26,
+     "sum_compute_s": 153.9,
+     "mb": 24.67
     },
     {
      "round": 5,
-     "max_compute_s": 2.75,
-     "sum_compute_s": 159.9,
-     "mb": 12.33
+     "max_compute_s": 2.42,
+     "sum_compute_s": 148.7,
+     "mb": 24.67
     }
    ],
    "label": "trial 3"
@@ -322,17 +322,20 @@
  "decisions": [
   {
    "params": {
-    "topology": "star",
-    "aggregation": "fedavg",
-    "sync_mode": "sync",
-    "lr_factor": 1.0,
-    "batch_size": 32
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 3.0,
+    "batch_size": 64
    },
-   "why": "Agents unavailable (SLM call failed: HTTP Error 503: SERVICE UNAVAILABLE): safe default.",
-   "repairs": [
-    "all"
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): Selected Mesh topology per TopologyAgent as it offers the highest expected accuracy delta (0.042) for non-IID MNIST despite higher communication costs, overriding the baseline's efficiency. Adopted Trimmed Mean aggregation from AggregationAgent to mitigate outlier gradients in heterogeneous Dirichlet(0.5) splits, with a positive delta of 0.024. Chose Async sync mode, lr_factor=3.0, and batch_size=64 from ResourceAgent as these aggressive parameters align with the goal of maximizing accuracy within fixed rounds; no concrete feasibility errors were detected given the 123 MB memory headroom for M",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
    ],
-   "latency_s": 295.0
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 67.2
   },
   {
    "params": {
@@ -340,85 +343,79 @@
     "aggregation": "fedavg",
     "sync_mode": "semi_sync",
     "lr_factor": 1.0,
-    "batch_size": 64
-   },
-   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): ",
-   "calls": 4,
-   "models": [
-    "qwen3.5:4b"
-   ],
-   "repairs": [
-    "topology: None -> 'bidirectional_ring'",
-    "aggregation: None -> 'fedavg'",
-    "sync_mode: None -> 'semi_sync'",
-    "lr_factor: None -> 1.0",
-    "batch_size: None -> 64"
-   ],
-   "debate_rounds": 1,
-   "latency_s": 105.8
-  },
-  {
-   "params": {
-    "topology": "directed_ring",
-    "aggregation": "fedavg",
-    "sync_mode": "semi_sync",
-    "lr_factor": 1.0,
     "batch_size": 32
    },
-   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'directed_ring' with high confidence (0.95) and a positive expected accuracy delta (+0.012), which aligns with the baseline performance of 0.5566 that outperformed other topologies. The AggregationAgent supports 'fedavg' as it is the only scheme proven to yield positive results in this specific non-IID Dirichlet(\u03b1=0.5) setting, despite Trial 1's lower score being attributed to topology/sync mismatches rather than the aggregation method itself. Regarding resources, the ResourceAgent proposes aggressive changes (async mode, lr_factor=3.0, batch_size=64), but these co",
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent proposes 'bidirectional_ring' to improve convergence speed over the stable but slow 'directed_ring' baseline, with a high confidence (0.75) and positive expected delta (+0.012). The AggregationAgent strongly recommends reverting to 'fedavg' from the failed 'trimmed_mean' trial in Trial 1, citing a massive accuracy drop (0.3879 vs 0.5566) and high confidence (0.95), yielding a large positive delta (+0.1687). The ResourceAgent recommends reverting to baseline parameters ('semi_sync', lr=1.0, batch=32) to ensure stability given the non-IID data and limited local epochs; while th",
    "calls": 4,
    "models": [
     "qwen3.5:4b"
    ],
    "repairs": [],
    "debate_rounds": 1,
-   "latency_s": 96.4
+   "latency_s": 85.4
+  },
+  {
+   "params": {
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' based on its superior performance in Trial 2 (0.5710) compared to the baseline and failed mesh trial, with high confidence (0.92). The AggregationAgent strongly favors 'fedavg' as it consistently outperformed 'trimmed_mean' in this non-IID setting, matching the successful Trial 2 configuration. The ResourceAgent suggests maintaining 'semi_sync', 'lr_factor=1.0', and 'batch_size=32' because Trial 2 achieved the peak accuracy (0.5710) with these parameters, whereas increasing batch size to 64 risks memory constraints (123 MB) and asynchronous mod",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 83.6
   }
  ],
- "selected": "baseline",
- "best_validation_accuracy": 0.5566177696282714,
- "test_accuracy": 0.5652349999999999,
- "test_std": 0.14370732157757307,
- "macro_f1": 0.5133520049300933,
- "deployed_node": "node40",
- "deployed_test_accuracy": 0.8517,
- "deployed_macro_f1": 0.810720311072445,
- "comm_mb_total": 368.77763,
- "minutes_total": 2.4371858801932462,
- "pc_seconds": 3934.9,
+ "selected": "trial 2",
+ "best_validation_accuracy": 0.5709701616936156,
+ "test_accuracy": 0.57945,
+ "test_std": 0.1329803823877793,
+ "macro_f1": 0.5338744768988343,
+ "deployed_node": "node4",
+ "deployed_test_accuracy": 0.9181,
+ "deployed_macro_f1": 0.9176916600023997,
+ "comm_mb_total": 6413.524,
+ "minutes_total": 23.41140624161128,
+ "pc_seconds": 3651.9,
  "log": [
-  "09:06:25 mnist dirichlet_a05 seed 17: 100 virtual nodes, shard sizes 128-1447, arm maestro_llm, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
-  "09:06:25 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
-  "09:09:00   round 1/5: 147s compute, 12.3 MB",
-  "09:11:41   round 2/5: 153s compute, 12.3 MB",
-  "09:14:13   round 3/5: 146s compute, 12.3 MB",
-  "09:16:54   round 4/5: 153s compute, 12.3 MB",
-  "09:19:27   round 5/5: 147s compute, 12.3 MB",
-  "09:20:09 baseline: validation 0.5566, 61.7 MB, 0.5 min",
-  "09:25:04 decision 1: Agents unavailable (SLM call failed: HTTP Error 503: SERVICE UNAVAILABLE): safe default.",
-  "09:25:04 trial 1: {\"model\": \"small\", \"topology\": \"star\", \"aggregation\": \"fedavg\", \"sync_mode\": \"sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
-  "09:27:47   round 1/5: 154s compute, 24.4 MB",
-  "09:30:21   round 2/5: 147s compute, 24.4 MB",
-  "09:33:05   round 3/5: 156s compute, 24.4 MB",
-  "09:35:48   round 4/5: 156s compute, 24.4 MB",
-  "09:38:23   round 5/5: 148s compute, 24.4 MB",
-  "09:39:05 trial 1: validation 0.4842, 122.1 MB, 0.8 min",
-  "09:40:51 decision 2: FL-MAESTRO agents (4 calls, 1 debate round(s)): ",
-  "09:40:51 trial 2: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (none)",
-  "09:43:17   round 1/5: 139s compute, 24.7 MB",
-  "09:45:43   round 2/5: 139s compute, 24.7 MB",
-  "09:48:10   round 3/5: 139s compute, 24.7 MB",
-  "09:50:46   round 4/5: 148s compute, 24.7 MB",
-  "09:53:22   round 5/5: 149s compute, 24.7 MB",
-  "09:54:08 trial 2: validation 0.2862, 123.3 MB, 0.7 min",
-  "09:55:44 decision 3: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'directed_ring' with high confidence (0.95) and a positive expected accuracy delta (+0.012), which aligns with the baseline performance of 0.5566 that outperformed other topologies. The AggregationAgent supports 'fedavg' as",
-  "09:55:44 trial 3: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
-  "09:58:37   round 1/5: 165s compute, 12.3 MB",
-  "10:01:21   round 2/5: 157s compute, 12.3 MB",
-  "10:04:16   round 3/5: 168s compute, 12.3 MB",
-  "10:07:00   round 4/5: 157s compute, 12.3 MB",
-  "10:09:47   round 5/5: 160s compute, 12.3 MB",
-  "10:10:35 trial 3: validation 0.5566, 61.7 MB, 0.5 min",
-  "10:11:52 selected baseline: validation 0.5566, test 0.5652, macro-F1 0.5134"
+  "00:58:14 mnist dirichlet_a05 seed 17: 100 virtual nodes, shard sizes 128-1447, arm maestro_llm, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "00:58:14 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:00:42   round 1/5: 140s compute, 12.3 MB",
+  "01:03:12   round 2/5: 143s compute, 12.3 MB",
+  "01:05:43   round 3/5: 145s compute, 12.3 MB",
+  "01:08:13   round 4/5: 144s compute, 12.3 MB",
+  "01:10:44   round 5/5: 144s compute, 12.3 MB",
+  "01:11:26 baseline: validation 0.5566, 61.7 MB, 0.5 min",
+  "01:12:34 decision 1: FL-MAESTRO agents (4 calls, 1 debate round(s)): Selected Mesh topology per TopologyAgent as it offers the highest expected accuracy delta (0.042) for non-IID MNIST despite higher communication costs, overriding the baseline's efficiency. Adopted Trimmed Mean aggregation from AggregationAgent to miti",
+  "01:12:34 trial 1: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"async\", \"lr_factor\": 3.0, \"batch_size\": 64} (none)",
+  "01:15:11   round 1/5: 138s compute, 1221.0 MB",
+  "01:17:54   round 2/5: 143s compute, 1221.0 MB",
+  "01:20:33   round 3/5: 140s compute, 1221.0 MB",
+  "01:23:07   round 4/5: 135s compute, 1221.0 MB",
+  "01:25:50   round 5/5: 143s compute, 1221.0 MB",
+  "01:26:36 trial 1: validation 0.3879, 6105.2 MB, 21.6 min",
+  "01:28:02 decision 2: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent proposes 'bidirectional_ring' to improve convergence speed over the stable but slow 'directed_ring' baseline, with a high confidence (0.75) and positive expected delta (+0.012). The AggregationAgent strongly recommends reverting to 'f",
+  "01:28:02 trial 2: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:30:38   round 1/5: 149s compute, 24.7 MB",
+  "01:33:20   round 2/5: 154s compute, 24.7 MB",
+  "01:36:03   round 3/5: 156s compute, 24.7 MB",
+  "01:38:40   round 4/5: 150s compute, 24.7 MB",
+  "01:41:20   round 5/5: 153s compute, 24.7 MB",
+  "01:42:12 trial 2: validation 0.5710, 123.3 MB, 0.7 min",
+  "01:43:36 decision 3: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' based on its superior performance in Trial 2 (0.5710) compared to the baseline and failed mesh trial, with high confidence (0.92). The AggregationAgent strongly favors 'fedavg' as it consistently outper",
+  "01:43:36 trial 3: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:46:13   round 1/5: 150s compute, 24.7 MB",
+  "01:48:53   round 2/5: 152s compute, 24.7 MB",
+  "01:51:34   round 3/5: 154s compute, 24.7 MB",
+  "01:54:15   round 4/5: 154s compute, 24.7 MB",
+  "01:56:51   round 5/5: 149s compute, 24.7 MB",
+  "01:57:41 trial 3: validation 0.5710, 123.3 MB, 0.7 min",
+  "01:58:59 selected trial 2: validation 0.5710, test 0.5795, macro-F1 0.5339"
  ]
 }

@@ -21,6 +21,7 @@ from app.services.preprocessing import (
     normalize_images,
     preprocess_image_dataset,
     resize_images,
+    MIN_DIRICHLET_SHARD_ROWS,
     shard_training_indices,
     stratified_split,
     validate_images,
@@ -490,3 +491,58 @@ def test_standard_normalization_matches_numpy_and_streams_in_chunks(monkeypatch)
     expected = (values - expected_mean.astype(np.float32)) / expected_std.astype(np.float32)
     np.testing.assert_allclose(normalized, expected, rtol=1e-6, atol=1e-6)
     assert normalized.dtype == np.float32
+
+
+def test_official_uci_har_non_square_npz_keeps_its_test_split(tmp_path):
+    dataset_path = tmp_path / "uci_har"
+    dataset_path.mkdir()
+    classes = ["walking", "walking_upstairs", "walking_downstairs", "sitting", "standing", "laying"]
+    (dataset_path / "metadata.json").write_text(
+        json.dumps(
+            {
+                "dataset_name": "uci_har",
+                "classes": classes,
+                "source_split_policy": {"type": "official_uci_har_npz"},
+                "source_split_counts": {"train": 600, "test": 120},
+            }
+        ),
+        encoding="utf-8",
+    )
+    rng = np.random.default_rng(0)
+    np.savez_compressed(
+        dataset_path / "uci_har.npz",
+        x_train=rng.integers(0, 255, (600, 128, 9), dtype=np.uint8),
+        y_train=np.tile(np.arange(6, dtype=np.int64), 100),
+        x_test=rng.integers(0, 255, (120, 128, 9), dtype=np.uint8),
+        y_test=np.tile(np.arange(6, dtype=np.int64), 20),
+    )
+
+    with pytest.raises(PreprocessingError, match="128x9"):
+        preprocess_image_dataset(dataset_path, target_size=(9, 128), seed=42)
+    report = preprocess_image_dataset(dataset_path, target_size=(128, 9), validation_fraction=0.1, seed=42)
+
+    assert report["split_method"] == "official_uci_har_train_validation_test"
+    assert report["official_test_set_preserved"] is True
+
+
+def test_new_datasets_are_registered_with_native_shapes():
+    from app.services.supervisor_policy import DATASET_IMAGE_SIZES, DEFAULT_AUGMENTATION, RGB_DATASETS
+
+    assert DATASET_IMAGE_SIZES["uci_har"] == (128, 9)
+    assert DATASET_IMAGE_SIZES["gtsrb"] == (32, 32)
+    assert "gtsrb" in RGB_DATASETS
+    # a mirrored sign can be another sign; a shifted sensor window mixes signals
+    assert DEFAULT_AUGMENTATION["gtsrb"] == DEFAULT_AUGMENTATION["uci_har"] == "none"
+
+
+def test_dirichlet_shards_redraw_when_a_worker_would_be_nearly_empty() -> None:
+    # 6 classes over 8 workers at alpha 0.1 can leave a worker with almost no rows
+    # (UCI HAR, seed 42). The partition is redrawn until every worker has at least
+    # MIN_DIRICHLET_SHARD_ROWS rows, and all rows are still assigned exactly once.
+    labels = np.repeat(np.arange(6), 1000)
+    for seed in range(40):
+        shards = shard_training_indices(
+            labels, strategy="dirichlet_a01", seed=seed, worker_count=8
+        )
+        assert min(len(shard) for shard in shards) >= MIN_DIRICHLET_SHARD_ROWS
+        assert sorted(index for shard in shards for index in shard) == list(range(labels.size))

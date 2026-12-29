@@ -151,6 +151,15 @@ def make_model_call() -> Any:
             method="POST",
         )
         last: Exception | None = None
+        # The master keeps the model for 15 min after a call and its own calls time out after
+        # 120 s, about as long as a cold load on the Jetson. A 100-node decision comes ~30 min
+        # after the last one, so load the model first with a 10 min limit (as the main campaign does).
+        try:
+            import slm_compare_campaign
+
+            slm_compare_campaign.warm_model(slm_compare_campaign.MODELS["base"])
+        except Exception as error:  # noqa: BLE001 - the retries below still apply
+            print(f"warm-up failed: {error}", flush=True)
         # The master briefly answers 503 or drops the connection while the main
         # campaign reloads its Ollama model, so retry for about four minutes.
         for _attempt in range(8):

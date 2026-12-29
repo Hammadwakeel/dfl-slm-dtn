@@ -151,7 +151,9 @@ def make_model_call() -> Any:
             method="POST",
         )
         last: Exception | None = None
-        for _attempt in range(3):
+        # The master briefly answers 503 or drops the connection while the main
+        # campaign reloads its Ollama model, so retry for about four minutes.
+        for _attempt in range(8):
             try:
                 with urllib.request.urlopen(request, timeout=300) as response:
                     body = json.loads(response.read())
@@ -161,7 +163,7 @@ def make_model_call() -> Any:
                 return message
             except Exception as error:  # noqa: BLE001
                 last = error
-                time.sleep(10)
+                time.sleep(30)
         raise RuntimeError(f"SLM call failed: {last}")
 
     return call

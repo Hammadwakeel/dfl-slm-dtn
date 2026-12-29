@@ -87,7 +87,8 @@ from worker.training_service import (  # noqa: E402
     topology_senders,
 )
 
-BUDGETS = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5)}
+# rounds x local epochs, the same as the testbed campaign (scripts/slm_compare_campaign.py BUDGETS)
+BUDGETS = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5), "uci_har": (10, 5), "gtsrb": (15, 5)}
 LINK_MBPS = 38.13
 ARMS = ("slm_direct", "topo_complete", "maestro_llm", "direct_random", "baseline")  # baseline: simulator check only
 INT8_ARMS = ("slm_direct", "direct_random")

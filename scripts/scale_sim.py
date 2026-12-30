@@ -88,6 +88,7 @@ from worker.training_service import (  # noqa: E402
 )
 
 # rounds x local epochs, the same as the testbed campaign (scripts/slm_compare_campaign.py BUDGETS)
+DROPPED_DATASETS = ("uci_har",)  # user decision 2026-12-30: UCI HAR is not in the paper
 BUDGETS = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5), "uci_har": (10, 5), "gtsrb": (15, 5)}
 LINK_MBPS = 38.13
 ARMS = ("slm_direct", "topo_complete", "maestro_llm", "direct_random", "baseline")  # baseline: simulator check only
@@ -462,6 +463,9 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--out", default=str(ROOT / "docs" / "evidence" / "scale"))
     args = parser.parse_args()
+    if args.dataset in DROPPED_DATASETS:
+        print(f"{args.dataset} is not part of the paper (dropped 2026-12-30); skipping", flush=True)
+        return
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     target = out / f"scale-{args.dataset}-{args.split}-n{args.nodes}-{args.arm}-s{args.seed}.json"

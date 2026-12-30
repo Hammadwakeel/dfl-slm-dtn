@@ -4,7 +4,7 @@
 # so the campaign can be restarted. Override with DATASETS="..." SPLITS="..." (defaults below).
 cd "$(dirname "$0")/.."
 PY="../dfl-slm-dtn/dtn/backend/.venv-eval/Scripts/python.exe"
-DATASETS="${DATASETS:-mnist fashion_mnist femnist uci_har gtsrb}"
+DATASETS="${DATASETS:-mnist fashion_mnist femnist gtsrb}"
 SPLITS="${SPLITS:-dirichlet_a05 dirichlet_a01}"
 for split in $SPLITS; do
   for dataset in $DATASETS; do

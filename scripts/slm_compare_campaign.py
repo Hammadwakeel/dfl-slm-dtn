@@ -92,6 +92,9 @@ def ssh(command: str, timeout: int = 120, attempts: int = 4) -> str:
                 ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
                  "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3", MASTER, command],
                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
+                # Give ssh.exe its own hidden console: once the console that started a long campaign is
+                # gone, ssh.exe cannot attach to it and exits with 0xC0000142 (3221225794).
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except subprocess.TimeoutExpired:
             error = f"ssh timed out after {timeout} s"

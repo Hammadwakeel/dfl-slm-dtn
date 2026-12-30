@@ -60,6 +60,11 @@ LITERATURE_DATASETS = (("mnist", "MNIST"), ("fashion_mnist", "Fashion-MNIST"), (
 LITERATURE_BUDGET = {"mnist": (5, 3), "fashion_mnist": (10, 5), "femnist": (15, 5)}
 
 
+HARGTSRB_TAG = "hargtsrb-2026-12"
+HARGTSRB_DATASETS = (("uci_har", "UCI HAR"), ("gtsrb", "GTSRB"))
+HARGTSRB_BUDGET = {"uci_har": (10, 5), "gtsrb": (15, 5)}  # slm_compare_campaign.BUDGETS
+
+
 SLM_AGENT_ARM = "slm_direct"
 SLM_AGENT_VARIANTS = ("without large model", "without mesh", "without int8", "without lr and batch",
                       "without aggregation", "without sync")
@@ -72,6 +77,15 @@ def use_slm_agent_campaign() -> None:
     use_literature_campaign()
     VARIANTS = SLM_AGENT_VARIANTS
     SLM_AGENT = True
+
+
+def use_slm_agent_hargtsrb_campaign() -> None:
+    """Ablate the SLM Agent runs of the UCI HAR and GTSRB comparison (alpha 0.5)."""
+    global DATASETS, FAIR_BUDGET, LITERATURE_TAG
+    use_slm_agent_campaign()
+    DATASETS = HARGTSRB_DATASETS
+    FAIR_BUDGET = dict(HARGTSRB_BUDGET)
+    LITERATURE_TAG = HARGTSRB_TAG
 
 
 def direct_ablation_configs(state: dict[str, Any], source: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -126,7 +140,7 @@ def use_literature_campaign() -> None:
 
 
 def source_report(campaign: str, date: str, dataset: str, split: str) -> Path:
-    if campaign == "slm_agent":
+    if campaign in ("slm_agent", "slm_agent_hargtsrb"):
         return EVIDENCE / f"slmcmp-{dataset}-{split}-{SLM_AGENT_ARM}-max7-{LITERATURE_TAG}.json"
     if campaign == "literature":
         return EVIDENCE / f"slmcmp-{dataset}-{split}-base-max7-{LITERATURE_TAG}.json"
@@ -271,7 +285,7 @@ def write_report(path: Path, results: list[dict[str, Any]]) -> None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--date", default="2026-11-21", help="date stamp of the fair campaign reports")
-    parser.add_argument("--campaign", choices=("fair", "literature", "slm_agent"), default="fair",
+    parser.add_argument("--campaign", choices=("fair", "literature", "slm_agent", "slm_agent_hargtsrb"), default="fair",
                         help="literature: ablate the SLM agent runs of the literature campaign (slmcmp-*-base-max7-%s)" % LITERATURE_TAG)
     parser.add_argument("--datasets", nargs="+", default=None)
     parser.add_argument("--splits", nargs="+", default=None)
@@ -289,10 +303,13 @@ def main(argv: list[str]) -> int:
         use_literature_campaign()
     elif args.campaign == "slm_agent":
         use_slm_agent_campaign()
+    elif args.campaign == "slm_agent_hargtsrb":
+        use_slm_agent_hargtsrb_campaign()
     args.datasets = args.datasets or [d for d, _ in DATASETS]
     args.splits = args.splits or [s for s, _ in SPLITS]
     suffix = f"-repeat{args.repeat}" if args.repeat else ""
-    stem = {"literature": f"literature-ablation-{LITERATURE_TAG}", "slm_agent": f"slm-agent-ablation-{LITERATURE_TAG}"}.get(
+    stem = {"literature": f"literature-ablation-{LITERATURE_TAG}", "slm_agent": f"slm-agent-ablation-{LITERATURE_TAG}",
+             "slm_agent_hargtsrb": f"slm-agent-ablation-{LITERATURE_TAG}"}.get(
         args.campaign, f"fair-ablation-{args.date}")
     out = EVIDENCE / f"{stem}{suffix}.md"
     progress_path = out.with_suffix(".json")
@@ -311,7 +328,7 @@ def main(argv: list[str]) -> int:
                     log(f"{dataset} {split} seed {source['seed']}: already done")
                     continue
                 state = api.call("GET", f"/api/supervisor/runs/{source['run_id']}")["state"]
-                configs, final_config = (direct_ablation_configs(state, source) if args.campaign == "slm_agent"
+                configs, final_config = (direct_ablation_configs(state, source) if SLM_AGENT
                                          else ablation_configs(state))
                 if args.dry_run:
                     log(f"{dataset} {split} seed {source['seed']}: {[c['label'] for c in configs]} {json.dumps({k: v for k, v in final_config.items() if k != 'training'})} training {final_config['training']}")

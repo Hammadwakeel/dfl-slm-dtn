@@ -1,0 +1,561 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "fashion_mnist",
+ "split": "dirichlet_a01",
+ "seed": 17,
+ "nodes": 100,
+ "arm": "maestro_llm",
+ "budget": {
+  "rounds": 10,
+  "local_epochs": 5
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-13bc391cd1d243a7be2e887b67e2c210",
+ "shard_sizes": [
+  1983,
+  874,
+  66,
+  196,
+  22,
+  408,
+  499,
+  96,
+  346,
+  419,
+  454,
+  112,
+  920,
+  513,
+  171,
+  1506,
+  219,
+  153,
+  125,
+  1368,
+  970,
+  449,
+  507,
+  432,
+  459,
+  402,
+  59,
+  141,
+  1010,
+  598,
+  640,
+  367,
+  91,
+  1006,
+  249,
+  931,
+  67,
+  58,
+  78,
+  906,
+  854,
+  135,
+  473,
+  1077,
+  14,
+  339,
+  536,
+  2491,
+  957,
+  2032,
+  356,
+  266,
+  329,
+  19,
+  1403,
+  205,
+  505,
+  780,
+  810,
+  186,
+  169,
+  575,
+  306,
+  105,
+  255,
+  154,
+  1046,
+  80,
+  1212,
+  1159,
+  290,
+  441,
+  1188,
+  640,
+  86,
+  161,
+  245,
+  592,
+  461,
+  124,
+  104,
+  893,
+  839,
+  191,
+  536,
+  474,
+  314,
+  903,
+  173,
+  338,
+  531,
+  577,
+  1518,
+  519,
+  348,
+  389,
+  1106,
+  1035,
+  90,
+  196
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.3168483333333334,
+   "validation_std": 0.09268061973789343,
+   "comm_mb": 106.43,
+   "minutes": 1.0817108423890252,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.17,
+     "sum_compute_s": 118.8,
+     "mb": 10.64
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.24,
+     "sum_compute_s": 118.0,
+     "mb": 10.64
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.05,
+     "sum_compute_s": 117.5,
+     "mb": 10.64
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.45,
+     "sum_compute_s": 118.4,
+     "mb": 10.64
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.15,
+     "sum_compute_s": 118.4,
+     "mb": 10.64
+    },
+    {
+     "round": 6,
+     "max_compute_s": 4.13,
+     "sum_compute_s": 117.4,
+     "mb": 10.64
+    },
+    {
+     "round": 7,
+     "max_compute_s": 4.35,
+     "sum_compute_s": 118.7,
+     "mb": 10.64
+    },
+    {
+     "round": 8,
+     "max_compute_s": 4.46,
+     "sum_compute_s": 118.5,
+     "mb": 10.64
+    },
+    {
+     "round": 9,
+     "max_compute_s": 4.29,
+     "sum_compute_s": 118.3,
+     "mb": 10.64
+    },
+    {
+     "round": 10,
+     "max_compute_s": 4.28,
+     "sum_compute_s": 119.1,
+     "mb": 10.64
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.4442733333333333,
+   "validation_std": 0.04653247683070395,
+   "comm_mb": 210.7314,
+   "minutes": 1.4428283235037607,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.16,
+     "sum_compute_s": 120.6,
+     "mb": 21.07
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.31,
+     "sum_compute_s": 119.5,
+     "mb": 21.07
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.38,
+     "sum_compute_s": 119.6,
+     "mb": 21.07
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.11,
+     "sum_compute_s": 118.4,
+     "mb": 21.07
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.24,
+     "sum_compute_s": 119.9,
+     "mb": 21.07
+    },
+    {
+     "round": 6,
+     "max_compute_s": 4.13,
+     "sum_compute_s": 122.6,
+     "mb": 21.07
+    },
+    {
+     "round": 7,
+     "max_compute_s": 4.26,
+     "sum_compute_s": 124.5,
+     "mb": 21.07
+    },
+    {
+     "round": 8,
+     "max_compute_s": 4.14,
+     "sum_compute_s": 119.3,
+     "mb": 21.07
+    },
+    {
+     "round": 9,
+     "max_compute_s": 4.3,
+     "sum_compute_s": 120.2,
+     "mb": 21.07
+    },
+    {
+     "round": 10,
+     "max_compute_s": 4.34,
+     "sum_compute_s": 120.1,
+     "mb": 21.07
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "none",
+   "accuracy": 0.4125333333333333,
+   "validation_std": 0.04117259066687718,
+   "comm_mb": 210.7314,
+   "minutes": 1.421829163506121,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.3,
+     "sum_compute_s": 118.0,
+     "mb": 21.07
+    },
+    {
+     "round": 2,
+     "max_compute_s": 3.94,
+     "sum_compute_s": 118.9,
+     "mb": 21.07
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.2,
+     "sum_compute_s": 118.1,
+     "mb": 21.07
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.31,
+     "sum_compute_s": 125.6,
+     "mb": 21.07
+    },
+    {
+     "round": 5,
+     "max_compute_s": 3.94,
+     "sum_compute_s": 117.5,
+     "mb": 21.07
+    },
+    {
+     "round": 6,
+     "max_compute_s": 4.2,
+     "sum_compute_s": 115.5,
+     "mb": 21.07
+    },
+    {
+     "round": 7,
+     "max_compute_s": 4.0,
+     "sum_compute_s": 116.6,
+     "mb": 21.07
+    },
+    {
+     "round": 8,
+     "max_compute_s": 4.08,
+     "sum_compute_s": 117.4,
+     "mb": 21.07
+    },
+    {
+     "round": 9,
+     "max_compute_s": 3.98,
+     "sum_compute_s": 111.9,
+     "mb": 21.07
+    },
+    {
+     "round": 10,
+     "max_compute_s": 4.14,
+     "sum_compute_s": 114.2,
+     "mb": 21.07
+    }
+   ],
+   "label": "trial 2"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.4442733333333333,
+   "validation_std": 0.04653247683070395,
+   "comm_mb": 210.7314,
+   "minutes": 1.5200077068195275,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.63,
+     "sum_compute_s": 126.8,
+     "mb": 21.07
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.43,
+     "sum_compute_s": 125.3,
+     "mb": 21.07
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.26,
+     "sum_compute_s": 125.2,
+     "mb": 21.07
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.6,
+     "sum_compute_s": 129.8,
+     "mb": 21.07
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.29,
+     "sum_compute_s": 124.0,
+     "mb": 21.07
+    },
+    {
+     "round": 6,
+     "max_compute_s": 4.22,
+     "sum_compute_s": 120.7,
+     "mb": 21.07
+    },
+    {
+     "round": 7,
+     "max_compute_s": 4.31,
+     "sum_compute_s": 133.8,
+     "mb": 21.07
+    },
+    {
+     "round": 8,
+     "max_compute_s": 5.37,
+     "sum_compute_s": 169.1,
+     "mb": 21.07
+    },
+    {
+     "round": 9,
+     "max_compute_s": 6.26,
+     "sum_compute_s": 147.3,
+     "mb": 21.07
+    },
+    {
+     "round": 10,
+     "max_compute_s": 4.62,
+     "sum_compute_s": 136.0,
+     "mb": 21.07
+    }
+   ],
+   "label": "trial 3"
+  }
+ ],
+ "decisions": [
+  {
+   "params": {
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): Topology: The TopologyAgent proposed 'mesh' with high confidence (0.85) and a positive expected delta (+0.042). However, Rule 1 states that 'star' is the safe default when specialists disagree or to ensure stability in large clusters (100 nodes) where mesh communication overhead might introduce latency risks despite theoretical convergence speed. Given this is Trial 1 of 3, prioritizing a stable baseline over aggressive topology changes aligns with the secondary objective of lowering wasted computation. Resources: The ResourceAgent proposed 'async' mode and lr_factor=3.0, but these are extreme",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 96.2
+  },
+  {
+   "params": {
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent proposed 'mesh' with high confidence (0.85) and a positive expected delta (+0.045), arguing that mesh offers faster mixing for non-IID data. However, the AggregationAgent's proposal is critical: it recommends 'trimmed_mean' which was explicitly proven in Trial 1 to yield +0.1275 accuracy over FedAvg when paired with Star topology. The TopologyAgent's rationale relies on replicating the diversity of 'star' without a bottleneck; however, switching to 'mesh' while keeping 'trimmed_mean' (which is designed to handle outliers often found in non-IID star configurations) introduces ",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 198.7
+  },
+  {
+   "params": {
+    "topology": "star",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'star' (safe default and proven high performer), AggregationAgent recommends 'trimmed_mean' (proven to handle non-IID Dirichlet_a01 data better than FedAvg), and ResourceAgent proposes aggressive changes (async, lr=3.0, batch=64). However, Trial 2 demonstrated that increasing batch size to 64 degraded accuracy under semi_sync constraints, likely due to gradient variance or memory pressure on the 100-node cluster with only 123 MB free memory per node. The ResourceAgent's proposal of lr_factor=3.0 and async mode introduces significant convergence risks without concre",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 162.7
+  }
+ ],
+ "selected": "trial 1",
+ "best_validation_accuracy": 0.4442733333333333,
+ "test_accuracy": 0.44622099999999987,
+ "test_std": 0.04587326736782546,
+ "macro_f1": 0.3751698306911183,
+ "deployed_node": "node44",
+ "deployed_test_accuracy": 0.5245,
+ "deployed_macro_f1": 0.451694417856208,
+ "comm_mb_total": 738.6242000000001,
+ "minutes_total": 5.466376036218435,
+ "pc_seconds": 5912.7,
+ "log": [
+  "21:00:35 fashion_mnist dirichlet_a01 seed 17: 100 virtual nodes, shard sizes 14-2491, arm maestro_llm, budget 10x5, data run-13bc391cd1d243a7be2e887b67e2c210",
+  "21:00:35 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "21:02:37   round 1/10: 119s compute, 10.6 MB",
+  "21:04:38   round 2/10: 118s compute, 10.6 MB",
+  "21:06:39   round 3/10: 117s compute, 10.6 MB",
+  "21:08:40   round 4/10: 118s compute, 10.6 MB",
+  "21:10:42   round 5/10: 118s compute, 10.6 MB",
+  "21:12:42   round 6/10: 117s compute, 10.6 MB",
+  "21:14:44   round 7/10: 119s compute, 10.6 MB",
+  "21:16:45   round 8/10: 118s compute, 10.6 MB",
+  "21:18:47   round 9/10: 118s compute, 10.6 MB",
+  "21:20:49   round 10/10: 119s compute, 10.6 MB",
+  "21:21:43 baseline: validation 0.3168, 106.4 MB, 1.1 min",
+  "21:23:19 decision 1: FL-MAESTRO agents (4 calls, 1 debate round(s)): Topology: The TopologyAgent proposed 'mesh' with high confidence (0.85) and a positive expected delta (+0.042). However, Rule 1 states that 'star' is the safe default when specialists disagree or to ensure stability in large clusters (100 nodes) where ",
+  "21:23:19 trial 1: {\"model\": \"small\", \"topology\": \"star\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "21:25:23   round 1/10: 121s compute, 21.1 MB",
+  "21:27:26   round 2/10: 119s compute, 21.1 MB",
+  "21:29:29   round 3/10: 120s compute, 21.1 MB",
+  "21:31:30   round 4/10: 118s compute, 21.1 MB",
+  "21:33:34   round 5/10: 120s compute, 21.1 MB",
+  "21:35:40   round 6/10: 123s compute, 21.1 MB",
+  "21:37:48   round 7/10: 125s compute, 21.1 MB",
+  "21:39:50   round 8/10: 119s compute, 21.1 MB",
+  "21:41:54   round 9/10: 120s compute, 21.1 MB",
+  "21:43:57   round 10/10: 120s compute, 21.1 MB",
+  "21:44:55 trial 1: validation 0.4443, 210.7 MB, 1.4 min",
+  "21:48:14 decision 2: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent proposed 'mesh' with high confidence (0.85) and a positive expected delta (+0.045), arguing that mesh offers faster mixing for non-IID data. However, the AggregationAgent's proposal is critical: it recommends 'trimmed_mean' which was ",
+  "21:48:14 trial 2: {\"model\": \"small\", \"topology\": \"star\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (none)",
+  "21:50:15   round 1/10: 118s compute, 21.1 MB",
+  "21:52:18   round 2/10: 119s compute, 21.1 MB",
+  "21:54:20   round 3/10: 118s compute, 21.1 MB",
+  "21:56:30   round 4/10: 126s compute, 21.1 MB",
+  "21:58:31   round 5/10: 117s compute, 21.1 MB",
+  "22:00:30   round 6/10: 115s compute, 21.1 MB",
+  "22:02:30   round 7/10: 117s compute, 21.1 MB",
+  "22:04:31   round 8/10: 117s compute, 21.1 MB",
+  "22:06:26   round 9/10: 112s compute, 21.1 MB",
+  "22:08:24   round 10/10: 114s compute, 21.1 MB",
+  "22:09:25 trial 2: validation 0.4125, 210.7 MB, 1.4 min",
+  "22:12:07 decision 3: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'star' (safe default and proven high performer), AggregationAgent recommends 'trimmed_mean' (proven to handle non-IID Dirichlet_a01 data better than FedAvg), and ResourceAgent proposes aggressive changes (async, lr=3.0, bat",
+  "22:12:07 trial 3: {\"model\": \"small\", \"topology\": \"star\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "22:14:18   round 1/10: 127s compute, 21.1 MB",
+  "22:16:27   round 2/10: 125s compute, 21.1 MB",
+  "22:18:36   round 3/10: 125s compute, 21.1 MB",
+  "22:20:49   round 4/10: 130s compute, 21.1 MB",
+  "22:22:57   round 5/10: 124s compute, 21.1 MB",
+  "22:25:01   round 6/10: 121s compute, 21.1 MB",
+  "22:27:19   round 7/10: 134s compute, 21.1 MB",
+  "22:30:13   round 8/10: 169s compute, 21.1 MB",
+  "22:32:45   round 9/10: 147s compute, 21.1 MB",
+  "22:35:05   round 10/10: 136s compute, 21.1 MB",
+  "22:36:31 trial 3: validation 0.4443, 210.7 MB, 1.5 min",
+  "22:39:00 selected trial 1: validation 0.4443, test 0.4462, macro-F1 0.3752"
+ ]
+}

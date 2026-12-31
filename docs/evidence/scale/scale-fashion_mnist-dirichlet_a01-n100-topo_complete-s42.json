@@ -1,0 +1,534 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "fashion_mnist",
+ "split": "dirichlet_a01",
+ "seed": 42,
+ "nodes": 100,
+ "arm": "topo_complete",
+ "budget": {
+  "rounds": 10,
+  "local_epochs": 5
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-13bc391cd1d243a7be2e887b67e2c210",
+ "shard_sizes": [
+  1287,
+  16,
+  50,
+  3563,
+  215,
+  299,
+  1174,
+  892,
+  432,
+  292,
+  62,
+  30,
+  330,
+  430,
+  22,
+  24,
+  155,
+  1230,
+  137,
+  660,
+  1540,
+  801,
+  253,
+  434,
+  371,
+  692,
+  618,
+  83,
+  205,
+  751,
+  526,
+  565,
+  181,
+  1244,
+  706,
+  503,
+  211,
+  977,
+  341,
+  335,
+  938,
+  228,
+  182,
+  628,
+  304,
+  131,
+  123,
+  126,
+  577,
+  39,
+  396,
+  17,
+  43,
+  743,
+  901,
+  2803,
+  166,
+  123,
+  390,
+  819,
+  682,
+  190,
+  740,
+  56,
+  1006,
+  237,
+  720,
+  654,
+  382,
+  424,
+  366,
+  69,
+  711,
+  737,
+  971,
+  1469,
+  1075,
+  275,
+  85,
+  1776,
+  637,
+  510,
+  119,
+  1193,
+  562,
+  1306,
+  573,
+  155,
+  207,
+  499,
+  298,
+  490,
+  31,
+  1155,
+  346,
+  206,
+  30,
+  371,
+  298,
+  75
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.3186483333333333,
+   "validation_std": 0.10841560951316519,
+   "comm_mb": 106.43,
+   "minutes": 1.3957532224143252,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 6.01,
+     "sum_compute_s": 125.5,
+     "mb": 10.64
+    },
+    {
+     "round": 2,
+     "max_compute_s": 6.13,
+     "sum_compute_s": 126.7,
+     "mb": 10.64
+    },
+    {
+     "round": 3,
+     "max_compute_s": 6.59,
+     "sum_compute_s": 125.2,
+     "mb": 10.64
+    },
+    {
+     "round": 4,
+     "max_compute_s": 5.85,
+     "sum_compute_s": 122.2,
+     "mb": 10.64
+    },
+    {
+     "round": 5,
+     "max_compute_s": 5.99,
+     "sum_compute_s": 122.8,
+     "mb": 10.64
+    },
+    {
+     "round": 6,
+     "max_compute_s": 6.14,
+     "sum_compute_s": 121.5,
+     "mb": 10.64
+    },
+    {
+     "round": 7,
+     "max_compute_s": 6.4,
+     "sum_compute_s": 122.7,
+     "mb": 10.64
+    },
+    {
+     "round": 8,
+     "max_compute_s": 6.17,
+     "sum_compute_s": 122.9,
+     "mb": 10.64
+    },
+    {
+     "round": 9,
+     "max_compute_s": 5.94,
+     "sum_compute_s": 122.6,
+     "mb": 10.64
+    },
+    {
+     "round": 10,
+     "max_compute_s": 6.2,
+     "sum_compute_s": 123.8,
+     "mb": 10.64
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.4646666666666667,
+   "validation_std": 0.0,
+   "comm_mb": 10536.57,
+   "minutes": 37.86677542660804,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 6.15,
+     "sum_compute_s": 124.4,
+     "mb": 1053.66
+    },
+    {
+     "round": 2,
+     "max_compute_s": 5.75,
+     "sum_compute_s": 121.7,
+     "mb": 1053.66
+    },
+    {
+     "round": 3,
+     "max_compute_s": 6.21,
+     "sum_compute_s": 124.1,
+     "mb": 1053.66
+    },
+    {
+     "round": 4,
+     "max_compute_s": 6.16,
+     "sum_compute_s": 123.4,
+     "mb": 1053.66
+    },
+    {
+     "round": 5,
+     "max_compute_s": 6.34,
+     "sum_compute_s": 124.4,
+     "mb": 1053.66
+    },
+    {
+     "round": 6,
+     "max_compute_s": 6.11,
+     "sum_compute_s": 124.0,
+     "mb": 1053.66
+    },
+    {
+     "round": 7,
+     "max_compute_s": 6.05,
+     "sum_compute_s": 123.2,
+     "mb": 1053.66
+    },
+    {
+     "round": 8,
+     "max_compute_s": 6.24,
+     "sum_compute_s": 123.1,
+     "mb": 1053.66
+    },
+    {
+     "round": 9,
+     "max_compute_s": 6.07,
+     "sum_compute_s": 123.8,
+     "mb": 1053.66
+    },
+    {
+     "round": 10,
+     "max_compute_s": 6.25,
+     "sum_compute_s": 122.6,
+     "mb": 1053.66
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 0.3,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.6560000000000001,
+   "validation_std": 1.1102230246251565e-16,
+   "comm_mb": 10536.57,
+   "minutes": 37.87796547826333,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 6.15,
+     "sum_compute_s": 124.8,
+     "mb": 1053.66
+    },
+    {
+     "round": 2,
+     "max_compute_s": 6.19,
+     "sum_compute_s": 123.3,
+     "mb": 1053.66
+    },
+    {
+     "round": 3,
+     "max_compute_s": 6.42,
+     "sum_compute_s": 125.6,
+     "mb": 1053.66
+    },
+    {
+     "round": 4,
+     "max_compute_s": 6.33,
+     "sum_compute_s": 123.6,
+     "mb": 1053.66
+    },
+    {
+     "round": 5,
+     "max_compute_s": 6.02,
+     "sum_compute_s": 123.8,
+     "mb": 1053.66
+    },
+    {
+     "round": 6,
+     "max_compute_s": 6.25,
+     "sum_compute_s": 123.6,
+     "mb": 1053.66
+    },
+    {
+     "round": 7,
+     "max_compute_s": 6.31,
+     "sum_compute_s": 123.4,
+     "mb": 1053.66
+    },
+    {
+     "round": 8,
+     "max_compute_s": 6.29,
+     "sum_compute_s": 123.5,
+     "mb": 1053.66
+    },
+    {
+     "round": 9,
+     "max_compute_s": 6.09,
+     "sum_compute_s": 123.7,
+     "mb": 1053.66
+    },
+    {
+     "round": 10,
+     "max_compute_s": 5.98,
+     "sum_compute_s": 123.1,
+     "mb": 1053.66
+    }
+   ],
+   "label": "trial 2"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 0.3,
+    "batch_size": 64
+   },
+   "compression": "none",
+   "accuracy": 0.4711666666666668,
+   "validation_std": 1.1102230246251565e-16,
+   "comm_mb": 10536.57,
+   "minutes": 37.74541818326292,
+   "parameter_count": 28810,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 5.24,
+     "sum_compute_s": 111.6,
+     "mb": 1053.66
+    },
+    {
+     "round": 2,
+     "max_compute_s": 5.4,
+     "sum_compute_s": 110.5,
+     "mb": 1053.66
+    },
+    {
+     "round": 3,
+     "max_compute_s": 5.34,
+     "sum_compute_s": 110.8,
+     "mb": 1053.66
+    },
+    {
+     "round": 4,
+     "max_compute_s": 5.4,
+     "sum_compute_s": 111.2,
+     "mb": 1053.66
+    },
+    {
+     "round": 5,
+     "max_compute_s": 5.56,
+     "sum_compute_s": 111.4,
+     "mb": 1053.66
+    },
+    {
+     "round": 6,
+     "max_compute_s": 5.49,
+     "sum_compute_s": 111.6,
+     "mb": 1053.66
+    },
+    {
+     "round": 7,
+     "max_compute_s": 5.47,
+     "sum_compute_s": 111.3,
+     "mb": 1053.66
+    },
+    {
+     "round": 8,
+     "max_compute_s": 5.52,
+     "sum_compute_s": 111.3,
+     "mb": 1053.66
+    },
+    {
+     "round": 9,
+     "max_compute_s": 5.45,
+     "sum_compute_s": 111.8,
+     "mb": 1053.66
+    },
+    {
+     "round": 10,
+     "max_compute_s": 5.2,
+     "sum_compute_s": 109.9,
+     "mb": 1053.66
+    }
+   ],
+   "label": "trial 3"
+  }
+ ],
+ "decisions": [
+  {
+   "structure_fixed": {
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   }
+  },
+  {
+   "structure_fixed": {
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 0.3,
+    "batch_size": 32
+   }
+  },
+  {
+   "structure_fixed": {
+    "topology": "mesh",
+    "aggregation": "uniform",
+    "sync_mode": "sync",
+    "lr_factor": 0.3,
+    "batch_size": 64
+   }
+  }
+ ],
+ "selected": "trial 2",
+ "best_validation_accuracy": 0.6560000000000001,
+ "test_accuracy": 0.6561,
+ "test_std": 0.0,
+ "macro_f1": 0.6426064037215964,
+ "deployed_node": "node1",
+ "deployed_test_accuracy": 0.6561,
+ "deployed_macro_f1": 0.6426064037215966,
+ "comm_mb_total": 31716.14,
+ "minutes_total": 114.8859123105486,
+ "pc_seconds": 5326.8,
+ "log": [
+  "01:21:53 fashion_mnist dirichlet_a01 seed 42: 100 virtual nodes, shard sizes 16-3563, arm topo_complete, budget 10x5, data run-13bc391cd1d243a7be2e887b67e2c210",
+  "01:21:53 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:24:02   round 1/10: 125s compute, 10.6 MB",
+  "01:26:12   round 2/10: 127s compute, 10.6 MB",
+  "01:28:21   round 3/10: 125s compute, 10.6 MB",
+  "01:30:26   round 4/10: 122s compute, 10.6 MB",
+  "01:32:32   round 5/10: 123s compute, 10.6 MB",
+  "01:34:37   round 6/10: 121s compute, 10.6 MB",
+  "01:36:43   round 7/10: 123s compute, 10.6 MB",
+  "01:38:49   round 8/10: 123s compute, 10.6 MB",
+  "01:40:54   round 9/10: 123s compute, 10.6 MB",
+  "01:43:01   round 10/10: 124s compute, 10.6 MB",
+  "01:43:58 baseline: validation 0.3186, 106.4 MB, 1.4 min",
+  "01:43:58 trial 1: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"uniform\", \"sync_mode\": \"sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:46:08   round 1/10: 124s compute, 1053.7 MB",
+  "01:48:14   round 2/10: 122s compute, 1053.7 MB",
+  "01:50:24   round 3/10: 124s compute, 1053.7 MB",
+  "01:52:32   round 4/10: 123s compute, 1053.7 MB",
+  "01:54:42   round 5/10: 124s compute, 1053.7 MB",
+  "01:56:51   round 6/10: 124s compute, 1053.7 MB",
+  "01:58:59   round 7/10: 123s compute, 1053.7 MB",
+  "02:01:07   round 8/10: 123s compute, 1053.7 MB",
+  "02:03:15   round 9/10: 124s compute, 1053.7 MB",
+  "02:05:23   round 10/10: 123s compute, 1053.7 MB",
+  "02:06:19 trial 1: validation 0.4647, 10536.6 MB, 37.9 min",
+  "02:06:20 trial 2: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"uniform\", \"sync_mode\": \"sync\", \"lr_factor\": 0.3, \"batch_size\": 32} (none)",
+  "02:08:30   round 1/10: 125s compute, 1053.7 MB",
+  "02:10:38   round 2/10: 123s compute, 1053.7 MB",
+  "02:12:48   round 3/10: 126s compute, 1053.7 MB",
+  "02:14:57   round 4/10: 124s compute, 1053.7 MB",
+  "02:17:06   round 5/10: 124s compute, 1053.7 MB",
+  "02:19:14   round 6/10: 124s compute, 1053.7 MB",
+  "02:21:23   round 7/10: 123s compute, 1053.7 MB",
+  "02:23:31   round 8/10: 124s compute, 1053.7 MB",
+  "02:25:39   round 9/10: 124s compute, 1053.7 MB",
+  "02:27:48   round 10/10: 123s compute, 1053.7 MB",
+  "02:28:43 trial 2: validation 0.6560, 10536.6 MB, 37.9 min",
+  "02:28:44 trial 3: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"uniform\", \"sync_mode\": \"sync\", \"lr_factor\": 0.3, \"batch_size\": 64} (none)",
+  "02:30:40   round 1/10: 112s compute, 1053.7 MB",
+  "02:32:35   round 2/10: 110s compute, 1053.7 MB",
+  "02:34:31   round 3/10: 111s compute, 1053.7 MB",
+  "02:36:28   round 4/10: 111s compute, 1053.7 MB",
+  "02:38:24   round 5/10: 111s compute, 1053.7 MB",
+  "02:40:21   round 6/10: 112s compute, 1053.7 MB",
+  "02:42:17   round 7/10: 111s compute, 1053.7 MB",
+  "02:44:13   round 8/10: 111s compute, 1053.7 MB",
+  "02:46:10   round 9/10: 112s compute, 1053.7 MB",
+  "02:48:05   round 10/10: 110s compute, 1053.7 MB",
+  "02:49:02 trial 3: validation 0.4712, 10536.6 MB, 37.7 min",
+  "02:50:32 selected trial 2: validation 0.6560, test 0.6561, macro-F1 0.6426"
+ ]
+}

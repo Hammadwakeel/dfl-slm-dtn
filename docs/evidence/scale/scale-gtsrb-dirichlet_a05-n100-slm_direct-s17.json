@@ -1,0 +1,426 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "gtsrb",
+ "split": "dirichlet_a05",
+ "seed": 17,
+ "nodes": 100,
+ "arm": "slm_direct",
+ "budget": {
+  "rounds": 15,
+  "local_epochs": 5
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-a965e3c3f748431b9d265e892504bebd",
+ "shard_sizes": [
+  501,
+  281,
+  393,
+  309,
+  406,
+  369,
+  360,
+  273,
+  346,
+  355,
+  242,
+  368,
+  393,
+  282,
+  227,
+  384,
+  274,
+  440,
+  260,
+  306,
+  287,
+  300,
+  356,
+  220,
+  224,
+  397,
+  223,
+  294,
+  298,
+  290,
+  271,
+  611,
+  497,
+  307,
+  541,
+  312,
+  469,
+  230,
+  345,
+  506,
+  489,
+  301,
+  393,
+  276,
+  315,
+  259,
+  501,
+  775,
+  355,
+  273,
+  420,
+  371,
+  410,
+  278,
+  273,
+  328,
+  477,
+  314,
+  413,
+  337,
+  284,
+  268,
+  327,
+  302,
+  279,
+  349,
+  279,
+  214,
+  255,
+  437,
+  531,
+  317,
+  311,
+  330,
+  355,
+  438,
+  412,
+  355,
+  269,
+  313,
+  294,
+  268,
+  425,
+  152,
+  390,
+  393,
+  316,
+  437,
+  375,
+  330,
+  508,
+  346,
+  370,
+  389,
+  362,
+  526,
+  431,
+  230,
+  298,
+  518
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.402433052792655,
+   "validation_std": 0.052478837675234744,
+   "comm_mb": 186.003,
+   "minutes": 1.1177681861308735,
+   "parameter_count": 33643,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 2.13,
+     "sum_compute_s": 102.2,
+     "mb": 12.4
+    },
+    {
+     "round": 2,
+     "max_compute_s": 1.71,
+     "sum_compute_s": 101.1,
+     "mb": 12.4
+    },
+    {
+     "round": 3,
+     "max_compute_s": 1.83,
+     "sum_compute_s": 101.9,
+     "mb": 12.4
+    },
+    {
+     "round": 4,
+     "max_compute_s": 1.77,
+     "sum_compute_s": 102.5,
+     "mb": 12.4
+    },
+    {
+     "round": 5,
+     "max_compute_s": 1.87,
+     "sum_compute_s": 101.7,
+     "mb": 12.4
+    },
+    {
+     "round": 6,
+     "max_compute_s": 1.9,
+     "sum_compute_s": 102.1,
+     "mb": 12.4
+    },
+    {
+     "round": 7,
+     "max_compute_s": 1.91,
+     "sum_compute_s": 102.2,
+     "mb": 12.4
+    },
+    {
+     "round": 8,
+     "max_compute_s": 1.83,
+     "sum_compute_s": 102.1,
+     "mb": 12.4
+    },
+    {
+     "round": 9,
+     "max_compute_s": 1.82,
+     "sum_compute_s": 102.4,
+     "mb": 12.4
+    },
+    {
+     "round": 10,
+     "max_compute_s": 1.83,
+     "sum_compute_s": 102.2,
+     "mb": 12.4
+    },
+    {
+     "round": 11,
+     "max_compute_s": 1.85,
+     "sum_compute_s": 102.1,
+     "mb": 12.4
+    },
+    {
+     "round": 12,
+     "max_compute_s": 1.92,
+     "sum_compute_s": 102.5,
+     "mb": 12.4
+    },
+    {
+     "round": 13,
+     "max_compute_s": 1.93,
+     "sum_compute_s": 102.2,
+     "mb": 12.4
+    },
+    {
+     "round": 14,
+     "max_compute_s": 1.92,
+     "sum_compute_s": 102.5,
+     "mb": 12.4
+    },
+    {
+     "round": 15,
+     "max_compute_s": 1.82,
+     "sum_compute_s": 103.0,
+     "mb": 12.4
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 3.0,
+    "batch_size": 64
+   },
+   "compression": "int8",
+   "accuracy": 0.9928589645498596,
+   "validation_std": 2.220446049250313e-16,
+   "comm_mb": 20551.9545,
+   "minutes": 72.37454428853133,
+   "parameter_count": 132715,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 2.24,
+     "sum_compute_s": 110.8,
+     "mb": 1370.13
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.01,
+     "sum_compute_s": 110.9,
+     "mb": 1370.13
+    },
+    {
+     "round": 3,
+     "max_compute_s": 1.98,
+     "sum_compute_s": 110.5,
+     "mb": 1370.13
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.05,
+     "sum_compute_s": 110.2,
+     "mb": 1370.13
+    },
+    {
+     "round": 5,
+     "max_compute_s": 1.98,
+     "sum_compute_s": 110.6,
+     "mb": 1370.13
+    },
+    {
+     "round": 6,
+     "max_compute_s": 1.98,
+     "sum_compute_s": 110.5,
+     "mb": 1370.13
+    },
+    {
+     "round": 7,
+     "max_compute_s": 2.02,
+     "sum_compute_s": 110.8,
+     "mb": 1370.13
+    },
+    {
+     "round": 8,
+     "max_compute_s": 2.15,
+     "sum_compute_s": 110.4,
+     "mb": 1370.13
+    },
+    {
+     "round": 9,
+     "max_compute_s": 1.99,
+     "sum_compute_s": 110.1,
+     "mb": 1370.13
+    },
+    {
+     "round": 10,
+     "max_compute_s": 2.11,
+     "sum_compute_s": 110.2,
+     "mb": 1370.13
+    },
+    {
+     "round": 11,
+     "max_compute_s": 1.97,
+     "sum_compute_s": 110.6,
+     "mb": 1370.13
+    },
+    {
+     "round": 12,
+     "max_compute_s": 1.96,
+     "sum_compute_s": 110.4,
+     "mb": 1370.13
+    },
+    {
+     "round": 13,
+     "max_compute_s": 2.05,
+     "sum_compute_s": 110.4,
+     "mb": 1370.13
+    },
+    {
+     "round": 14,
+     "max_compute_s": 2.02,
+     "sum_compute_s": 110.4,
+     "mb": 1370.13
+    },
+    {
+     "round": 15,
+     "max_compute_s": 2.0,
+     "sum_compute_s": 110.1,
+     "mb": 1370.13
+    }
+   ],
+   "label": "trial 1"
+  }
+ ],
+ "decisions": [
+  {
+   "finish": false,
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 3.0,
+    "batch_size": 64
+   },
+   "why": "SLM Agent: Testing the large model on the most accurate mesh topology with higher learning rate and batch size to maximize potential accuracy gains.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 12.3
+  },
+  {
+   "finish": true,
+   "params": null,
+   "why": "SLM Agent: finish. The current configuration achieves 0.9929 accuracy, which is the highest possible given that no other topology or hyperparameter combination can realistically exceed this margin on non-IID GTSRB data within the remaining budget.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 18.7
+  }
+ ],
+ "selected": "trial 1",
+ "best_validation_accuracy": 0.9928589645498596,
+ "test_accuracy": 0.954710213776722,
+ "test_std": 2.6247956380442253e-05,
+ "macro_f1": 0.9164426735227942,
+ "deployed_node": "node1",
+ "deployed_test_accuracy": 0.9547110055423594,
+ "deployed_macro_f1": 0.9164415041210867,
+ "comm_mb_total": 20737.9575,
+ "minutes_total": 73.4923124746622,
+ "pc_seconds": 3659.1,
+ "log": [
+  "00:17:52 gtsrb dirichlet_a05 seed 17: 100 virtual nodes, shard sizes 152-775, arm slm_direct, budget 15x5, data run-a965e3c3f748431b9d265e892504bebd",
+  "00:17:52 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "00:19:38   round 1/15: 102s compute, 12.4 MB",
+  "00:21:22   round 2/15: 101s compute, 12.4 MB",
+  "00:23:07   round 3/15: 102s compute, 12.4 MB",
+  "00:24:53   round 4/15: 103s compute, 12.4 MB",
+  "00:26:37   round 5/15: 102s compute, 12.4 MB",
+  "00:28:22   round 6/15: 102s compute, 12.4 MB",
+  "00:30:08   round 7/15: 102s compute, 12.4 MB",
+  "00:31:53   round 8/15: 102s compute, 12.4 MB",
+  "00:33:38   round 9/15: 102s compute, 12.4 MB",
+  "00:35:24   round 10/15: 102s compute, 12.4 MB",
+  "00:37:09   round 11/15: 102s compute, 12.4 MB",
+  "00:38:54   round 12/15: 103s compute, 12.4 MB",
+  "00:40:40   round 13/15: 102s compute, 12.4 MB",
+  "00:42:25   round 14/15: 103s compute, 12.4 MB",
+  "00:44:11   round 15/15: 103s compute, 12.4 MB",
+  "00:44:57 baseline: validation 0.4024, 186.0 MB, 1.1 min",
+  "00:45:09 decision 1: SLM Agent: Testing the large model on the most accurate mesh topology with higher learning rate and batch size to maximize potential accuracy gains.",
+  "00:45:09 trial 1: {\"model\": \"large\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 3.0, \"batch_size\": 64} (int8)",
+  "00:47:08   round 1/15: 111s compute, 1370.1 MB",
+  "00:49:07   round 2/15: 111s compute, 1370.1 MB",
+  "00:51:06   round 3/15: 110s compute, 1370.1 MB",
+  "00:53:04   round 4/15: 110s compute, 1370.1 MB",
+  "00:55:03   round 5/15: 111s compute, 1370.1 MB",
+  "00:57:01   round 6/15: 110s compute, 1370.1 MB",
+  "00:59:00   round 7/15: 111s compute, 1370.1 MB",
+  "01:00:58   round 8/15: 110s compute, 1370.1 MB",
+  "01:02:57   round 9/15: 110s compute, 1370.1 MB",
+  "01:04:55   round 10/15: 110s compute, 1370.1 MB",
+  "01:06:54   round 11/15: 111s compute, 1370.1 MB",
+  "01:08:52   round 12/15: 110s compute, 1370.1 MB",
+  "01:10:51   round 13/15: 110s compute, 1370.1 MB",
+  "01:12:49   round 14/15: 110s compute, 1370.1 MB",
+  "01:14:47   round 15/15: 110s compute, 1370.1 MB",
+  "01:15:42 trial 1: validation 0.9929, 20552.0 MB, 72.4 min",
+  "01:16:00 decision 2: SLM Agent: finish. The current configuration achieves 0.9929 accuracy, which is the highest possible given that no other topology or hyperparameter combination can realistically exceed this margin on non-IID GTSRB data within the remaining budget.",
+  "01:18:42 selected trial 1: validation 0.9929, test 0.9547, macro-F1 0.9164"
+ ]
+}

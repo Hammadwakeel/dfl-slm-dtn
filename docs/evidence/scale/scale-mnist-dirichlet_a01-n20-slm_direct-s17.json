@@ -1,0 +1,344 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a01",
+ "seed": 17,
+ "nodes": 20,
+ "arm": "slm_direct",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-d2842d4bc6744e99bb69409ae53d68bf",
+ "shard_sizes": [
+  7153,
+  4981,
+  2328,
+  7934,
+  6887,
+  1424,
+  2225,
+  653,
+  3501,
+  817,
+  2781,
+  4440,
+  572,
+  3416,
+  177,
+  497,
+  2308,
+  91,
+  935,
+  881
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.9,
+  "star": 1.9,
+  "bidirectional_ring": 2.0,
+  "exponential": 5.0,
+  "mesh": 19.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.48817302883813973,
+   "validation_std": 0.13404302169167337,
+   "comm_mb": 12.3337,
+   "minutes": 0.8240476684927457,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 11.11,
+     "sum_compute_s": 75.6,
+     "mb": 2.47
+    },
+    {
+     "round": 2,
+     "max_compute_s": 8.97,
+     "sum_compute_s": 72.2,
+     "mb": 2.47
+    },
+    {
+     "round": 3,
+     "max_compute_s": 8.92,
+     "sum_compute_s": 72.1,
+     "mb": 2.47
+    },
+    {
+     "round": 4,
+     "max_compute_s": 8.83,
+     "sum_compute_s": 71.5,
+     "mb": 2.47
+    },
+    {
+     "round": 5,
+     "max_compute_s": 9.03,
+     "sum_compute_s": 70.7,
+     "mb": 2.47
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "int8",
+   "accuracy": 0.8799966661110187,
+   "validation_std": 5.000833472244004e-05,
+   "comm_mb": 257.3208,
+   "minutes": 1.6485809092614543,
+   "parameter_count": 129770,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 10.78,
+     "sum_compute_s": 75.4,
+     "mb": 51.46
+    },
+    {
+     "round": 2,
+     "max_compute_s": 8.59,
+     "sum_compute_s": 62.4,
+     "mb": 51.46
+    },
+    {
+     "round": 3,
+     "max_compute_s": 8.72,
+     "sum_compute_s": 62.6,
+     "mb": 51.46
+    },
+    {
+     "round": 4,
+     "max_compute_s": 8.53,
+     "sum_compute_s": 62.4,
+     "mb": 51.46
+    },
+    {
+     "round": 5,
+     "max_compute_s": 8.31,
+     "sum_compute_s": 62.2,
+     "mb": 51.46
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "int8",
+   "accuracy": 0.8940240040006666,
+   "validation_std": 8.937994077984363e-05,
+   "comm_mb": 80.9229,
+   "minutes": 1.2289134031052371,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 20.89,
+     "sum_compute_s": 82.3,
+     "mb": 16.18
+    },
+    {
+     "round": 2,
+     "max_compute_s": 8.43,
+     "sum_compute_s": 68.1,
+     "mb": 16.18
+    },
+    {
+     "round": 3,
+     "max_compute_s": 8.63,
+     "sum_compute_s": 69.6,
+     "mb": 16.18
+    },
+    {
+     "round": 4,
+     "max_compute_s": 8.49,
+     "sum_compute_s": 68.9,
+     "mb": 16.18
+    },
+    {
+     "round": 5,
+     "max_compute_s": 10.32,
+     "sum_compute_s": 80.0,
+     "mb": 16.18
+    }
+   ],
+   "label": "trial 2"
+  },
+  {
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "int8",
+   "accuracy": 0.9132688781463578,
+   "validation_std": 0.00015901636963108572,
+   "comm_mb": 257.3208,
+   "minutes": 1.7537162609137338,
+   "parameter_count": 129770,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 10.38,
+     "sum_compute_s": 74.6,
+     "mb": 51.46
+    },
+    {
+     "round": 2,
+     "max_compute_s": 10.33,
+     "sum_compute_s": 75.0,
+     "mb": 51.46
+    },
+    {
+     "round": 3,
+     "max_compute_s": 10.13,
+     "sum_compute_s": 74.1,
+     "mb": 51.46
+    },
+    {
+     "round": 4,
+     "max_compute_s": 10.11,
+     "sum_compute_s": 85.7,
+     "mb": 51.46
+    },
+    {
+     "round": 5,
+     "max_compute_s": 10.29,
+     "sum_compute_s": 74.7,
+     "mb": 51.46
+    }
+   ],
+   "label": "trial 3"
+  }
+ ],
+ "decisions": [
+  {
+   "finish": false,
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "SLM Agent: Testing the large model on the mesh topology to see if it can achieve higher accuracy than the baseline despite sending significantly more data.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 11.2
+  },
+  {
+   "finish": false,
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "SLM Agent: Testing the small model on the mesh topology to see if it can match the large model's accuracy with significantly less data transfer.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 9.8
+  },
+  {
+   "finish": false,
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "SLM Agent: Testing the large model with mesh topology and smaller batch size to see if it matches the small model's accuracy within 0.005 while sending less data.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 10.2
+  }
+ ],
+ "selected": "trial 3",
+ "best_validation_accuracy": 0.9132688781463578,
+ "test_accuracy": 0.9129849999999999,
+ "test_std": 0.00017109938632269288,
+ "macro_f1": 0.8980909304391336,
+ "deployed_node": "node4",
+ "deployed_test_accuracy": 0.9133,
+ "deployed_macro_f1": 0.8985682375833086,
+ "comm_mb_total": 607.8982000000001,
+ "minutes_total": 5.455258241773171,
+ "pc_seconds": 1576.5,
+ "log": [
+  "15:44:59 mnist dirichlet_a01 seed 17: 20 virtual nodes, shard sizes 91-7934, arm slm_direct, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "15:44:59 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "15:46:17   round 1/5: 76s compute, 2.5 MB",
+  "15:47:31   round 2/5: 72s compute, 2.5 MB",
+  "15:48:44   round 3/5: 72s compute, 2.5 MB",
+  "15:49:57   round 4/5: 72s compute, 2.5 MB",
+  "15:51:09   round 5/5: 71s compute, 2.5 MB",
+  "15:51:18 baseline: validation 0.4882, 12.3 MB, 0.8 min",
+  "15:51:29 decision 1: SLM Agent: Testing the large model on the mesh topology to see if it can achieve higher accuracy than the baseline despite sending significantly more data.",
+  "15:51:29 trial 1: {\"model\": \"large\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (int8)",
+  "15:52:46   round 1/5: 75s compute, 51.5 MB",
+  "15:53:49   round 2/5: 62s compute, 51.5 MB",
+  "15:54:52   round 3/5: 63s compute, 51.5 MB",
+  "15:55:56   round 4/5: 62s compute, 51.5 MB",
+  "15:56:59   round 5/5: 62s compute, 51.5 MB",
+  "15:57:11 trial 1: validation 0.8800, 257.3 MB, 1.6 min",
+  "15:57:21 decision 2: SLM Agent: Testing the small model on the mesh topology to see if it can match the large model's accuracy with significantly less data transfer.",
+  "15:57:21 trial 2: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (int8)",
+  "15:58:45   round 1/5: 82s compute, 16.2 MB",
+  "15:59:55   round 2/5: 68s compute, 16.2 MB",
+  "16:01:06   round 3/5: 70s compute, 16.2 MB",
+  "16:02:16   round 4/5: 69s compute, 16.2 MB",
+  "16:03:38   round 5/5: 80s compute, 16.2 MB",
+  "16:03:46 trial 2: validation 0.8940, 80.9 MB, 1.2 min",
+  "16:03:56 decision 3: SLM Agent: Testing the large model with mesh topology and smaller batch size to see if it matches the small model's accuracy within 0.005 while sending less data.",
+  "16:03:56 trial 3: {\"model\": \"large\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (int8)",
+  "16:05:12   round 1/5: 75s compute, 51.5 MB",
+  "16:06:28   round 2/5: 75s compute, 51.5 MB",
+  "16:07:43   round 3/5: 74s compute, 51.5 MB",
+  "16:09:10   round 4/5: 86s compute, 51.5 MB",
+  "16:10:25   round 5/5: 75s compute, 51.5 MB",
+  "16:10:40 trial 3: validation 0.9133, 257.3 MB, 1.8 min",
+  "16:11:05 selected trial 3: validation 0.9133, test 0.9130, macro-F1 0.8981"
+ ]
+}

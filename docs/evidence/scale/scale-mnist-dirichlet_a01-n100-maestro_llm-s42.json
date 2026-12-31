@@ -1,0 +1,421 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a01",
+ "seed": 42,
+ "nodes": 100,
+ "arm": "maestro_llm",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-d2842d4bc6744e99bb69409ae53d68bf",
+ "shard_sizes": [
+  759,
+  295,
+  135,
+  25,
+  131,
+  399,
+  377,
+  529,
+  776,
+  593,
+  222,
+  308,
+  39,
+  949,
+  180,
+  870,
+  222,
+  273,
+  1115,
+  484,
+  1121,
+  881,
+  699,
+  107,
+  234,
+  1075,
+  73,
+  162,
+  195,
+  1478,
+  55,
+  170,
+  189,
+  1174,
+  19,
+  303,
+  289,
+  1593,
+  576,
+  918,
+  336,
+  419,
+  1097,
+  389,
+  801,
+  395,
+  2254,
+  695,
+  440,
+  148,
+  535,
+  698,
+  713,
+  270,
+  533,
+  843,
+  532,
+  357,
+  89,
+  243,
+  651,
+  915,
+  177,
+  11,
+  321,
+  3533,
+  1283,
+  266,
+  155,
+  1140,
+  518,
+  666,
+  139,
+  179,
+  51,
+  617,
+  478,
+  1535,
+  17,
+  205,
+  141,
+  574,
+  289,
+  586,
+  159,
+  332,
+  668,
+  205,
+  702,
+  564,
+  150,
+  280,
+  960,
+  107,
+  263,
+  2386,
+  58,
+  329,
+  489,
+  123
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.31986997832972164,
+   "validation_std": 0.12806929271590714,
+   "comm_mb": 61.6685,
+   "minutes": 0.5770970657794493,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.08,
+     "sum_compute_s": 133.0,
+     "mb": 12.33
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.11,
+     "sum_compute_s": 131.0,
+     "mb": 12.33
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.87,
+     "sum_compute_s": 145.5,
+     "mb": 12.33
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.43,
+     "sum_compute_s": 136.4,
+     "mb": 12.33
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.18,
+     "sum_compute_s": 132.4,
+     "mb": 12.33
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 3.0,
+    "batch_size": 64
+   },
+   "compression": "none",
+   "accuracy": 0.20686781130188364,
+   "validation_std": 0.0,
+   "comm_mb": 6105.1815,
+   "minutes": 21.695863316003837,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.4,
+     "sum_compute_s": 137.8,
+     "mb": 1221.04
+    },
+    {
+     "round": 2,
+     "max_compute_s": 3.85,
+     "sum_compute_s": 126.1,
+     "mb": 1221.04
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.34,
+     "sum_compute_s": 138.1,
+     "mb": 1221.04
+    },
+    {
+     "round": 4,
+     "max_compute_s": 3.81,
+     "sum_compute_s": 127.6,
+     "mb": 1221.04
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.42,
+     "sum_compute_s": 138.0,
+     "mb": 1221.04
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.36461410235039177,
+   "validation_std": 0.13762933519915957,
+   "comm_mb": 123.337,
+   "minutes": 0.8041120049032828,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.4,
+     "sum_compute_s": 151.3,
+     "mb": 24.67
+    },
+    {
+     "round": 2,
+     "max_compute_s": 4.47,
+     "sum_compute_s": 140.7,
+     "mb": 24.67
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.55,
+     "sum_compute_s": 139.9,
+     "mb": 24.67
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.43,
+     "sum_compute_s": 138.6,
+     "mb": 24.67
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.52,
+     "sum_compute_s": 148.8,
+     "mb": 24.67
+    }
+   ],
+   "label": "trial 2"
+  },
+  {
+   "params": {
+    "model": "small",
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.36461410235039177,
+   "validation_std": 0.13762933519915957,
+   "comm_mb": 123.337,
+   "minutes": 0.9044100515654445,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.59,
+     "sum_compute_s": 139.1,
+     "mb": 24.67
+    },
+    {
+     "round": 2,
+     "max_compute_s": 9.99,
+     "sum_compute_s": 149.1,
+     "mb": 24.67
+    },
+    {
+     "round": 3,
+     "max_compute_s": 4.72,
+     "sum_compute_s": 140.3,
+     "mb": 24.67
+    },
+    {
+     "round": 4,
+     "max_compute_s": 4.58,
+     "sum_compute_s": 139.0,
+     "mb": 24.67
+    },
+    {
+     "round": 5,
+     "max_compute_s": 4.51,
+     "sum_compute_s": 139.5,
+     "mb": 24.67
+    }
+   ],
+   "label": "trial 3"
+  }
+ ],
+ "decisions": [
+  {
+   "params": {
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "async",
+    "lr_factor": 3.0,
+    "batch_size": 64
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent's 'mesh' recommendation is selected over the baseline 'directed_ring' due to its high confidence (0.75) and significant expected accuracy delta (+0.042), which addresses the slow information mixing inherent in ring topologies for non-IID data. The AggregationAgent's 'trimmed_mean' is adopted because standard FedAvg struggles with outliers in Dirichlet(a=0.1) splits, offering a robustness boost (+0.018 delta). For resources, the ResourceAgent's proposal is accepted as there are no concrete feasibility errors: 100 nodes with 118 MB free memory can support batch_size=64 (totalin",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 102.6
+  },
+  {
+   "params": {
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' to balance heterogeneity mitigation and stability, avoiding the instability of Trial 1's mesh topology while improving upon the directed ring's limited communication. The AggregationAgent strongly favors 'fedavg' based on its proven performance (0.3199) compared to the failed trial's trimmed mean (0.2069), with a high confidence delta. The ResourceAgent recommends reverting to stable parameters ('semi_sync', lr_factor=1.0, batch_size=32) after Trial 1's catastrophic failure caused by async mode and high learning rates; these settings align with",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 103.3
+  },
+  {
+   "params": {
+    "topology": "bidirectional_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "why": "FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' based on Trial 2's superior performance (0.3646) over the baseline and failed mesh trial, offering a balance of efficiency and speed. The AggregationAgent selects 'fedavg' as it consistently outperformed 'trimmed_mean' in this non-IID MNIST setup, with an expected accuracy delta of +0.0457. The ResourceAgent proposes replicating the exact successful hyperparameters from Trial 2 ('semi_sync', lr=1.0, batch_size=32) because they yielded the highest validation accuracy (0.3646), whereas aggressive settings in Trial 1 caused instability. Since Tria",
+   "calls": 4,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "debate_rounds": 1,
+   "latency_s": 159.4
+  }
+ ],
+ "selected": "trial 2",
+ "best_validation_accuracy": 0.36461410235039177,
+ "test_accuracy": 0.368577,
+ "test_std": 0.13844746141045708,
+ "macro_f1": 0.269560214858379,
+ "deployed_node": "node66",
+ "deployed_test_accuracy": 0.6468,
+ "deployed_macro_f1": 0.5740138303555253,
+ "comm_mb_total": 6413.524,
+ "minutes_total": 23.981482438252012,
+ "pc_seconds": 3583.8,
+ "log": [
+  "01:36:22 mnist dirichlet_a01 seed 42: 100 virtual nodes, shard sizes 11-3533, arm maestro_llm, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "01:36:22 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "01:38:42   round 1/5: 133s compute, 12.3 MB",
+  "01:40:59   round 2/5: 131s compute, 12.3 MB",
+  "01:43:31   round 3/5: 145s compute, 12.3 MB",
+  "01:45:54   round 4/5: 136s compute, 12.3 MB",
+  "01:48:13   round 5/5: 132s compute, 12.3 MB",
+  "01:48:53 baseline: validation 0.3199, 61.7 MB, 0.6 min",
+  "01:50:36 decision 1: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent's 'mesh' recommendation is selected over the baseline 'directed_ring' due to its high confidence (0.75) and significant expected accuracy delta (+0.042), which addresses the slow information mixing inherent in ring topologies for non-",
+  "01:50:36 trial 1: {\"model\": \"small\", \"topology\": \"mesh\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"async\", \"lr_factor\": 3.0, \"batch_size\": 64} (none)",
+  "01:53:13   round 1/5: 138s compute, 1221.0 MB",
+  "01:55:37   round 2/5: 126s compute, 1221.0 MB",
+  "01:58:14   round 3/5: 138s compute, 1221.0 MB",
+  "02:00:40   round 4/5: 128s compute, 1221.0 MB",
+  "02:03:17   round 5/5: 138s compute, 1221.0 MB",
+  "02:03:59 trial 1: validation 0.2069, 6105.2 MB, 21.7 min",
+  "02:05:42 decision 2: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' to balance heterogeneity mitigation and stability, avoiding the instability of Trial 1's mesh topology while improving upon the directed ring's limited communication. The AggregationAgent strongly favor",
+  "02:05:42 trial 2: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "02:08:21   round 1/5: 151s compute, 24.7 MB",
+  "02:10:48   round 2/5: 141s compute, 24.7 MB",
+  "02:13:14   round 3/5: 140s compute, 24.7 MB",
+  "02:15:40   round 4/5: 139s compute, 24.7 MB",
+  "02:18:15   round 5/5: 149s compute, 24.7 MB",
+  "02:18:58 trial 2: validation 0.3646, 123.3 MB, 0.8 min",
+  "02:21:38 decision 3: FL-MAESTRO agents (4 calls, 1 debate round(s)): The TopologyAgent recommends 'bidirectional_ring' based on Trial 2's superior performance (0.3646) over the baseline and failed mesh trial, offering a balance of efficiency and speed. The AggregationAgent selects 'fedavg' as it consistently outperforme",
+  "02:21:38 trial 3: {\"model\": \"small\", \"topology\": \"bidirectional_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "02:24:03   round 1/5: 139s compute, 24.7 MB",
+  "02:26:39   round 2/5: 149s compute, 24.7 MB",
+  "02:29:06   round 3/5: 140s compute, 24.7 MB",
+  "02:31:31   round 4/5: 139s compute, 24.7 MB",
+  "02:33:57   round 5/5: 139s compute, 24.7 MB",
+  "02:34:47 trial 3: validation 0.3646, 123.3 MB, 0.9 min",
+  "02:35:58 selected trial 2: validation 0.3646, test 0.3686, macro-F1 0.2696"
+ ]
+}

@@ -1,0 +1,361 @@
+{
+ "study": "scalability-virtual-nodes",
+ "dataset": "mnist",
+ "split": "dirichlet_a01",
+ "seed": 17,
+ "nodes": 100,
+ "arm": "slm_direct",
+ "budget": {
+  "rounds": 5,
+  "local_epochs": 3
+ },
+ "link_mbps": 38.13,
+ "data_source": "run-d2842d4bc6744e99bb69409ae53d68bf",
+ "shard_sizes": [
+  1173,
+  689,
+  430,
+  413,
+  1186,
+  953,
+  496,
+  609,
+  750,
+  333,
+  929,
+  285,
+  645,
+  247,
+  403,
+  189,
+  632,
+  156,
+  84,
+  355,
+  69,
+  1018,
+  219,
+  465,
+  61,
+  133,
+  214,
+  467,
+  150,
+  858,
+  283,
+  635,
+  272,
+  196,
+  296,
+  67,
+  693,
+  593,
+  1928,
+  1010,
+  748,
+  118,
+  849,
+  694,
+  279,
+  1871,
+  279,
+  415,
+  331,
+  748,
+  24,
+  137,
+  1377,
+  519,
+  1684,
+  122,
+  31,
+  750,
+  526,
+  521,
+  687,
+  1503,
+  206,
+  630,
+  181,
+  333,
+  535,
+  380,
+  355,
+  698,
+  177,
+  89,
+  780,
+  75,
+  663,
+  1855,
+  223,
+  136,
+  279,
+  117,
+  868,
+  1596,
+  493,
+  388,
+  365,
+  132,
+  820,
+  177,
+  248,
+  797,
+  169,
+  238,
+  103,
+  1425,
+  593,
+  167,
+  1005,
+  247,
+  1347,
+  314
+ ],
+ "degree": {
+  "directed_ring": 1.0,
+  "chain": 1.98,
+  "star": 1.98,
+  "bidirectional_ring": 2.0,
+  "exponential": 7.0,
+  "mesh": 99.0
+ },
+ "trials": [
+  {
+   "params": {
+    "model": "small",
+    "topology": "directed_ring",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 32
+   },
+   "compression": "none",
+   "accuracy": 0.308614769128188,
+   "validation_std": 0.12028444081658228,
+   "comm_mb": 61.6685,
+   "minutes": 0.4992782124567223,
+   "parameter_count": 32794,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 3.92,
+     "sum_compute_s": 132.3,
+     "mb": 12.33
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.72,
+     "sum_compute_s": 131.6,
+     "mb": 12.33
+    },
+    {
+     "round": 3,
+     "max_compute_s": 5.01,
+     "sum_compute_s": 143.6,
+     "mb": 12.33
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.69,
+     "sum_compute_s": 133.4,
+     "mb": 12.33
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.68,
+     "sum_compute_s": 132.8,
+     "mb": 12.33
+    }
+   ],
+   "label": "baseline"
+  },
+  {
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "int8",
+   "accuracy": 0.3719953325554259,
+   "validation_std": 0.0001856230826080914,
+   "comm_mb": 6703.884,
+   "minutes": 23.68659795309963,
+   "parameter_count": 129770,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 5.27,
+     "sum_compute_s": 100.0,
+     "mb": 1340.78
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.46,
+     "sum_compute_s": 90.1,
+     "mb": 1340.78
+    },
+    {
+     "round": 3,
+     "max_compute_s": 2.3,
+     "sum_compute_s": 92.4,
+     "mb": 1340.78
+    },
+    {
+     "round": 4,
+     "max_compute_s": 2.29,
+     "sum_compute_s": 89.1,
+     "mb": 1340.78
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.34,
+     "sum_compute_s": 89.4,
+     "mb": 1340.78
+    }
+   ],
+   "label": "trial 1"
+  },
+  {
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "compression": "int8",
+   "accuracy": 0.14669111518586433,
+   "validation_std": 2.7755575615628914e-17,
+   "comm_mb": 6703.884,
+   "minutes": 23.715422249770906,
+   "parameter_count": 129770,
+   "rounds": [
+    {
+     "round": 1,
+     "max_compute_s": 4.24,
+     "sum_compute_s": 100.9,
+     "mb": 1340.78
+    },
+    {
+     "round": 2,
+     "max_compute_s": 2.33,
+     "sum_compute_s": 89.8,
+     "mb": 1340.78
+    },
+    {
+     "round": 3,
+     "max_compute_s": 2.3,
+     "sum_compute_s": 89.4,
+     "mb": 1340.78
+    },
+    {
+     "round": 4,
+     "max_compute_s": 5.22,
+     "sum_compute_s": 100.0,
+     "mb": 1340.78
+    },
+    {
+     "round": 5,
+     "max_compute_s": 2.31,
+     "sum_compute_s": 89.7,
+     "mb": 1340.78
+    }
+   ],
+   "label": "trial 2"
+  }
+ ],
+ "decisions": [
+  {
+   "finish": false,
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "fedavg",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "SLM Agent: Testing the large model on the mesh topology with a larger batch size to see if it can beat the baseline accuracy despite higher data costs.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 10.6
+  },
+  {
+   "finish": false,
+   "params": {
+    "model": "large",
+    "topology": "mesh",
+    "aggregation": "trimmed_mean",
+    "sync_mode": "semi_sync",
+    "lr_factor": 1.0,
+    "batch_size": 64
+   },
+   "why": "SLM Agent: Switching aggregation to trimmed_mean may improve robustness against non-IID data without significantly increasing communication cost.",
+   "calls": 2,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 18.8
+  },
+  {
+   "finish": true,
+   "params": null,
+   "why": "SLM Agent: finish. Further trials are unlikely to improve validation accuracy by at least 0.005 given the significant performance drop observed with other aggregation methods and the lack of promising variations in previous tests.",
+   "calls": 1,
+   "models": [
+    "qwen3.5:4b"
+   ],
+   "repairs": [],
+   "latency_s": 11.1
+  }
+ ],
+ "selected": "trial 1",
+ "best_validation_accuracy": 0.3719953325554259,
+ "test_accuracy": 0.37635199999999996,
+ "test_std": 9.947864092356208e-05,
+ "macro_f1": 0.31143233015080013,
+ "deployed_node": "node94",
+ "deployed_test_accuracy": 0.3766,
+ "deployed_macro_f1": 0.3116955765286286,
+ "comm_mb_total": 13469.4365,
+ "minutes_total": 47.90129841532726,
+ "pc_seconds": 2226.6,
+ "log": [
+  "21:11:49 mnist dirichlet_a01 seed 17: 100 virtual nodes, shard sizes 24-1928, arm slm_direct, budget 5x3, data run-d2842d4bc6744e99bb69409ae53d68bf",
+  "21:11:49 baseline: {\"model\": \"small\", \"topology\": \"directed_ring\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 32} (none)",
+  "21:14:08   round 1/5: 132s compute, 12.3 MB",
+  "21:16:26   round 2/5: 132s compute, 12.3 MB",
+  "21:18:57   round 3/5: 144s compute, 12.3 MB",
+  "21:21:16   round 4/5: 133s compute, 12.3 MB",
+  "21:23:35   round 5/5: 133s compute, 12.3 MB",
+  "21:24:15 baseline: validation 0.3086, 61.7 MB, 0.5 min",
+  "21:24:25 decision 1: SLM Agent: Testing the large model on the mesh topology with a larger batch size to see if it can beat the baseline accuracy despite higher data costs.",
+  "21:24:25 trial 1: {\"model\": \"large\", \"topology\": \"mesh\", \"aggregation\": \"fedavg\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (int8)",
+  "21:26:14   round 1/5: 100s compute, 1340.8 MB",
+  "21:27:52   round 2/5: 90s compute, 1340.8 MB",
+  "21:29:33   round 3/5: 92s compute, 1340.8 MB",
+  "21:31:11   round 4/5: 89s compute, 1340.8 MB",
+  "21:32:48   round 5/5: 89s compute, 1340.8 MB",
+  "21:33:50 trial 1: validation 0.3720, 6703.9 MB, 23.7 min",
+  "21:34:09 decision 2: SLM Agent: Switching aggregation to trimmed_mean may improve robustness against non-IID data without significantly increasing communication cost.",
+  "21:34:09 trial 2: {\"model\": \"large\", \"topology\": \"mesh\", \"aggregation\": \"trimmed_mean\", \"sync_mode\": \"semi_sync\", \"lr_factor\": 1.0, \"batch_size\": 64} (int8)",
+  "21:36:38   round 1/5: 101s compute, 1340.8 MB",
+  "21:38:56   round 2/5: 90s compute, 1340.8 MB",
+  "21:41:13   round 3/5: 89s compute, 1340.8 MB",
+  "21:43:40   round 4/5: 100s compute, 1340.8 MB",
+  "21:45:57   round 5/5: 90s compute, 1340.8 MB",
+  "21:46:58 trial 2: validation 0.1467, 6703.9 MB, 23.7 min",
+  "21:47:10 decision 3: SLM Agent: finish. Further trials are unlikely to improve validation accuracy by at least 0.005 given the significant performance drop observed with other aggregation methods and the lack of promising variations in previous tests.",
+  "21:48:48 selected trial 1: validation 0.3720, test 0.3764, macro-F1 0.3114"
+ ]
+}

@@ -29,7 +29,7 @@
             country={Country}}
 
 \begin{abstract}
-Decentralized federated learning (DFL) lets edge devices train a shared model by exchanging models with their peers, without a central server and without sharing raw data. A real deployment, however, depends on several coupled choices: the model, the peer topology, the aggregation rule, the synchronization mode and the training hyperparameters. Under non-IID data these choices change accuracy and communication cost strongly, and every trial trains the whole collaborative physical AI network, so only a few trials fit in a budget. This paper proposes the \slm{}, in which a small language model (Qwen3.5 4B, not fine-tuned) running on the master node of a collaborative physical AI network acts as the decision layer of an SLM-orchestrated digital twin (DTN) of eight Jetson Orin Nano physical AI nodes. An agentic physical AI coordinator on the master node validates and executes every answer and sends recursive feedback to the nodes, which exchange int8 models peer to peer; the digital twin virtualizes the network and evaluates every model independently on shared validation and test splits. The SLM reads the measured accuracy, data and time of every trial and answers with a whole configuration, without search or sweeps. On MNIST, Fashion-MNIST and FEMNIST at a Dirichlet concentration of $\alpha=0.5$, and against eight literature baselines at an equal training budget (81 runs on the physical AI network), the \slm{} reaches the highest mean test accuracy of $90.83\pm0.34\%$ and a Macro-F1 score of $85.60\pm0.34\%$, and is first in 9 of 9 (dataset, seed) cells. On a fourth dataset, GTSRB traffic signs, it also has the highest mean accuracy at $\alpha=0.1$, $0.5$ and $0.7$ (92.11\%, 97.31\% and 97.78\%). On the three main datasets its test accuracy is significantly higher than that of every baseline, and its gain over the initial model is significantly larger than that of six of the eight. It sends $0.65\times$ the data and uses $0.78\times$ the wall-clock of the strongest baseline, partly because it stops early when the measured results stop improving. Pre-registered ablations show that the mesh topology and the larger model produce the accuracy, that int8 exchange costs no accuracy, and that the SLM's decisions beat random configurations from the same menu by 3.87 points. These results support small on-device language models as practical controllers of real DFL deployments.
+Decentralized federated learning (DFL) lets edge devices train a shared model by exchanging models with their peers, without a central server and without sharing raw data. A real deployment, however, depends on several coupled choices: the model, the peer topology, the aggregation rule, the synchronization mode and the training hyperparameters. Under non-IID data these choices change accuracy and communication cost strongly, and every trial trains the whole collaborative physical AI network, so only a few trials fit in a budget. This paper proposes the \slm{}, in which a small language model (Qwen3.5 4B, not fine-tuned) running on the master node of a collaborative physical AI network acts as the decision layer of an SLM-orchestrated digital twin (DTN) of eight Jetson Orin Nano physical AI nodes. An agentic physical AI coordinator on the master node validates and executes every answer and sends recursive feedback to the nodes, which exchange int8 models peer to peer; the digital twin virtualizes the network and evaluates every model independently on shared validation and test splits. The SLM reads the measured accuracy, data and time of every trial and answers with a whole configuration, without search or sweeps. On MNIST, Fashion-MNIST and FEMNIST at a Dirichlet concentration of $\alpha=0.5$, and against eight literature baselines at an equal training budget (81 runs on the physical AI network), the \slm{} reaches the highest mean test accuracy of $90.83\pm0.34\%$ and a Macro-F1 score of $85.60\pm0.34\%$, and is first in 9 of 9 (dataset, seed) cells. On a fourth dataset, GTSRB traffic signs, it also has the highest mean accuracy at $\alpha=0.1$, $0.5$ and $0.7$ (92.11\%, 97.31\% and 97.78\%). In simulations it leads every compared method with 20 nodes, while its advantage is not consistent with 100 nodes. On the three main datasets its test accuracy is significantly higher than that of every baseline, and its gain over the initial model is significantly larger than that of six of the eight. It sends $0.65\times$ the data and uses $0.78\times$ the wall-clock of the strongest baseline, partly because it stops early when the measured results stop improving. Pre-registered ablations show that the mesh topology and the larger model produce the accuracy, that int8 exchange costs no accuracy, and that the SLM's decisions beat random configurations from the same menu by 3.87 points. These results support small on-device language models as practical controllers of real DFL deployments.
 \end{abstract}
 
 \begin{keyword}
@@ -328,36 +328,79 @@ Random config. & \textbf{+18.56} (0.006) & \textbf{+3.87} (0.003) & \textbf{+4.3
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:alpha} compares the gain at three levels of data skew. The advantage is largest under strong skew ($\alpha=0.1$), where the \slm{} reaches 79.67\% mean test accuracy against 72.82\% for the complete graph and 67.81\% for FL-MAESTRO. It does not win everywhere: on MNIST at $\alpha=0.1$, FL-MAESTRO has the higher mean accuracy (88.87\% vs.\ 87.91\%). At the weaker skew $\alpha=0.7$ the \slm{}'s gain stays significantly larger than that of the complete graph and of random configurations, while the difference to FL-MAESTRO is not significant (+0.68), so we report the two as comparable on gain under weak skew.
+\begin{table*}[t]
+\centering
+\caption{Test accuracy (\%) of all ten methods on the four datasets at three levels of data skew (eight physical AI nodes, mean $\pm$ std over three seeds, 360 runs). Bold denotes the best value in each column.}
+\label{tab:all}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{MNIST} & \multicolumn{3}{c}{Fashion-MNIST}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & $\alpha=0.1$ & $\alpha=0.5$ & $\alpha=0.7$ & $\alpha=0.1$ & $\alpha=0.5$ & $\alpha=0.7$ \\
+\midrule
+Complete graph & 85.66$\pm$7.84 & 98.64$\pm$0.24 & 98.71$\pm$0.23 & 67.28$\pm$4.94 & 88.32$\pm$0.31 & 88.70$\pm$0.16\\
+FL-MAESTRO LLM & \textbf{88.87$\pm$5.53} & 98.56$\pm$0.15 & 98.29$\pm$1.03 & 50.15$\pm$15.21 & 88.20$\pm$0.64 & 88.15$\pm$0.97\\
+Hyperband & 53.74$\pm$7.02 & 97.60$\pm$1.00 & 96.44$\pm$0.85 & 56.16$\pm$11.67 & 87.28$\pm$1.26 & 82.65$\pm$3.44\\
+Random search & 58.30$\pm$11.83 & 95.54$\pm$3.42 & 98.59$\pm$0.17 & 43.27$\pm$6.46 & 86.20$\pm$2.37 & 83.33$\pm$4.51\\
+TPE & 75.65$\pm$15.00 & 95.31$\pm$1.91 & 97.23$\pm$1.53 & 43.53$\pm$8.93 & 81.47$\pm$2.19 & 88.12$\pm$1.22\\
+Ring & 59.51$\pm$8.56 & 95.65$\pm$1.53 & 97.25$\pm$0.63 & 47.23$\pm$5.34 & 82.66$\pm$1.43 & 83.26$\pm$0.82\\
+FL-MAESTRO rules & 59.19$\pm$13.03 & 95.15$\pm$2.89 & 96.87$\pm$1.33 & 46.73$\pm$9.72 & 81.46$\pm$0.92 & 82.82$\pm$0.65\\
+FedProx & 54.40$\pm$7.69 & 94.54$\pm$2.17 & 95.58$\pm$1.52 & 43.66$\pm$5.79 & 79.92$\pm$1.36 & 81.86$\pm$1.51\\
+Random configuration & 72.66$\pm$24.73 & 96.44$\pm$2.12 & 96.75$\pm$3.58 & 62.32$\pm$17.78 & 87.36$\pm$1.76 & 83.03$\pm$2.39\\
+\slm{} (proposed) & 87.91$\pm$9.94 & \textbf{99.03$\pm$0.10} & \textbf{99.20$\pm$0.07} & \textbf{78.40$\pm$7.14} & \textbf{90.51$\pm$0.25} & \textbf{90.41$\pm$0.38}\\
+\midrule
+& \multicolumn{3}{c}{FEMNIST} & \multicolumn{3}{c}{GTSRB}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & $\alpha=0.1$ & $\alpha=0.5$ & $\alpha=0.7$ & $\alpha=0.1$ & $\alpha=0.5$ & $\alpha=0.7$ \\
+\midrule
+Complete graph & 65.53$\pm$4.37 & 81.76$\pm$0.99 & 81.84$\pm$0.42 & 77.86$\pm$1.18 & 92.53$\pm$1.25 & 93.12$\pm$0.50\\
+FL-MAESTRO LLM & 64.42$\pm$3.58 & 80.66$\pm$0.98 & 81.70$\pm$0.82 & 74.74$\pm$0.09 & 92.60$\pm$1.15 & 93.42$\pm$0.19\\
+Hyperband & 48.75$\pm$18.23 & 76.24$\pm$5.36 & 75.57$\pm$5.19 & 65.65$\pm$18.34 & 86.19$\pm$4.58 & 87.81$\pm$2.53\\
+Random search & 51.38$\pm$17.04 & 69.49$\pm$2.21 & 76.76$\pm$4.84 & 47.33$\pm$4.73 & 89.36$\pm$4.94 & 88.11$\pm$3.50\\
+TPE & 56.44$\pm$13.55 & 75.10$\pm$6.22 & 75.53$\pm$5.77 & 65.38$\pm$14.46 & 87.38$\pm$4.80 & 92.70$\pm$1.06\\
+Ring & 39.43$\pm$3.54 & 70.74$\pm$2.35 & 73.40$\pm$0.60 & 49.66$\pm$5.23 & 84.83$\pm$1.28 & 87.90$\pm$0.66\\
+FL-MAESTRO rules & 44.37$\pm$7.72 & 71.54$\pm$1.99 & 73.71$\pm$2.03 & 47.19$\pm$3.26 & 84.02$\pm$1.30 & 86.41$\pm$0.78\\
+FedProx & 39.20$\pm$3.08 & 69.42$\pm$1.41 & 73.49$\pm$1.30 & 47.15$\pm$2.42 & 82.43$\pm$1.03 & 86.13$\pm$0.64\\
+Random configuration & 49.23$\pm$10.18 & 77.82$\pm$4.50 & 80.44$\pm$3.06 & 60.95$\pm$2.94 & 89.39$\pm$6.67 & 94.91$\pm$2.40\\
+\slm{} (proposed) & \textbf{72.71$\pm$1.99} & \textbf{82.94$\pm$0.88} & \textbf{83.07$\pm$0.54} & \textbf{92.11$\pm$1.24} & \textbf{97.31$\pm$0.24} & \textbf{97.78$\pm$0.14}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:all} lists every method on every dataset. The \slm{} has the highest mean accuracy in 11 of the 12 (dataset, $\alpha$) settings; the exception is MNIST at $\alpha=0.1$. At $\alpha=0.1$ the results vary strongly between seeds on MNIST and Fashion-MNIST (std of the \slm{} 9.94 and 7.14 points), so single means there should be read with care. Table~\ref{tab:alpha} compares the gain at three levels of data skew. The advantage is largest under strong skew ($\alpha=0.1$), where the \slm{} reaches 79.67\% mean test accuracy against 72.82\% for the complete graph and 67.81\% for FL-MAESTRO. It does not win everywhere: on MNIST at $\alpha=0.1$, FL-MAESTRO has the higher mean accuracy (88.87\% vs.\ 87.91\%). At the weaker skew $\alpha=0.7$ the \slm{}'s gain stays significantly larger than that of the complete graph and of random configurations, while the difference to FL-MAESTRO is not significant (+0.68), so we report the two as comparable on gain under weak skew.
 
 \subsection{Validation on a fourth dataset: GTSRB}\label{sec:gtsrb}
+Table~\ref{tab:all} includes the comparison on GTSRB, run with the same prompt, code and budget (90 runs, 10 methods). The \slm{} has the highest mean accuracy at every $\alpha$ and is ahead of every method in 9 of 9 ($\alpha$, seed) cells. It chose the mesh and the large model (132,715 parameters) in all nine runs. With three seeds per $\alpha$ the tests have little power: the accuracy difference is Holm-significant against 7, 3 and 6 of the nine other methods at $\alpha=0.1$, $0.5$ and $0.7$. Pooled over the nine cells it is significant against all nine; the closest is the complete graph ($+7.89$ points, 95\% CI $[5.06,11.14]$, Holm $p=0.012$). This pooled test was not pre-registered, and its cells reuse the same three seeds at each $\alpha$, so we treat it as supporting evidence.
+
+Reverting one component at a time at $\alpha=0.5$ costs $5.10\pm0.80$ points for the large model and $3.40\pm0.88$ for the mesh (three seeds), while int8 exchange again costs nothing ($-0.01\pm0.56$). Unlike on the three main datasets, the model choice matters more than the topology here. The literature baselines keep the small CNN, so much of their gap on GTSRB comes from the model; the random configuration, which can also draw the large model, is 2.86--31.16 points behind.
+
+\subsection{Scalability to 20 and 100 nodes (simulation)}\label{sec:scale}
 \begin{table}[t]
 \centering
-\caption{Test accuracy (\%) on GTSRB (mean $\pm$ std over three seeds). Bold denotes the best value in each column.}
-\label{tab:gtsrb}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
+\caption{Simulated scalability: test accuracy (\%, mean $\pm$ std over three seeds) with $N$ virtual nodes. Bold denotes the best value in each row. FL-M.: FL-MAESTRO LLM agents; Random: random configuration.}
+\label{tab:scale}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcrcccc@{}}
 \toprule
-Method & $\alpha=0.1$ & $\alpha=0.5$ & $\alpha=0.7$\\
+Dataset & $\alpha$ & $N$ & \slm{} & Complete & FL-M. & Random\\
 \midrule
-Complete graph & 77.86$\pm$1.18 & 92.53$\pm$1.25 & 93.12$\pm$0.50\\
-FL-MAESTRO LLM & 74.74$\pm$0.09 & 92.60$\pm$1.15 & 93.42$\pm$0.19\\
-Hyperband & 65.65$\pm$18.34 & 86.19$\pm$4.58 & 87.81$\pm$2.53\\
-Random search & 47.33$\pm$4.73 & 89.36$\pm$4.94 & 88.11$\pm$3.50\\
-TPE & 65.38$\pm$14.46 & 87.38$\pm$4.80 & 92.70$\pm$1.06\\
-Ring & 49.66$\pm$5.23 & 84.83$\pm$1.28 & 87.90$\pm$0.66\\
-FL-MAESTRO rules & 47.19$\pm$3.26 & 84.02$\pm$1.30 & 86.41$\pm$0.78\\
-FedProx & 47.15$\pm$2.42 & 82.43$\pm$1.03 & 86.13$\pm$0.64\\
-Random configuration & 60.95$\pm$2.94 & 89.39$\pm$6.67 & 94.91$\pm$2.40\\
-\slm{} (proposed) & \textbf{92.11$\pm$1.24} & \textbf{97.31$\pm$0.24} & \textbf{97.78$\pm$0.14}\\
+MNIST & 0.5 & 20 & \textbf{98.86$\pm$0.13} & 98.12$\pm$0.12 & 98.16$\pm$0.24 & 93.17$\pm$2.98\\
+MNIST & 0.5 & 100 & \textbf{76.27$\pm$19.43} & 74.88$\pm$4.29 & 63.35$\pm$8.63 & 60.64$\pm$10.12\\
+Fashion & 0.5 & 20 & \textbf{90.42$\pm$0.21} & 86.93$\pm$0.82 & 86.96$\pm$0.70 & 82.78$\pm$6.27\\
+Fashion & 0.5 & 100 & 85.45$\pm$2.45 & 81.32$\pm$1.14 & 71.81$\pm$9.51 & \textbf{85.76$\pm$3.45}\\
+Fashion & 0.1 & 20 & \textbf{81.98$\pm$2.96} & 59.64$\pm$7.94 & 59.34$\pm$6.36 & 58.47$\pm$15.34\\
+Fashion & 0.1 & 100 & \textbf{68.24$\pm$10.17} & 63.48$\pm$3.80 & 47.41$\pm$10.87 & 60.53$\pm$15.60\\
+GTSRB & 0.5 & 20 & \textbf{96.87$\pm$0.27} & 91.47$\pm$0.40 & 90.16$\pm$0.56 & 87.94$\pm$3.63\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:gtsrb} repeats the comparison on GTSRB with the same prompt, code and budget (90 runs, 10 methods). The \slm{} has the highest mean accuracy at every $\alpha$ and is ahead of every method in 9 of 9 ($\alpha$, seed) cells. It chose the mesh and the large model (132,715 parameters) in all nine runs. With three seeds per $\alpha$ the tests have little power: the accuracy difference is Holm-significant against 7, 3 and 6 of the nine other methods at $\alpha=0.1$, $0.5$ and $0.7$. Pooled over the nine cells it is significant against all nine; the closest is the complete graph ($+7.89$ points, 95\% CI $[5.06,11.14]$, Holm $p=0.012$). This pooled test was not pre-registered, and its cells reuse the same three seeds at each $\alpha$, so we treat it as supporting evidence.
+The physical AI network has eight nodes, so larger networks are simulated on one PC. Each virtual node keeps its own weights, optimizer state and Dirichlet shard, and runs the testbed's training, aggregation and int8 or float32 exchange code; the \slm{} and FL-MAESTRO call the same Qwen3.5 4B on the master node. The training set is divided over more nodes, so each node holds fewer images. Virtual nodes are equally fast and never fail. Table~\ref{tab:scale} compares the \slm{} with three methods in the seven settings whose twelve runs are complete; the comparison is descriptive, without significance tests.
 
-Reverting one component at a time at $\alpha=0.5$ costs $5.10\pm0.80$ points for the large model and $3.40\pm0.88$ for the mesh (three seeds), while int8 exchange again costs nothing ($-0.01\pm0.56$). Unlike on the three main datasets, the model choice matters more than the topology here. The literature baselines keep the small CNN, so much of their gap on GTSRB comes from the model; the random configuration, which can also draw the large model, is 2.86--31.16 points behind.
+With 20 nodes the \slm{} is ahead of every method in all 12 (setting, seed) cells. With 100 nodes the picture is mixed. It has the highest mean in two of three settings, but on Fashion-MNIST at $\alpha=0.5$ the random configuration is slightly better (85.76\% vs.\ 85.45\%), and over the nine cells the \slm{} is ahead of the complete graph in 6, of FL-MAESTRO in 8 and of the random configuration in only 4. Its results also vary more: on MNIST at $\alpha=0.5$ the three seeds give 90.26\%, 84.47\% and 54.09\%. The mesh becomes expensive, because every node then has 99 peers: the \slm{} sends 4.4--18.0\,GB per run with 100 nodes. This is 0.24--0.57$\times$ the data of the complete graph, but more than the random configuration sends. The advantage found on eight nodes therefore carries over to 20 nodes, but not reliably to 100.
 
 \subsection{Consistency, choice of SLM, recursive feedback and overhead}
 \emph{Consistency.} Run three times per cell, the \slm{} chose the same topology, synchronization and model size in 9/9 cells (aggregation 8/9); learning rate and batch size varied. The within-cell std of test accuracy was 0.18 points, far below the 1--10-point differences between methods.
@@ -369,11 +412,11 @@ Reverting one component at a time at $\alpha=0.5$ costs $5.10\pm0.80$ points for
 \emph{Overhead.} The median SLM latency is 9.4\,s per decision (p95 17.8\,s), 1.10 calls per decision and 29.7\,s per run, i.e.\ 3.0\% of the run's wall-clock. Qwen3.5 4B occupies 3.1\,GB of the master's 8\,GB, all on the GPU.
 
 \subsection{Discussion and limitations}
-The study uses one collaborative physical AI network of eight nodes on one Wi-Fi network, four image datasets and 9 cells per comparison, so effects of about one point or less can go undetected. The large-model option and the topology fact in the prompt are prior knowledge from earlier runs and the literature; the literature baselines keep the baseline CNN, so the main comparison is between methods as designed, and the equal-menu controls (random configuration, TPE on the same menu) address this asymmetry. The \slm{} exchanges int8 and the baselines float32; the ablation shows int8 does not change accuracy. Decoding uses temperature 0.1 without a fixed seed. Energy was not measured. GTSRB images come in tracks of near-identical frames and our validation split is random within the training set, so its validation accuracy is optimistic for every method; the reported test accuracy uses the official test set. Orchestration is centralized: the digital twin runs on a host PC and the agentic physical AI coordinator with the SLM on the master node, while training and model exchange are peer to peer.
+The hardware study uses one collaborative physical AI network of eight nodes on one Wi-Fi network, four image datasets and 9 cells per comparison; larger networks are only simulated. Thus, effects of about one point or less can go undetected. The large-model option and the topology fact in the prompt are prior knowledge from earlier runs and the literature; the literature baselines keep the baseline CNN, so the main comparison is between methods as designed, and the equal-menu controls (random configuration, TPE on the same menu) address this asymmetry. The \slm{} exchanges int8 and the baselines float32; the ablation shows int8 does not change accuracy. Decoding uses temperature 0.1 without a fixed seed. Energy was not measured. GTSRB images come in tracks of near-identical frames and our validation split is random within the training set, so its validation accuracy is optimistic for every method; the reported test accuracy uses the official test set. Orchestration is centralized: the digital twin runs on a host PC and the agentic physical AI coordinator with the SLM on the master node, while training and model exchange are peer to peer.
 
 %=====================================================================
 \section{Conclusion}
-This paper presented the \slm{}, an agentic DFL framework in which a small, not fine-tuned language model on the master node of a collaborative physical AI network chooses the whole configuration of eight Jetson physical AI nodes through an agentic physical AI coordinator and an SLM-orchestrated digital twin. Unlike search-based tuning or server-side LLM agents, it reads the measured accuracy, data and time of every trial from the twin and answers with a complete configuration, without sweeps. On MNIST, Fashion-MNIST and FEMNIST at $\alpha=0.5$ it achieved a test accuracy of $90.83\pm0.34\%$ and a Macro-F1 of $85.60\pm0.34\%$, the highest of nine methods at an equal training budget and first in 9 of 9 cells; it also led on GTSRB at all three levels of data skew. On the three main datasets it did so while sending $0.65\times$ the data and using $0.78\times$ the time of the strongest baseline. Ablations showed that the mesh and large-model choices produce the accuracy, that int8 exchange is free, and that the SLM's decisions clearly beat random and TPE choices from the same menu. Future work will let the SLM generate the model architecture itself instead of choosing between candidates, test larger models and networks, measure energy, decentralize the decision making to every physical AI node and fine-tune the SLM on measured outcomes.
+This paper presented the \slm{}, an agentic DFL framework in which a small, not fine-tuned language model on the master node of a collaborative physical AI network chooses the whole configuration of eight Jetson physical AI nodes through an agentic physical AI coordinator and an SLM-orchestrated digital twin. Unlike search-based tuning or server-side LLM agents, it reads the measured accuracy, data and time of every trial from the twin and answers with a complete configuration, without sweeps. On MNIST, Fashion-MNIST and FEMNIST at $\alpha=0.5$ it achieved a test accuracy of $90.83\pm0.34\%$ and a Macro-F1 of $85.60\pm0.34\%$, the highest of nine methods at an equal training budget and first in 9 of 9 cells; it also led on GTSRB at all three levels of data skew and in simulations with 20 nodes, but not consistently with 100 nodes. On the three main datasets it did so while sending $0.65\times$ the data and using $0.78\times$ the time of the strongest baseline. Ablations showed that the mesh and large-model choices produce the accuracy, that int8 exchange is free, and that the SLM's decisions clearly beat random and TPE choices from the same menu. Future work will let the SLM generate the model architecture itself instead of choosing between candidates, test larger models and larger physical networks, limit the cost of dense graphs in them, measure energy, decentralize the decision making to every physical AI node and fine-tune the SLM on measured outcomes.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

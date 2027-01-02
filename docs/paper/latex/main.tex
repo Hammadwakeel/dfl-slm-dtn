@@ -167,7 +167,7 @@ The Agentic Physical AI Coordinator executes legal values only. Illegal values a
 \caption{One run of the \slm{}}
 \label{alg:run}
 \begin{algorithmic}[1]
-\Require Physical AI Nodes $\mathcal{V}$, initial weights $\theta_0$, budget $K=3$
+\Require Physical AI Nodes $\mathcal{V}$, initial weights $\theta_0$, budget ${K=3}$
 \Ensure deployed configuration $c^\star$
 \State Install $\theta_0$ on all nodes; train the baseline $c_0$ (directed ring, FedAvg, semi-sync, float32) \Comment{Initial Training}
 \State Evaluate $v_0$ on the global validation split; record $d_0,t_0$; $H\gets\{(c_0,v_0,d_0,t_0)\}$ \Comment{Virtualization}
@@ -175,8 +175,8 @@ The Agentic Physical AI Coordinator executes legal values only. Illegal values a
   \State $a_k\gets\pi(\mathrm{Twin}(H))$ \Comment{SLM Agent Decision}
   \If{$a_k=\textsc{finish}$ and $k>1$} \textbf{break} \EndIf
   \State Repair illegal values; re-ask once if $a_k$ was already trained \Comment{Validate \& Execute}
-  \State Train $a_k$ peer to peer for $R\times E$ with int8 exchange \Comment{Collaborative Training}
-  \State Evaluate $v_k$; $H\gets H\cup\{(a_k,v_k,d_k,t_k)\}$ \Comment{Evaluate \& Refine}
+  \State Train $a_k$ ($R\times E$, int8) \Comment{Collaborative Training}
+  \State Evaluate $v_k$; add $(a_k,v_k,d_k,t_k)$ to $H$ \Comment{Evaluate \& Refine}
 \EndFor
 \State Deploy $c^\star=\arg\max_{c_j\in H} v_j$ on all nodes; evaluate once on the test set
 \end{algorithmic}
@@ -412,7 +412,7 @@ GTSRB & 0.5 & 20 & \textbf{96.87$\pm$0.27} & 91.47$\pm$0.40 & 90.16$\pm$0.56 & 8
 \end{tabular}
 \end{table}
 
-The Collaborative Physical AI Network has eight nodes, so larger networks are simulated on one PC. Each virtual node keeps its own weights, optimizer state and Dirichlet shard, and runs the testbed's training, aggregation and int8 or float32 exchange code; the \slm{} and FL-MAESTRO call the same Qwen3.5 4B on the master node. The training set is divided over more nodes, so each node holds fewer images. Virtual nodes are equally fast and never fail. Table~\ref{tab:scale} compares the \slm{} with three methods in the seven settings whose twelve runs are complete; the comparison is descriptive, without significance tests.
+The Collaborative Physical AI Network has eight nodes, so larger networks are simulated on one PC. Each virtual node keeps its own weights, optimizer state and Dirichlet shard, and runs the physical nodes' training, aggregation and int8 or float32 exchange code; the \slm{} and FL-MAESTRO call the same Qwen3.5 4B on the master node. The training set is divided over more nodes, so each node holds fewer images. Virtual nodes are equally fast and never fail. Table~\ref{tab:scale} compares the \slm{} with three methods in the seven settings whose twelve runs are complete; the comparison is descriptive, without significance tests.
 
 With 20 nodes the \slm{} is ahead of every method in all 12 (setting, seed) cells. With 100 nodes the picture is mixed. It has the highest mean in two of three settings, but on Fashion-MNIST at $\alpha=0.5$ the random configuration is slightly better (85.76\% vs.\ 85.45\%), and over the nine cells the \slm{} is ahead of the complete graph in 6, of FL-MAESTRO in 8 and of the random configuration in only 4. Its results also vary more: on MNIST at $\alpha=0.5$ the three seeds give 90.26\%, 84.47\% and 54.09\%. The mesh becomes expensive, because every node then has 99 peers: the \slm{} sends 4.4--18.0\,GB per run with 100 nodes. This is 0.24--0.57$\times$ the data of the complete graph, but more than the random configuration sends. The advantage found on eight nodes therefore carries over to 20 nodes, but not reliably to 100.
 

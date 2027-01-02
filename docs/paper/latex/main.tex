@@ -176,7 +176,7 @@ The Agentic Physical AI Coordinator executes legal values only. Illegal values a
   \If{$a_k=\textsc{finish}$ and $k>1$} \textbf{break} \EndIf
   \State Repair illegal values; re-ask once if $a_k$ was already trained \Comment{Validate \& Execute}
   \State Train $a_k$ ($R\times E$, int8) \Comment{Collaborative Training}
-  \State Evaluate $v_k$; add $(a_k,v_k,d_k,t_k)$ to $H$ \Comment{Evaluate \& Refine}
+  \State Get $v_k,d_k,t_k$; add to $H$ \Comment{Evaluate \& Refine}
 \EndFor
 \State Deploy $c^\star=\arg\max_{c_j\in H} v_j$ on all nodes; evaluate once on the test set
 \end{algorithmic}
